@@ -3,7 +3,9 @@ import { Playfair_Display, Source_Sans_3, Geist_Mono } from "next/font/google";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import "./globals.css";
 import { Header } from "@/components/site/Header";
+import { DEFAULT_ROTATION_SLOTS } from "@/components/site/AnnouncementBarCartAware";
 import { Footer } from "@/components/site/Footer";
+import { getAnnouncementSlots } from "@/lib/cms/site-content";
 import { CartProvider } from "@/components/cart/CartProvider";
 import { CartAbandonmentTracker } from "@/components/cart/CartAbandonmentTracker";
 import { CartDrawer } from "@/components/cart/CartDrawer";
@@ -83,6 +85,10 @@ export default async function RootLayout({
   const consentChoice = parseConsentCookie(
     (await cookies()).get(CONSENT_COOKIE_NAME)?.value,
   );
+  // cfw-66o.7: pull announcement rotation from SiteContent CMS so Brenda can
+  // edit copy without a deploy. Falls back to DEFAULT_ROTATION_SLOTS when a
+  // row is missing or Wix is unreachable — see getAnnouncementSlots.
+  const announcementSlots = await getAnnouncementSlots(DEFAULT_ROTATION_SLOTS);
   return (
     <html
       lang="en"
@@ -117,7 +123,7 @@ export default async function RootLayout({
           <CartProvider>
             <CartHydrator />
             <CartAbandonmentTracker />
-            <Header />
+            <Header announcementSlots={announcementSlots} />
             <main id="main" className="flex-1">
               <PageTransition>{children}</PageTransition>
             </main>

@@ -13,24 +13,34 @@ const STATIC_PROMPT = `Free white-glove delivery on orders over ${formatCents(
 )}`;
 const QUALIFIED = "You qualify for free white-glove delivery! 🎉";
 
-// Shown when the cart is empty, cycling every ROTATION_INTERVAL_MS.
-export const ROTATION_MESSAGES = [
-  STATIC_PROMPT,
-  "10-year warranty on all hardwood futon frames",
-  "Family-owned since 1991 · Hendersonville, NC",
-  "Free fabric swatches — find your perfect match",
-  "Assembly included with every delivery",
-] as const;
+// Schema for one rotation slot — message text + optional CTA pair.
+// Mirrors the SiteContent rows announcement.message.{1..5} (cfw-66o.7).
+export type AnnouncementSlot = {
+  message: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+};
 
-// CTA links paired with ROTATION_MESSAGES by index; undefined = message-only.
-const ROTATION_CTAS: Array<{ ctaLabel: string; ctaHref: string } | undefined> =
-  [
-    undefined,
-    undefined,
-    undefined,
-    { ctaLabel: "Order free swatches", ctaHref: "/swatch-request" },
-    undefined,
-  ];
+// Default rotation used when SiteContent rows are missing/empty/unreachable.
+// These ARE the fallbacks the cfw-66o.7 acceptance asks for — keep them in
+// sync with the seed values in the SiteContent collection (cfw-66o.1).
+export const DEFAULT_ROTATION_SLOTS: ReadonlyArray<AnnouncementSlot> = [
+  { message: STATIC_PROMPT },
+  { message: "10-year warranty on all hardwood futon frames" },
+  { message: "Family-owned since 1991 · Hendersonville, NC" },
+  {
+    message: "Free fabric swatches — find your perfect match",
+    ctaLabel: "Order free swatches",
+    ctaHref: "/swatch-request",
+  },
+  { message: "Assembly included with every delivery" },
+];
+
+// Back-compat exports used by AnnouncementBarCartAware.test.tsx and any
+// callers that still want just the message strings.
+export const ROTATION_MESSAGES = DEFAULT_ROTATION_SLOTS.map(
+  (s) => s.message,
+) as ReadonlyArray<string>;
 
 export const ROTATION_INTERVAL_MS = 5_000;
 
@@ -41,11 +51,23 @@ export function announcementMessage(subtotalCents: number): string {
   return `You're ${formatCents(remaining)} away from free white-glove delivery`;
 }
 
-export function AnnouncementBarCartAware() {
+type AnnouncementBarCartAwareProps = {
+  // Server-fetched rotation slots from SiteContent (cfw-66o.7). When omitted
+  // — or empty — we fall through to DEFAULT_ROTATION_SLOTS so unit tests and
+  // any non-CMS render paths keep working unchanged.
+  slots?: ReadonlyArray<AnnouncementSlot>;
+};
+
+export function AnnouncementBarCartAware({
+  slots,
+}: AnnouncementBarCartAwareProps = {}) {
   const { subtotalCents } = useCart();
   const [index, setIndex] = useState(0);
 
-  // Rotate through ROTATION_MESSAGES when the cart is empty.
+  const activeSlots =
+    slots && slots.length > 0 ? slots : DEFAULT_ROTATION_SLOTS;
+
+  // Rotate through activeSlots when the cart is empty.
   // Clears the interval immediately when the cart has items so the
   // cart-aware copy takes over without waiting for the next tick.
   // setIndex(0) on cart-fill is intentional — bounded by subtotalCents
@@ -57,17 +79,21 @@ export function AnnouncementBarCartAware() {
       return;
     }
     const id = setInterval(
-      () => setIndex((i) => (i + 1) % ROTATION_MESSAGES.length),
+      () => setIndex((i) => (i + 1) % activeSlots.length),
       ROTATION_INTERVAL_MS,
     );
     return () => clearInterval(id);
-  }, [subtotalCents]);
+  }, [subtotalCents, activeSlots.length]);
 
   const isRotating = subtotalCents <= 0;
-  const message = isRotating
-    ? ROTATION_MESSAGES[index]
-    : announcementMessage(subtotalCents);
-  const cta = isRotating ? ROTATION_CTAS[index] : undefined;
+  // Guard against index drift if `slots` shrinks between renders.
+  const safeIndex = Math.min(index, activeSlots.length - 1);
+  const slot = activeSlots[safeIndex];
+  const message = isRotating ? slot.message : announcementMessage(subtotalCents);
+  const cta =
+    isRotating && slot.ctaLabel && slot.ctaHref
+      ? { ctaLabel: slot.ctaLabel, ctaHref: slot.ctaHref }
+      : undefined;
 
   return <AnnouncementBar message={message} {...cta} />;
 }

@@ -14,7 +14,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useReducedMotion } from "framer-motion";
 import { Search, User } from "lucide-react";
-import { AnnouncementBarCartAware } from "@/components/site/AnnouncementBarCartAware";
+import {
+  AnnouncementBarCartAware,
+  type AnnouncementSlot,
+} from "@/components/site/AnnouncementBarCartAware";
 import { CartTrigger } from "@/components/cart/CartTrigger";
 import { HeaderMobileMenu } from "@/components/site/HeaderMobileMenu";
 import { LivingHero } from "@/components/home/LivingHero";
@@ -39,7 +42,13 @@ const SUB_NAV = [
 
 const SCROLL_THRESHOLD_PX = 80;
 
-export function Header() {
+type HeaderProps = {
+  // Server-fetched announcement rotation (cfw-66o.7). Optional so existing
+  // call sites that don't yet pass slots still render the static defaults.
+  announcementSlots?: ReadonlyArray<AnnouncementSlot>;
+};
+
+export function Header({ announcementSlots }: HeaderProps = {}) {
   const prefersReducedMotion = useReducedMotion() ?? false;
   const [scrolled, setScrolled] = useState(false);
 
@@ -88,7 +97,7 @@ export function Header() {
         <div className="absolute inset-0 z-10 bg-white/10" />
       </div>
       <div className="relative z-20">
-        <AnnouncementBarCartAware />
+        <AnnouncementBarCartAware slots={announcementSlots} />
 
         <div
           data-slot="site-header-main"

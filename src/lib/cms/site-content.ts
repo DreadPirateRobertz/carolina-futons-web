@@ -83,3 +83,41 @@ export async function getSiteContentMany(
     return isUsableValue(live) ? live : fallback;
   });
 }
+
+// Structurally compatible with AnnouncementSlot in
+// src/components/site/AnnouncementBarCartAware.tsx (kept independent so this
+// server-only module doesn't import a "use client" file).
+export type AnnouncementSlotData = {
+  message: string;
+  ctaLabel?: string;
+  ctaHref?: string;
+};
+
+// Fetches the 5-row announcement rotation from SiteContent. Each fallback
+// slot is preserved verbatim when its CMS row is missing, so the bar still
+// renders with the developer-shipped copy if SiteContent is empty or down.
+//
+// CTA pairing: only adopted when BOTH `announcement.cta.{i}.label` and
+// `announcement.cta.{i}.href` are present in CMS — half-configured rows
+// fall back to the developer-supplied CTA (or no CTA) for that slot.
+export async function getAnnouncementSlots(
+  fallbacks: ReadonlyArray<AnnouncementSlotData>,
+): Promise<AnnouncementSlotData[]> {
+  const map = await loadSiteContent();
+  return fallbacks.map((fallback, i) => {
+    const slotIndex = i + 1; // CMS keys are 1-based per cfw-66o spec
+    const liveMessage = map.get(`announcement.message.${slotIndex}`);
+    const liveCtaLabel = map.get(`announcement.cta.${slotIndex}.label`);
+    const liveCtaHref = map.get(`announcement.cta.${slotIndex}.href`);
+
+    const message = isUsableValue(liveMessage) ? liveMessage : fallback.message;
+    const cta =
+      isUsableValue(liveCtaLabel) && isUsableValue(liveCtaHref)
+        ? { ctaLabel: liveCtaLabel, ctaHref: liveCtaHref }
+        : fallback.ctaLabel && fallback.ctaHref
+          ? { ctaLabel: fallback.ctaLabel, ctaHref: fallback.ctaHref }
+          : {};
+
+    return { message, ...cta };
+  });
+}
