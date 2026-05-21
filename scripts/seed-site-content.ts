@@ -164,6 +164,10 @@ export const SEED_ROWS: SeedRow[] = [
   { key: "swatch.eyebrow",    value: "Free samples" },
   { key: "swatch.heading",    value: "Request fabric swatches." },
   { key: "swatch.intro.body", value: "Not sure which fabric is right for your space? We'll mail up to five physical swatches so you can feel the texture and see the color in your own lighting — completely free." },
+
+  // ── cfw-wv1: Survey page copy (P2) ───────────────────────────────
+  { key: "survey.heading",    value: "How did we do?" },
+  { key: "survey.intro.body", value: "Your honest feedback helps us serve the next customer better. It takes less than a minute." },
 ];
 
 // ── Config ────────────────────────────────────────────────────────────
