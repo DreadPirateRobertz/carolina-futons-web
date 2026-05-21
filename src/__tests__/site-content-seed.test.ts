@@ -43,9 +43,9 @@ describe("provision-site-content seed-data.json", () => {
     expect(seed.rows.length).toBeGreaterThan(0);
   });
 
-  it("contains exactly 86 seed rows (cfw-roi + cfw-34q value-props + cfw-66o.4 shop copy + cfw-66o.11 about copy + cfw-66o.5 featured-row + cfw-66o.3 descriptions + cfw-mr7 guides index + cfw-dag registry + cfw-gpa design-a-room + cfw-p3j sustainability)", () => {
+  it("contains exactly 89 seed rows (cfw-roi + cfw-34q value-props + cfw-66o.4 shop copy + cfw-66o.11 about copy + cfw-66o.5 featured-row + cfw-66o.3 descriptions + cfw-mr7 guides index + cfw-dag registry + cfw-gpa design-a-room + cfw-p3j sustainability + cfw-z6n swatch)", () => {
     const seed = loadSeed();
-    expect(seed.rows).toHaveLength(86);
+    expect(seed.rows).toHaveLength(89);
   });
 
   it("every row has a non-empty string key and value", () => {
