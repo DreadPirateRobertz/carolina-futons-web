@@ -157,6 +157,19 @@ describe("provision-site-content seed-data.json", () => {
       "design-a-room.book.body",
       "design-a-room.book.cta-label",
       "design-a-room.other-ways.heading",
+      // cfw-5yg: returns page copy
+      "returns.eyebrow",
+      "returns.intro.heading",
+      "returns.intro.body",
+      "returns.window.heading",
+      "returns.window.body",
+      "returns.restocking.heading",
+      "returns.restocking.body-1",
+      "returns.restocking.body-2",
+      "returns.custom.heading",
+      "returns.damaged.heading",
+      "returns.faq.heading",
+      "returns.start.heading",
     ];
     const seed = loadSeed();
     const keys = new Set(seed.rows.map((r) => r.key));
