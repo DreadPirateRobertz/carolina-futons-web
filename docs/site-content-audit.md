@@ -91,7 +91,7 @@ These are **complete** and require no further work. Included for reference and t
 | `sustainability.trade-in.subhead` | `"Give your old futon a second life…"` | `src/app/sustainability/page.tsx` | |
 | `sustainability.trade-in.cta-label` | `"Ask about trade-in"` | `src/app/sustainability/page.tsx` | |
 | `survey.heading` | `"How did we do?"` | `src/app/survey/page.tsx` | Both keys loaded in one `Promise.all` (cfw-wv1); `orderId` line is dynamic — excluded per §3 |
-| `survey.intro.body` | `"Your honest feedback helps us serve the next customer better…"` | `src/app/survey/page.tsx` | |
+| `survey.intro.body` | `"Your honest feedback helps us serve the next customer better. It takes less than a minute."` | `src/app/survey/page.tsx` | Static intro copy — `orderId` line is dynamic, excluded per §3 |
 | `swatch.eyebrow` | `"Free samples"` | `src/app/swatch-request/page.tsx` | All 3 swatch keys loaded in one `Promise.all` (cfw-z6n) |
 | `swatch.heading` | `"Request fabric swatches."` | `src/app/swatch-request/page.tsx` | |
 | `swatch.intro.body` | `"Not sure which fabric is right for your space?…"` | `src/app/swatch-request/page.tsx` | |
