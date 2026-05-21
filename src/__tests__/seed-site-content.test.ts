@@ -15,8 +15,8 @@ describe("seed-site-content SEED_ROWS", () => {
     expect(SEED_ROWS.length).toBeGreaterThan(0);
   });
 
-  it("contains exactly 81 rows (69 §1–§2 + 12 cfw-gpa design-a-room)", () => {
-    expect(SEED_ROWS).toHaveLength(81);
+  it("contains exactly 84 rows (69 §1–§2 + 12 cfw-gpa design-a-room + 3 cfw-z6n swatch)", () => {
+    expect(SEED_ROWS).toHaveLength(84);
   });
 
   it("every row has a non-empty string key and value", () => {
