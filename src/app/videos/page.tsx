@@ -8,6 +8,9 @@ export const metadata: Metadata = {
   title: "Product Videos — Carolina Futons",
   description:
     "Watch our futon frames, Murphy beds, and conversion mechanisms in action. Wix-hosted demos plus KD Frames assembly guides and Strata wall-hugger conversions.",
+  // cfw-24ph: self-canonical for the videos index so embedded-video inbound
+  // links with ?utm_source=… don't fragment link equity.
+  alternates: { canonical: "/videos" },
   openGraph: {
     title: "Product Videos — Carolina Futons",
     description:

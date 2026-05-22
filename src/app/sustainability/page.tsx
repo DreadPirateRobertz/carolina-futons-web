@@ -9,6 +9,9 @@ export const metadata: Metadata = {
   title: "Sustainability — Carolina Futons",
   description:
     "How Carolina Futons builds furniture that lasts decades — responsibly sourced wood, low-VOC finishes, durable construction, and a trade-in program.",
+  // cfw-24ph: self-canonical for the sustainability story page so press +
+  // partner inbound links with ?utm_source=… don't fragment link equity.
+  alternates: { canonical: "/sustainability" },
 };
 
 // ── CMS types ──────────────────────────────────────────────────────

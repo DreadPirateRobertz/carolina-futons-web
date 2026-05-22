@@ -17,6 +17,9 @@ const OG = {
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  // cfw-24ph: noindex this auth utility — sign-up form has no informational
+  // content for search, and the account tree it leads to is also noindex.
+  robots: { index: false, follow: false },
   openGraph: OG,
   // cf-2qxr: per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),

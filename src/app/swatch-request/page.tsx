@@ -7,6 +7,10 @@ export const metadata: Metadata = {
   title: "Request Fabric Swatches — Carolina Futons",
   description:
     "Order free fabric swatches from Carolina Futons and see our colors and textures in your home before you buy. Ships free to any US address.",
+  // cfw-24ph: noindex this fulfillment form (thin utility, no informational
+  // content). Mirrors the existing /track-order + /warranty/claim noindex
+  // policy for transactional forms.
+  robots: { index: false, follow: false },
 };
 
 export default async function SwatchRequestPage({

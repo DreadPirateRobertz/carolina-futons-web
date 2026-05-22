@@ -11,6 +11,10 @@ export const metadata: Metadata = {
   title: "Your Futon Matches — Style Quiz Results | Carolina Futons",
   description:
     "Your personalized futon recommendations from the Carolina Futons style quiz.",
+  // cfw-24ph: noindex per-user token results — these are personalized output
+  // URLs, not standalone content. Keep follow=true so the recommended-product
+  // links get crawled.
+  robots: { index: false, follow: true },
 };
 
 type Props = { params: Promise<{ token: string }> };

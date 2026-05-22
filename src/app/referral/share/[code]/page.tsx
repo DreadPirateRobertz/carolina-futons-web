@@ -24,6 +24,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
+    // cfw-24ph: noindex per-token share URLs — each code is a unique
+    // tracking link, not standalone content. Mirrors the existing
+    // /wishlist-share/[token] noindex policy. Keep follow=true so the
+    // outbound /shop link the banner renders gets crawled.
+    robots: { index: false, follow: true },
     openGraph: og,
     // cf-2qxr: per-page twitter card mirror.
     twitter: twitterFromOpenGraph(og),

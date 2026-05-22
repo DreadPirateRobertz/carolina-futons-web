@@ -10,6 +10,11 @@ export const metadata: Metadata = {
   title: "Bundle Builder — Frame + Mattress | Carolina Futons",
   description:
     "Build your perfect futon bundle. Choose a solid hardwood frame and a natural mattress — bundled together and save up to 10%.",
+  // cfw-24ph: self-canonical for this marketing landing. The configurator
+  // mutates state in the URL (?frame=…&mattress=…) but each variant resolves
+  // to the same page; keep one canonical so query-string permutations don't
+  // dilute link equity.
+  alternates: { canonical: "/bundle" },
 };
 
 export const dynamic = "force-dynamic";
