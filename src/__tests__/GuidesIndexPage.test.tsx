@@ -12,12 +12,19 @@ vi.mock("@/lib/discovery/guides", async (importOriginal) => {
   return { ...original, listGuides: (...args: unknown[]) => listGuidesMock(...args) };
 });
 
+const mockGetSiteContent = vi.fn();
+vi.mock("@/lib/cms/site-content", () => ({
+  getSiteContent: (...args: unknown[]) => mockGetSiteContent(...args),
+}));
+
 import GuidesIndexPage, { metadata } from "@/app/guides/page";
 import { GUIDES } from "@/lib/discovery/guides";
 
 beforeEach(() => {
   listGuidesMock.mockReset();
   listGuidesMock.mockResolvedValue(GUIDES);
+  mockGetSiteContent.mockReset();
+  mockGetSiteContent.mockImplementation(async (_key: unknown, fallback: unknown) => fallback);
 });
 
 describe("GuidesIndexPage", () => {
