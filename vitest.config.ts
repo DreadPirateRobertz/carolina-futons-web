@@ -24,8 +24,8 @@ export default defineConfig({
         "e2e/**",
       ],
       thresholds: {
-        statements: 82,
-        branches: 75,
+        statements: 83,
+        branches: 76,
         functions: 80,
         lines: 84,
       },
