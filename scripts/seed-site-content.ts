@@ -159,6 +159,11 @@ export const SEED_ROWS: SeedRow[] = [
   { key: "design-a-room.book.body",          value: "Ready to bring your measurements and see frames in person? Request a slot and we'll confirm by email within one business day." },
   { key: "design-a-room.book.cta-label",     value: "Request an appointment" },
   { key: "design-a-room.other-ways.heading", value: "Other ways to start" },
+
+  // ── cfw-z6n: Swatch-request page copy (P2) ───────────────────────
+  { key: "swatch.eyebrow",    value: "Free samples" },
+  { key: "swatch.heading",    value: "Request fabric swatches." },
+  { key: "swatch.intro.body", value: "Not sure which fabric is right for your space? We'll mail up to five physical swatches so you can feel the texture and see the color in your own lighting — completely free." },
 ];
 
 // ── Config ────────────────────────────────────────────────────────────
