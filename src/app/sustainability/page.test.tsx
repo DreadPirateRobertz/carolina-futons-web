@@ -17,6 +17,7 @@ vi.mock("@/components/seo/JsonLd", () => ({
 import SustainabilityPage, { metadata } from "./page";
 
 beforeEach(() => {
+  mockGetSiteContent.mockReset();
   mockGetSiteContent.mockImplementation(async (_key: unknown, fallback: unknown) => fallback);
 });
 
