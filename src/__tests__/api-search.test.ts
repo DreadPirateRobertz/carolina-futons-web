@@ -80,6 +80,7 @@ describe("GET /api/search", () => {
           excerpt: "How to keep cotton batting fresh.",
           heroImageUrl: null,
           firstPublishedDate: null,
+          lastPublishedDate: null,
           minutesToRead: 4,
         },
       ],

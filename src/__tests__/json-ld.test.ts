@@ -10,7 +10,11 @@ import {
   buildProductSchema,
   resolveSiteUrl,
 } from "@/lib/seo/json-ld";
-import { BUSINESS, SOCIALS } from "@/lib/business/contact-info";
+import {
+  BUSINESS,
+  SHOWROOM_HOURS_SPEC,
+  SOCIALS,
+} from "@/lib/business/contact-info";
 
 // schema.org JSON-LD shape tests. No DOM rendering — these assert the
 // exact property keys and values so a silent regression (e.g. dropping
@@ -288,6 +292,70 @@ describe("buildArticleSchema", () => {
       buildArticleSchema({ ...base, publishedDate: null }).datePublished,
     ).toBeUndefined();
   });
+
+  // cfw-2bcs: dateModified + fallbackImageUrl. Both are Google-recommended
+  // BlogPosting fields — without them the Rich Results checker tags the
+  // node "Valid with warnings" and the post drops out of the top-stories
+  // carousel.
+  it("emits dateModified from explicit modifiedDate when caller provides one", () => {
+    const schema = buildArticleSchema({
+      ...base,
+      modifiedDate: new Date("2026-03-15T08:30:00Z"),
+    });
+    expect(schema.dateModified).toBe("2026-03-15T08:30:00.000Z");
+  });
+
+  it("emits dateModified equal to datePublished when caller omits modifiedDate (never-edited post)", () => {
+    const schema = buildArticleSchema(base);
+    expect(schema.dateModified).toBe(schema.datePublished);
+  });
+
+  it("emits dateModified equal to datePublished when modifiedDate is explicitly null", () => {
+    const schema = buildArticleSchema({ ...base, modifiedDate: null });
+    expect(schema.dateModified).toBe(schema.datePublished);
+  });
+
+  it("omits dateModified when both publishedDate and modifiedDate are null", () => {
+    const schema = buildArticleSchema({
+      ...base,
+      publishedDate: null,
+    });
+    expect(schema.datePublished).toBeUndefined();
+    expect(schema.dateModified).toBeUndefined();
+  });
+
+  it("still emits dateModified when only modifiedDate is set (no publishedDate)", () => {
+    const schema = buildArticleSchema({
+      ...base,
+      publishedDate: null,
+      modifiedDate: new Date("2026-03-15T08:30:00Z"),
+    });
+    expect(schema.datePublished).toBeUndefined();
+    expect(schema.dateModified).toBe("2026-03-15T08:30:00.000Z");
+  });
+
+  it("uses fallbackImageUrl when heroImageUrl is null — every BlogPosting carries an image for Rich Results", () => {
+    const schema = buildArticleSchema({
+      ...base,
+      heroImageUrl: null,
+      fallbackImageUrl: "https://cdn/default-og.jpg",
+    });
+    expect(schema.image).toBe("https://cdn/default-og.jpg");
+  });
+
+  it("prefers heroImageUrl over fallbackImageUrl when both are provided", () => {
+    const schema = buildArticleSchema({
+      ...base,
+      heroImageUrl: "https://cdn/hero.jpg",
+      fallbackImageUrl: "https://cdn/default-og.jpg",
+    });
+    expect(schema.image).toBe("https://cdn/hero.jpg");
+  });
+
+  it("omits image when neither heroImageUrl nor fallbackImageUrl is provided (backward-compat)", () => {
+    const schema = buildArticleSchema({ ...base, heroImageUrl: null });
+    expect(schema.image).toBeUndefined();
+  });
 });
 
 // cfw-1wd: LocalBusiness specialisation for /visit. Pinned here so a
@@ -331,6 +399,45 @@ describe("buildLocalBusinessSchema", () => {
       addressRegion: BUSINESS.state,
       postalCode: BUSINESS.zip,
       addressCountry: "US",
+    });
+  });
+
+  // cfw-2bcs: Google-recommended enrichment fields. Pinned so a silent
+  // regression on geo coords (drift away from the PostalAddress) or
+  // openingHoursSpecification shape fails fast in CI rather than only
+  // surfacing when Google re-crawls and the Knowledge Panel goes dark.
+  it("emits geo as GeoCoordinates sourced from BUSINESS.coords", () => {
+    const schema = buildLocalBusinessSchema(siteUrl);
+    expect(schema.geo).toEqual({
+      "@type": "GeoCoordinates",
+      latitude: BUSINESS.coords.latitude,
+      longitude: BUSINESS.coords.longitude,
+    });
+  });
+
+  it("emits openingHoursSpecification mirroring SHOWROOM_HOURS_SPEC", () => {
+    const schema = buildLocalBusinessSchema(siteUrl);
+    expect(schema.openingHoursSpecification).toEqual(
+      SHOWROOM_HOURS_SPEC.map((spec) => ({
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [...spec.dayOfWeek],
+        opens: spec.opens,
+        closes: spec.closes,
+      })),
+    );
+  });
+
+  it("emits image sourced from BUSINESS.storefrontImageUrl", () => {
+    expect(buildLocalBusinessSchema(siteUrl).image).toBe(
+      BUSINESS.storefrontImageUrl,
+    );
+  });
+
+  it("emits times as HH:MM strings (schema.org Time format) for each hours spec entry", () => {
+    const schema = buildLocalBusinessSchema(siteUrl);
+    schema.openingHoursSpecification.forEach((spec) => {
+      expect(spec.opens).toMatch(/^\d{2}:\d{2}$/);
+      expect(spec.closes).toMatch(/^\d{2}:\d{2}$/);
     });
   });
 });

@@ -58,6 +58,7 @@ describe("/blog index page", () => {
         excerpt: "Which one to buy.",
         heroImageUrl: null,
         firstPublishedDate: new Date("2026-04-20T12:00:00.000Z"),
+        lastPublishedDate: null,
         minutesToRead: 4,
       },
     ]);
@@ -100,6 +101,7 @@ describe("/blog/[slug] dynamic page", () => {
       excerpt: "How to air it.",
       heroImageUrl: "https://img/wool.jpg",
       firstPublishedDate: new Date("2026-04-22T10:00:00.000Z"),
+      lastPublishedDate: null,
       minutesToRead: 6,
       contentText: "First paragraph.\n\nSecond paragraph.",
     });
@@ -138,6 +140,7 @@ describe("/blog/[slug] dynamic page", () => {
       excerpt: "How to air it out so it stays fresh through summer.",
       heroImageUrl: "https://img/wool.jpg",
       firstPublishedDate: null,
+      lastPublishedDate: null,
       minutesToRead: null,
       contentText: "",
     });
@@ -157,6 +160,7 @@ describe("/blog/[slug] dynamic page", () => {
       excerpt: "Keep it fresh.",
       heroImageUrl: null,
       firstPublishedDate: null,
+      lastPublishedDate: null,
       minutesToRead: null,
       contentText: "",
     });
@@ -195,6 +199,7 @@ describe("/blog/[slug] dynamic page", () => {
       excerpt: "Tips.",
       heroImageUrl: null,
       firstPublishedDate: date,
+      lastPublishedDate: null,
       minutesToRead: null,
       contentText: "",
     });
@@ -214,6 +219,7 @@ describe("/blog/[slug] dynamic page", () => {
       excerpt: "Has image.",
       heroImageUrl: "https://img/hero.jpg",
       firstPublishedDate: null,
+      lastPublishedDate: null,
       minutesToRead: null,
       contentText: "",
     });
@@ -232,6 +238,7 @@ describe("/blog/[slug] dynamic page", () => {
       excerpt: "No image.",
       heroImageUrl: null,
       firstPublishedDate: null,
+      lastPublishedDate: null,
       minutesToRead: null,
       contentText: "",
     });

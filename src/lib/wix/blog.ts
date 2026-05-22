@@ -23,6 +23,11 @@ export type BlogPostSummary = {
   excerpt: string;
   heroImageUrl: string | null;
   firstPublishedDate: Date | null;
+  // cfw-2bcs: most-recent edit timestamp from Wix Blog
+  // (`lastPublishedDate`). Feeds BlogPosting JSON-LD `dateModified`
+  // on /blog/[slug]. Null when Wix omits the field (the SDK does so
+  // for never-edited posts) or when we fell back to a static post.
+  lastPublishedDate: Date | null;
   minutesToRead: number | null;
 };
 
@@ -40,6 +45,7 @@ type RawPost = {
   contentText?: string | null;
   heroImage?: string | { url?: string | null } | null;
   firstPublishedDate?: Date | string | null;
+  lastPublishedDate?: Date | string | null;
   minutesToRead?: number | null;
 };
 
@@ -58,6 +64,9 @@ function staticToSummary(p: StaticBlogPost): BlogPostSummary {
     excerpt: p.excerpt,
     heroImageUrl: null,
     firstPublishedDate: p.firstPublishedDate,
+    // Static fallback posts have no edit history — buildArticleSchema
+    // will collapse dateModified to datePublished when this is null.
+    lastPublishedDate: null,
     minutesToRead: p.minutesToRead,
   };
 }
@@ -84,6 +93,7 @@ function toSummary(post: RawPost): BlogPostSummary | null {
     excerpt: post.excerpt ?? "",
     heroImageUrl: heroUrl(post.heroImage),
     firstPublishedDate: toIso(post.firstPublishedDate ?? null),
+    lastPublishedDate: toIso(post.lastPublishedDate ?? null),
     minutesToRead:
       typeof post.minutesToRead === "number" ? post.minutesToRead : null,
   };

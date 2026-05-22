@@ -28,6 +28,7 @@ const MOCK_POSTS: BlogPostSummary[] = [
     excerpt: "A short excerpt about futons.",
     heroImageUrl: "https://static.wixstatic.com/media/img1.jpg",
     firstPublishedDate: new Date("2024-01-15"),
+    lastPublishedDate: null,
     minutesToRead: 5,
   },
   {
@@ -37,6 +38,7 @@ const MOCK_POSTS: BlogPostSummary[] = [
     excerpt: "Everything you need to know about Murphy beds.",
     heroImageUrl: null,
     firstPublishedDate: new Date("2024-02-10"),
+    lastPublishedDate: null,
     minutesToRead: 8,
   },
   {
@@ -46,6 +48,7 @@ const MOCK_POSTS: BlogPostSummary[] = [
     excerpt: "x".repeat(200), // longer than 120 chars — should be truncated
     heroImageUrl: null,
     firstPublishedDate: new Date("2024-03-01"),
+    lastPublishedDate: null,
     minutesToRead: 4,
   },
 ];

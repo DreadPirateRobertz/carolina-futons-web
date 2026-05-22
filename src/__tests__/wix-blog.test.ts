@@ -215,6 +215,42 @@ describe("getPostBySlug", () => {
       }),
     );
   });
+
+  // cfw-2bcs: Wix Blog's lastPublishedDate field feeds BlogPosting
+  // JSON-LD `dateModified`. Mapping is pinned here so a regression on
+  // the field name (e.g. SDK rename) is caught before it silently drops
+  // dateModified from /blog/[slug] structured data.
+  it("maps lastPublishedDate to a Date instance when present", async () => {
+    getPostBySlug.mockResolvedValueOnce({
+      post: {
+        _id: "p1",
+        slug: "edited-post",
+        title: "Edited",
+        contentText: "x",
+        firstPublishedDate: "2026-04-20T12:00:00.000Z",
+        lastPublishedDate: "2026-04-25T15:30:00.000Z",
+      },
+    });
+    const post = await blog.getPostBySlug("edited-post");
+    expect(post!.lastPublishedDate).toBeInstanceOf(Date);
+    expect(post!.lastPublishedDate!.toISOString()).toBe(
+      "2026-04-25T15:30:00.000Z",
+    );
+  });
+
+  it("leaves lastPublishedDate null when Wix omits the field (never-edited post)", async () => {
+    getPostBySlug.mockResolvedValueOnce({
+      post: {
+        _id: "p1",
+        slug: "fresh-post",
+        title: "Fresh",
+        contentText: "x",
+        firstPublishedDate: "2026-04-20T12:00:00.000Z",
+      },
+    });
+    const post = await blog.getPostBySlug("fresh-post");
+    expect(post!.lastPublishedDate).toBeNull();
+  });
 });
 
 // cf-wvgk: static fallback tests — when Wix Blog returns empty, use static posts

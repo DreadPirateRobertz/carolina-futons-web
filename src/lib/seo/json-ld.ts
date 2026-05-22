@@ -4,7 +4,11 @@
 // so the same builders can be unit-tested without a DOM and reused in
 // future surfaces (e.g. blog ArticleSchema) without refactor.
 
-import { BUSINESS, SOCIALS } from "@/lib/business/contact-info";
+import {
+  BUSINESS,
+  SHOWROOM_HOURS_SPEC,
+  SOCIALS,
+} from "@/lib/business/contact-info";
 
 const DEFAULT_SITE_URL = "https://carolinafutons.com";
 
@@ -64,6 +68,23 @@ export function buildOrganizationSchema(siteUrl: string): OrganizationSchema {
 // We pin @id back to the homepage Organization so the two markups don't
 // fight for canonical-entity ownership — the LocalBusiness is the same
 // entity as the Organization, just typed more specifically here.
+// cfw-2bcs adds the Google-recommended `geo`, `openingHoursSpecification`,
+// and `image` fields so the Knowledge Panel can render a map pin, weekly
+// hours, and storefront imagery without us needing third-party crawler
+// hints (Yelp, Google Business Profile) to fill the gaps.
+type GeoCoordinates = {
+  "@type": "GeoCoordinates";
+  latitude: number;
+  longitude: number;
+};
+
+type OpeningHoursSpecification = {
+  "@type": "OpeningHoursSpecification";
+  dayOfWeek: ReadonlyArray<string>;
+  opens: string;
+  closes: string;
+};
+
 export type LocalBusinessSchema = {
   "@context": "https://schema.org";
   "@type": "LocalBusiness";
@@ -73,6 +94,9 @@ export type LocalBusinessSchema = {
   telephone: string;
   email: string;
   address: PostalAddress;
+  geo: GeoCoordinates;
+  openingHoursSpecification: ReadonlyArray<OpeningHoursSpecification>;
+  image: string;
 };
 
 export function buildLocalBusinessSchema(
@@ -98,6 +122,18 @@ export function buildLocalBusinessSchema(
       postalCode: BUSINESS.zip,
       addressCountry: "US",
     },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: BUSINESS.coords.latitude,
+      longitude: BUSINESS.coords.longitude,
+    },
+    openingHoursSpecification: SHOWROOM_HOURS_SPEC.map((spec) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: [...spec.dayOfWeek],
+      opens: spec.opens,
+      closes: spec.closes,
+    })),
+    image: BUSINESS.storefrontImageUrl,
   };
 }
 
@@ -286,13 +322,28 @@ export function buildFaqPageSchema(
 // rather than Person because CF blog posts are not bylined to individuals
 // — Google accepts both; the requirement is that author.name is present.
 // headline is capped at 110 chars per Google's structured-data validator.
+//
+// cfw-2bcs adds the Google-recommended `dateModified` and a `fallbackImageUrl`
+// path so every BlogPosting node renders with both fields populated even when
+// the underlying CMS post lacks a hero image or revision timestamp. Without
+// these, the Rich Results Article checker marks the schema as "Valid with
+// warnings" and the post is ineligible for the top-stories carousel.
 export type ArticleSchemaInput = {
   title: string;
   description: string;
   canonicalUrl: string;
   siteUrl: string;
   publishedDate: Date | null;
+  // ISO 8601 timestamp of the post's most recent edit (Wix Blog
+  // `lastPublishedDate`). When null, dateModified mirrors datePublished —
+  // Google treats "modified === published" as a never-edited article, which
+  // is the truthful representation for unedited posts.
+  modifiedDate?: Date | null;
   heroImageUrl?: string | null;
+  // Default image URL used when the post has no hero image. Pass the
+  // site-wide OG image so every BlogPosting has the required `image`
+  // field for Rich Results eligibility.
+  fallbackImageUrl?: string;
 };
 
 type AuthorOrg = {
@@ -310,6 +361,7 @@ export type ArticleSchema = {
   author: AuthorOrg;
   publisher: AuthorOrg;
   datePublished?: string;
+  dateModified?: string;
   image?: string;
 };
 
@@ -330,9 +382,23 @@ export function buildArticleSchema(input: ArticleSchemaInput): ArticleSchema {
   };
   if (input.publishedDate) {
     schema.datePublished = input.publishedDate.toISOString();
+    // dateModified defaults to publishedDate when the caller doesn't pass
+    // an explicit revision timestamp. Emitting equal values is preferred
+    // over omitting dateModified — Google's Article Rich Results checker
+    // warns on missing dateModified but accepts equal-to-datePublished as
+    // "never edited".
+    const modified = input.modifiedDate ?? input.publishedDate;
+    schema.dateModified = modified.toISOString();
+  } else if (input.modifiedDate) {
+    // Defensive: a post with no firstPublishedDate but a lastPublishedDate
+    // can still emit dateModified. Schema.org allows dateModified without
+    // datePublished, even though it's an unusual shape.
+    schema.dateModified = input.modifiedDate.toISOString();
   }
   if (input.heroImageUrl) {
     schema.image = input.heroImageUrl;
+  } else if (input.fallbackImageUrl) {
+    schema.image = input.fallbackImageUrl;
   }
   return schema;
 }

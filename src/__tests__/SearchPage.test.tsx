@@ -93,6 +93,7 @@ describe("/search page — results", () => {
         excerpt: "Keep cotton batting fresh.",
         heroImageUrl: null,
         firstPublishedDate: null,
+        lastPublishedDate: null,
         minutesToRead: 4,
       },
     ]));
@@ -162,6 +163,7 @@ describe("/search page — results", () => {
         excerpt: "",
         heroImageUrl: null,
         firstPublishedDate: null,
+        lastPublishedDate: null,
         minutesToRead: null,
       },
     ]));
@@ -269,6 +271,7 @@ describe("/search page — type tabs (cf-76a)", () => {
         excerpt: "",
         heroImageUrl: null,
         firstPublishedDate: null,
+        lastPublishedDate: null,
         minutesToRead: null,
       },
     ]));
@@ -309,6 +312,7 @@ describe("/search page — type tabs (cf-76a)", () => {
         excerpt: "",
         heroImageUrl: null,
         firstPublishedDate: null,
+        lastPublishedDate: null,
         minutesToRead: null,
       },
     ]));
@@ -329,6 +333,7 @@ describe("/search page — type tabs (cf-76a)", () => {
         excerpt: "",
         heroImageUrl: null,
         firstPublishedDate: null,
+        lastPublishedDate: null,
         minutesToRead: null,
       },
     ]));
@@ -348,6 +353,7 @@ describe("/search page — type tabs (cf-76a)", () => {
         excerpt: "",
         heroImageUrl: null,
         firstPublishedDate: null,
+        lastPublishedDate: null,
         minutesToRead: null,
       },
     ]));

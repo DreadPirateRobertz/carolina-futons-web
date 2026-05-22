@@ -9,6 +9,7 @@ import {
   type BlogPost,
 } from "@/lib/wix/blog";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { buildArticleSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 
@@ -74,13 +75,18 @@ export default async function BlogPostPage(props: {
   const post = await getPostBySlug(slug);
   if (!post) notFound();
 
+  // cfw-2bcs: pass modifiedDate + fallbackImageUrl so the BlogPosting node
+  // emits Google's recommended `dateModified` + `image` fields for every
+  // post (not just posts with a hero image and an edit timestamp).
   const articleSchema = buildArticleSchema({
     title: post.title,
     description: postDescription(post),
     canonicalUrl: `${SITE_URL}/blog/${post.slug}`,
     siteUrl: SITE_URL,
     publishedDate: post.firstPublishedDate,
+    modifiedDate: post.lastPublishedDate,
     heroImageUrl: post.heroImageUrl,
+    fallbackImageUrl: DEFAULT_OG_IMAGE.url,
   });
 
   return (
