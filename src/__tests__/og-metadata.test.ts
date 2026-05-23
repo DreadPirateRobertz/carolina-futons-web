@@ -315,7 +315,8 @@ describe("cf-djsh per-page openGraph.url + openGraph.type sweep", () => {
   ])("%s has openGraph.url=%j and openGraph.type='website'", async (_path, load, expectedUrl) => {
     const metadata = await load();
     expect(metadata.openGraph?.url).toBe(expectedUrl);
-    expect(metadata.openGraph?.type).toBe("website");
+    // Next.js OpenGraph type is a discriminated union; access `type` via cast.
+    expect((metadata.openGraph as { type?: string } | undefined)?.type).toBe("website");
   });
 
   it("/products/[slug] generateMetadata emits url + type='website'", async () => {
@@ -333,7 +334,7 @@ describe("cf-djsh per-page openGraph.url + openGraph.type sweep", () => {
       params: Promise.resolve({ slug: "kingston-futon-frame" }),
     });
     expect(meta.openGraph?.url).toMatch(/\/products\/kingston-futon-frame$/);
-    expect(meta.openGraph?.type).toBe("website");
+    expect((meta.openGraph as { type?: string } | undefined)?.type).toBe("website");
   });
 
   it("/shop/[category] generateMetadata emits url + type='website'", async () => {
@@ -349,7 +350,7 @@ describe("cf-djsh per-page openGraph.url + openGraph.type sweep", () => {
       params: Promise.resolve({ category: "futon-frames" }),
     });
     expect(meta.openGraph?.url).toMatch(/\/shop\/futon-frames$/);
-    expect(meta.openGraph?.type).toBe("website");
+    expect((meta.openGraph as { type?: string } | undefined)?.type).toBe("website");
   });
 });
 
