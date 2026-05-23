@@ -7,6 +7,14 @@ vi.mock("@/lib/analytics/ga4-events", () => ({
 vi.mock("@/components/cart/CartProvider", () => ({
   useCart: vi.fn(),
 }));
+// next/navigation provides useSearchParams in client components — the cart
+// page reads ?checkout_error=1 to surface a CheckoutErrorBanner when
+// /checkout (src/app/checkout/route.ts) redirected back here on
+// initCheckout failure. Default mock returns an empty params object;
+// individual tests override via mockReturnValue.
+vi.mock("next/navigation", () => ({
+  useSearchParams: vi.fn(() => new URLSearchParams()),
+}));
 // Sentinel so tests can distinguish next/link from a plain <a>
 vi.mock("next/link", () => ({
   default: ({ children, href, onClick, ...rest }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string; children: React.ReactNode }) => (
@@ -14,6 +22,7 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+import { useSearchParams } from "next/navigation";
 import { useCart } from "@/components/cart/CartProvider";
 import { trackBeginCheckout } from "@/lib/analytics/ga4-events";
 import CartPage from "@/app/cart/page";
@@ -196,5 +205,53 @@ describe("CartPage", () => {
       // 79900 × 2 = 159800 cents → 1598 dollars
       1598,
     );
+  });
+
+  // Defect surfaced during 2026-05-22 onyx /cart + /checkout tour:
+  // /checkout (src/app/checkout/route.ts) redirects to /cart?checkout_error=1
+  // when initCheckout throws. Previously no code read this param, so the user
+  // bounced back to a normal-looking cart with zero feedback. These tests
+  // pin the now-visible CheckoutErrorBanner on both cart states.
+  describe("CheckoutErrorBanner — ?checkout_error=1 surfacing", () => {
+    it("renders the banner on the populated cart when checkout_error=1", () => {
+      vi.mocked(useSearchParams).mockReturnValue(
+        new URLSearchParams("checkout_error=1") as ReturnType<typeof useSearchParams>,
+      );
+      mockCart([LINE]);
+      render(<CartPage />);
+      const banner = screen.getByTestId("cart-checkout-error");
+      expect(banner).not.toBeNull();
+      expect(banner.getAttribute("role")).toBe("alert");
+    });
+
+    it("renders the banner on the empty cart when checkout_error=1", () => {
+      vi.mocked(useSearchParams).mockReturnValue(
+        new URLSearchParams("checkout_error=1") as ReturnType<typeof useSearchParams>,
+      );
+      mockCart([]);
+      render(<CartPage />);
+      expect(screen.getByTestId("cart-checkout-error")).not.toBeNull();
+    });
+
+    it("does NOT render the banner when the param is absent", () => {
+      vi.mocked(useSearchParams).mockReturnValue(
+        new URLSearchParams() as ReturnType<typeof useSearchParams>,
+      );
+      mockCart([LINE]);
+      render(<CartPage />);
+      expect(screen.queryByTestId("cart-checkout-error")).toBeNull();
+    });
+
+    it("does NOT render the banner when the param is present but not '1'", () => {
+      // Guard against future query-param drift (e.g. ?checkout_error=true)
+      // silently activating the banner. Only the exact contract from
+      // src/app/checkout/route.ts (=1) should trigger it.
+      vi.mocked(useSearchParams).mockReturnValue(
+        new URLSearchParams("checkout_error=true") as ReturnType<typeof useSearchParams>,
+      );
+      mockCart([LINE]);
+      render(<CartPage />);
+      expect(screen.queryByTestId("cart-checkout-error")).toBeNull();
+    });
   });
 });
