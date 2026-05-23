@@ -1,0 +1,81 @@
+// cf-lsv4: tests for the shared path-aware overlay-suppression hook.
+//
+// Why this test file exists:
+//   The cf-369 fix added a path guard to CompareBar but didn't generalise it,
+//   so SaleLightbox / ConsentBanner / PwaInstallBanner / EmailCapturePopup all
+//   kept rendering over /compare (Stilgar's "quick-fix overlay" complaint).
+//   useHiddenOnRoutes is the single place that pattern lives now; every
+//   global-mounted overlay consumes it. Exhaustive coverage of the matching
+//   semantics (exact match, no prefix, multi-route, empty list) guards against
+//   future overlays accidentally bypassing the gate via subtle hook misuse.
+
+import { describe, it, expect, beforeEach, vi } from "vitest";
+import { renderHook } from "@testing-library/react";
+
+const mockPathname = vi.fn<() => string>(() => "/shop");
+vi.mock("next/navigation", () => ({
+  usePathname: () => mockPathname(),
+}));
+
+import {
+  useHiddenOnRoutes,
+  OVERLAY_EXCLUDED_ROUTES,
+} from "@/lib/hooks/useHiddenOnRoutes";
+
+beforeEach(() => {
+  mockPathname.mockReturnValue("/shop");
+});
+
+describe("useHiddenOnRoutes", () => {
+  it("returns true when pathname matches an excluded route", () => {
+    mockPathname.mockReturnValue("/compare");
+    const { result } = renderHook(() => useHiddenOnRoutes(["/compare"]));
+    expect(result.current).toBe(true);
+  });
+
+  it("returns false when pathname does not match any excluded route", () => {
+    mockPathname.mockReturnValue("/shop/futon-frames");
+    const { result } = renderHook(() => useHiddenOnRoutes(["/compare"]));
+    expect(result.current).toBe(false);
+  });
+
+  it("matches exactly — prefix matches do NOT exclude", () => {
+    // /compare/popular-futons is a distinct page that may want the overlays;
+    // gating only triggers on the exact pinned route.
+    mockPathname.mockReturnValue("/compare/popular-futons");
+    const { result } = renderHook(() => useHiddenOnRoutes(["/compare"]));
+    expect(result.current).toBe(false);
+  });
+
+  it("matches any of multiple routes", () => {
+    mockPathname.mockReturnValue("/checkout");
+    const { result } = renderHook(() =>
+      useHiddenOnRoutes(["/compare", "/checkout"]),
+    );
+    expect(result.current).toBe(true);
+  });
+
+  it("returns false on an empty route list", () => {
+    mockPathname.mockReturnValue("/compare");
+    const { result } = renderHook(() => useHiddenOnRoutes([]));
+    expect(result.current).toBe(false);
+  });
+
+  it("returns false when pathname is null (during early routing transitions)", () => {
+    mockPathname.mockReturnValue(null as unknown as string);
+    const { result } = renderHook(() => useHiddenOnRoutes(["/compare"]));
+    expect(result.current).toBe(false);
+  });
+});
+
+describe("OVERLAY_EXCLUDED_ROUTES", () => {
+  // cf-lsv4 default suppression set — Stilgar-pinned routes where every
+  // floating overlay (CompareBar + Sale/Consent/Pwa/EmailCapture) must hide.
+  it("includes /compare (the page IS the comparison table)", () => {
+    expect(OVERLAY_EXCLUDED_ROUTES).toContain("/compare");
+  });
+
+  it("includes /checkout (modal interruptions kill conversion)", () => {
+    expect(OVERLAY_EXCLUDED_ROUTES).toContain("/checkout");
+  });
+});

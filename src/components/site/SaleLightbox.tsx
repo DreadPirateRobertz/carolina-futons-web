@@ -8,6 +8,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
+import {
+  useHiddenOnRoutes,
+  OVERLAY_EXCLUDED_ROUTES,
+} from "@/lib/hooks/useHiddenOnRoutes";
 
 const STORAGE_KEY = "cf-promo-dismissed";
 const DELAY_MS = 3_000;
@@ -129,6 +133,10 @@ export function SaleLightbox() {
   const triggered = useRef(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { days, hours, mins, secs, expired } = useCountdown(SALE_END_DATE);
+  // cf-lsv4: suppress on /compare, /checkout — full-viewport fixed inset-0
+  // z-50 lightbox is the worst offender of Stilgar's "overlay covers the
+  // table" complaint. Gate is shared with the other 4 floating overlays.
+  const hiddenOnRoute = useHiddenOnRoutes(OVERLAY_EXCLUDED_ROUTES);
   const prefersReduced =
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
@@ -191,6 +199,7 @@ export function SaleLightbox() {
   }
 
   if (!visible || expired) return null;
+  if (hiddenOnRoute) return null;
 
   return (
     <div
