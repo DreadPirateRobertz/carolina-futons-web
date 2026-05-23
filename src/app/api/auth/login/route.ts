@@ -13,6 +13,7 @@ import { buildAuthDiag, diagAuthorized } from "@/lib/auth/diag";
 import {
   AUTH_INPUT_ERROR_MESSAGES,
   classifyAuthInputError,
+  classifyEmailVerificationThrow,
 } from "@/lib/auth/sdk-error";
 
 export const dynamic = "force-dynamic";
@@ -70,6 +71,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: AUTH_INPUT_ERROR_MESSAGES[kind] },
         { status: 422 },
+      );
+    }
+    // cfw-fpnu: Wix's SDK re-throws (rather than returning
+    // LoginState.EMAIL_VERIFICATION_REQUIRED) for some unverified-account
+    // responses — the original code is stripped by the SDK's own catch.
+    // Map the throw onto the same `{state: "email_verification_required"}`
+    // shape the non-throwing path produces so AccountSignIn / SignUpForm
+    // route the user to the verify-email screen instead of a 502. Skip
+    // Sentry capture — this is a documented user state, not an outage,
+    // and pollutes the 502-rate alert exactly like the cfw-ipr case did.
+    if (classifyEmailVerificationThrow(err)) {
+      return NextResponse.json(
+        { state: "email_verification_required" },
+        { status: 200 },
       );
     }
     await logWixFailure("auth/login", "client.auth.login", err);

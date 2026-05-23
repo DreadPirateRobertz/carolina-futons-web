@@ -78,3 +78,41 @@ test.describe("/api/auth/login — smoke (cfw-62f)", () => {
     expect(res.status()).toBe(400);
   });
 });
+
+// cfw-fpnu: regression guard against the unverified-account 502.
+// Pre-fix: Wix's client.auth.login THREW for unverified accounts
+// (enumeration prevention via SDK-internal re-throw), the cfw login route
+// fell through to failWith502 → 502 + Sentry noise + revenue leak. Post-fix
+// the throw classifies and maps onto the documented EMAIL_VERIFICATION_REQUIRED
+// shape so SignUpForm / AccountSignIn route to the verify-email screen.
+//
+// Skip-gated like the rest of the smoke matrix: needs an env var pointing
+// at an account that signed up but never verified its email. Provision via
+// a disposable inbox + don't click the verify link. Same operational shape
+// as TEST_MEMBER_PASSWORD — see crew/blaidd/qa-tour-account-flow-live-2026-05-22.md
+// §"untestable this session" for the rationale.
+const UNVERIFIED_EMAIL = process.env.TEST_UNVERIFIED_EMAIL;
+const UNVERIFIED_PASSWORD = process.env.TEST_UNVERIFIED_PASSWORD;
+
+test.describe("cfw-fpnu — unverified-account login returns email_verification_required, not 502", () => {
+  test.skip(
+    !UNVERIFIED_EMAIL || !UNVERIFIED_PASSWORD,
+    "Needs TEST_UNVERIFIED_EMAIL + TEST_UNVERIFIED_PASSWORD env vars (a registered-but-unverified Wix account).",
+  );
+
+  test("unverified login returns 200 + state=email_verification_required (no 502)", async ({
+    request,
+  }) => {
+    const res = await request.post("/api/auth/login", {
+      data: { email: UNVERIFIED_EMAIL!, password: UNVERIFIED_PASSWORD! },
+    });
+    expect(
+      res.status(),
+      "cfw-fpnu regression: unverified login MUST NOT 502 — that's the revenue/UX leak we fixed",
+    ).not.toBe(502);
+    expect(res.status()).toBe(200);
+    const body = (await res.json()) as { state?: string; error?: string };
+    expect(body.state).toBe("email_verification_required");
+    expect(body.error).toBeUndefined();
+  });
+});
