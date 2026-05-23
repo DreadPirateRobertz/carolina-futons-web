@@ -4,15 +4,16 @@
 **Date:** 2026-05-22
 **Dispatched by:** cfutons/crew/melania (QA mandate slice while account-flow live tour gated on cfw-o45)
 **Site under test:** https://carolina-futons-web.vercel.app (Vercel preview, main branch)
-**Method:** HTTP probe (node `fetch`) + source audit + JSON-LD parse. No interactive browser this session — Chrome DevTools MCP remains wedged.
+**Method:** HTTP probe (node `fetch`) + source audit + JSON-LD parse, then **Playwright viewport matrix at 360 / 390 / 1280 / 1920** (per miquella's QA mandate addendum). Chrome DevTools MCP was wedged; pivoted to the Playwright tool.
 
 ## TL;DR
 
-Three findings across three pages, none blockers but two have material impact on conversion and SEO.
+Four findings across three pages. The viewport matrix surfaced one site-wide regression on top of the source-side findings.
 
 | Severity | Bead | Title |
 |----------|------|-------|
 | P2 | [cfw-gpde](#cfw-gpde) | `/reviews` shows empty placeholder on production — GBP API credentials not provisioned |
+| **P2** | **[cfw-jo5q](#cfw-jo5q)** | **`SaleLightbox` fires site-wide instead of homepage-only — comment says home, code says everywhere (visual matrix finding)** |
 | P3 | [cfw-2jm3](#cfw-2jm3) | `/press` hardcodes "15-year warranty" alongside `BUSINESS.warrantyYears` (DRY violation) |
 | P3 | [cfw-y17d](#cfw-y17d) | `/our-story` `permanentRedirect()` produces 200 + RSC redirect (not HTTP 308) |
 
@@ -113,6 +114,28 @@ Out of scope per Melania's slice ("/reviews, /press, /our-story"), but adjacent 
 - `/visit`, `/sustainability`, `/care`, `/financing` — content pages not yet toured
 - `/warranty` — toured at file-level only; live UX TBD post-cf-moyb
 
+## Viewport matrix (added on miquella's addendum)
+
+Re-toured /reviews, /press, /our-story at 4 viewports via the Playwright MCP tool. Full-page PNG screenshots saved at `/Users/hal/gt/cfutons/crew/blaidd/<page>-<width>.png`:
+
+| Page | 360 | 390 | 1280 | 1920 |
+|---|---|---|---|---|
+| `/reviews` | `reviews-360.png` 173k | `reviews-390.png` 183k | `reviews-1280.png` 401k | `reviews-1920.png` 503k |
+| `/press` | `press-360.png` 333k | `press-390.png` 322k | `press-1280.png` 730k | `press-1920.png` 926k |
+| `/our-story` (→ `/about` via JS redirect) | `our-story-360.png` 350k | `our-story-390.png` 348k | `our-story-1280.png` 744k | `our-story-1920.png` 1.2M |
+
+### Visual observations
+
+- **`SaleLightbox` modal fires on EVERY content page** (the cf-0i3p "Spring Sale" promo). Visible above-the-fold in 11 of 12 screenshots. Source code comment claims home-only; root layout mount has no path gate. Filed cfw-jo5q.
+- **`/reviews` at 360**: Spring Sale modal + cookie banner stack vertically; the empty-state body (already cfw-gpde) is so short the footer dominates. The page is essentially "modal on top of cookie banner on top of footer". Worst user experience of the three.
+- **`/reviews` at 1280 / 1920**: announcement bar says "10-year warranty on all hardwood futon frames" — confirms the cf-moyb origin string verbatim.
+- **`/press` at 1920**: Spring Sale modal is laterally centered with the press hero behind it. Press contact form below the fold renders cleanly across all viewports. Form respects single-column layout on mobile.
+- **`/our-story` at all widths**: JS redirect to `/about` works (final URL is `/about`), so a browser user sees the about content. Non-JS still sees a 200 empty body (cfw-y17d concern is for crawlers / non-JS, not interactive users).
+- **`/about` "The pieces in this story" section** appears as just a heading + intro + two pagination dots — no actual product slices visible at 1280 / 1920. Could be lazy-loaded or empty data; intentionally not filed yet pending source confirmation. Surfaced for follow-up.
+- **No horizontal scroll** observed at 360 / 390 on any of the three pages — responsive sizing is clean.
+- **Two nested `<main>` elements** on `/reviews` per the a11y snapshot (outer + inner). A11y violation; should be one `<main>` per page. Surfaced for follow-up.
+- **Console**: one error on every page — `[ERROR] The Content Security Policy directive 'upgrade-insecure-requests' is ignored when delivered in a report-only policy.` Same error site-wide; benign noise rather than functional, but worth surfacing if it's not already tracked.
+
 ## Methodology footnote
 
-HTTP probes via `node fetch` with `redirect: "manual"` and `"follow"` to catch the RSC-redirect-200 case (where status is 200 but body carries a NEXT_REDIRECT template). Source-side: read `src/app/our-story/page.tsx`, `src/app/press/page.tsx`, `src/app/reviews/page.tsx`, `src/app/about/page.tsx`, `src/lib/discovery/google-reviews.ts`, `src/lib/business/contact-info.ts`. JSON-LD blocks extracted via regex match on `<script type="application/ld+json">`.
+HTTP probes via `node fetch` with `redirect: "manual"` and `"follow"` to catch the RSC-redirect-200 case (where status is 200 but body carries a NEXT_REDIRECT template). Source-side: read `src/app/our-story/page.tsx`, `src/app/press/page.tsx`, `src/app/reviews/page.tsx`, `src/app/about/page.tsx`, `src/lib/discovery/google-reviews.ts`, `src/lib/business/contact-info.ts`, `src/components/site/SaleLightbox.tsx`, `src/app/layout.tsx`. JSON-LD blocks extracted via regex match on `<script type="application/ld+json">`. Viewport matrix via Playwright MCP (`browser_resize` + `browser_take_screenshot fullPage`).
