@@ -44,6 +44,21 @@ vi.mock("@/lib/wix/errors", () => ({
   logWixFailure: (...args: unknown[]) => mockLogWixFailure(...args),
 }));
 
+// cfw-fpnu finish + cfw-75e: the register route now fires the welcome
+// email trigger via callVelo on the verify-required branch. Mock it so
+// the unit tests don't reach the live Velo backend and so we can pin
+// that the trigger fires (or doesn't, per branch) by call count.
+const mockCallVelo = vi.fn().mockResolvedValue(undefined);
+vi.mock("@/lib/wix/velo-client", () => ({
+  callVelo: (...args: unknown[]) => mockCallVelo(...args),
+  VeloRpcError: class VeloRpcError extends Error {
+    constructor(public method: string, public status: number, public body: string) {
+      super(`velo ${method} failed: HTTP ${status}`);
+      this.name = "VeloRpcError";
+    }
+  },
+}));
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -617,6 +632,227 @@ describe("POST /api/auth/register", () => {
       );
       expect(ourCalls).toHaveLength(0);
       errSpy.mockRestore();
+    });
+  });
+
+  // cfw-fpnu finish — godfrey's 2026-05-23 Vercel-log diag found the
+  // register route's `getMemberTokensForDirectLogin` (called from
+  // exchangeOrLoginFallback) throws for accounts that Wix returns
+  // LoginState.SUCCESS for but which still need email verification
+  // (verify-required-disguised-as-SUCCESS). Pre-fix every such throw
+  // routed through `logWixFailure` → Sentry capture + exit-128 on
+  // Vercel. The fix: drop the Sentry capture on that first exchange
+  // failure (it's a routine user state, not an outage), and keep the
+  // capture only on the genuine-outage path (login fallback also
+  // throws). These three tests pin the new boundary.
+  describe("cfw-fpnu finish — verify-required exchange throw is NOT a Sentry event", () => {
+    beforeEach(() => {
+      mockCallVelo.mockClear();
+    });
+
+    it("does NOT call logWixFailure when register-SUCCESS + first token exchange throws + login fallback returns verify-required", async () => {
+      mockRegister.mockResolvedValueOnce({
+        loginState: LoginState.SUCCESS,
+        data: { sessionToken: "register-tok" },
+      });
+      mockGetMemberTokensForDirectLogin.mockRejectedValueOnce(
+        new Error("verify-disguised-as-success — exchange throws"),
+      );
+      mockLogin.mockResolvedValueOnce({
+        loginState: LoginState.EMAIL_VERIFICATION_REQUIRED,
+      });
+
+      const res = await callRegister({
+        email: "verify-pending@example.com",
+        password: "Password123!",
+      });
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { state?: string };
+      expect(body.state).toBe("email_verification_required");
+      // The whole point of cfw-fpnu finish: no Sentry noise here.
+      expect(mockLogWixFailure).not.toHaveBeenCalled();
+    });
+
+    it("does NOT call logWixFailure when both exchanges throw and login returns FAILURE (cfw-aik enumeration-prevention path)", async () => {
+      // Pre-fix this path fired logWixFailure TWICE — once for the
+      // post-register exchange throw, once for the post-login exchange
+      // throw. Both are the same verify-required noise.
+      mockRegister.mockResolvedValueOnce({
+        loginState: LoginState.SUCCESS,
+        data: { sessionToken: "register-tok" },
+      });
+      mockGetMemberTokensForDirectLogin.mockRejectedValueOnce(
+        new Error("first exchange — verify pending"),
+      );
+      mockLogin.mockResolvedValueOnce({
+        loginState: LoginState.FAILURE,
+        errorCode: "invalidPassword",
+      });
+
+      const res = await callRegister({
+        email: "verify-pending2@example.com",
+        password: "Password123!",
+      });
+
+      expect(res.status).toBe(200);
+      expect((await res.json()).state).toBe("email_verification_required");
+      expect(mockLogWixFailure).not.toHaveBeenCalled();
+    });
+
+    it("STILL calls logWixFailure when the login fallback itself THROWS (real upstream outage)", async () => {
+      // Distinguish the verify-required-disguised-as-SUCCESS case (no
+      // Sentry) from a genuine Wix outage (Sentry). Login throwing in
+      // the fallback is the outage signal — Sentry MUST still capture.
+      mockRegister.mockResolvedValueOnce({
+        loginState: LoginState.SUCCESS,
+        data: { sessionToken: "register-tok" },
+      });
+      mockGetMemberTokensForDirectLogin.mockRejectedValueOnce(
+        new Error("first exchange — verify pending"),
+      );
+      mockLogin.mockRejectedValueOnce(new Error("Wix is down"));
+
+      const res = await callRegister({
+        email: "outage@example.com",
+        password: "Password123!",
+      });
+
+      expect(res.status).toBe(502);
+      // Exactly one Sentry capture — the login throw. Suppressed
+      // first-exchange throw should NOT add to the count.
+      expect(mockLogWixFailure).toHaveBeenCalledTimes(1);
+      expect(mockLogWixFailure).toHaveBeenCalledWith(
+        "auth/register",
+        "login fallback threw",
+        expect.any(Error),
+      );
+    });
+  });
+
+  // cfw-75e — every register code path that returns
+  // `{state: "email_verification_required"}` MUST fire the welcome
+  // email trigger server-side. Pre-fix only the SignUpForm client-side
+  // direct-sign-in branch fired it, so verified-later users never got
+  // a welcome email. The shared helper `respondWithVerifyRequired`
+  // owns both the response shape and the trigger fire; these tests
+  // pin BOTH code paths that call it.
+  describe("cfw-75e — welcome trigger fires on every verify-required branch", () => {
+    beforeEach(() => {
+      mockCallVelo.mockClear();
+      // The trigger respects fixture mode; disable for these tests so
+      // we exercise the real Velo path.
+      vi.stubEnv("NEXT_PUBLIC_USE_FIXTURE_PRODUCTS", "");
+    });
+
+    it("fires queueWelcomeEmail when register returns EMAIL_VERIFICATION_REQUIRED directly", async () => {
+      mockRegister.mockResolvedValueOnce({
+        loginState: LoginState.EMAIL_VERIFICATION_REQUIRED,
+      });
+
+      const res = await callRegister({
+        email: "direct-verify@example.com",
+        password: "Password123!",
+      });
+
+      expect(res.status).toBe(200);
+      // Fire-and-forget: the response returns immediately and the
+      // trigger fires in the background. The mock resolves so the
+      // microtask completes within the test tick.
+      // Allow the queued microtask to run.
+      await Promise.resolve();
+      expect(mockCallVelo).toHaveBeenCalledTimes(1);
+      expect(mockCallVelo).toHaveBeenCalledWith({
+        method: "queueWelcomeEmail",
+        args: [{ type: "welcome", email: "direct-verify@example.com" }],
+      });
+    });
+
+    it("fires queueWelcomeEmail when the fallback path returns verify-required (post-register exchange failure)", async () => {
+      mockRegister.mockResolvedValueOnce({
+        loginState: LoginState.SUCCESS,
+        data: { sessionToken: "register-tok" },
+      });
+      mockGetMemberTokensForDirectLogin.mockRejectedValueOnce(
+        new Error("exchange — verify pending"),
+      );
+      mockLogin.mockResolvedValueOnce({
+        loginState: LoginState.EMAIL_VERIFICATION_REQUIRED,
+      });
+
+      const res = await callRegister({
+        email: "fallback-verify@example.com",
+        password: "Password123!",
+      });
+
+      expect(res.status).toBe(200);
+      await Promise.resolve();
+      expect(mockCallVelo).toHaveBeenCalledTimes(1);
+      expect(mockCallVelo).toHaveBeenCalledWith({
+        method: "queueWelcomeEmail",
+        args: [{ type: "welcome", email: "fallback-verify@example.com" }],
+      });
+    });
+
+    it("does NOT fire queueWelcomeEmail on the direct-sign-in success branch (client fires it from SignUpForm)", async () => {
+      mockRegister.mockResolvedValueOnce({
+        loginState: LoginState.SUCCESS,
+        data: { sessionToken: "register-tok" },
+      });
+      mockGetMemberTokensForDirectLogin.mockResolvedValueOnce({
+        accessToken: { value: "a" },
+        refreshToken: { value: "r", role: "member" },
+      });
+
+      const res = await callRegister({
+        email: "instant-signin@example.com",
+        password: "Password123!",
+      });
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { ok?: boolean };
+      expect(body.ok).toBe(true);
+      // Server stays out of the trigger on this branch — SignUpForm
+      // owns it client-side per the existing convention.
+      await Promise.resolve();
+      expect(mockCallVelo).not.toHaveBeenCalled();
+    });
+
+    it("trigger failure is non-fatal — verify-required response still ships 200", async () => {
+      mockRegister.mockResolvedValueOnce({
+        loginState: LoginState.EMAIL_VERIFICATION_REQUIRED,
+      });
+      mockCallVelo.mockRejectedValueOnce(new Error("Velo unreachable"));
+      // Swallow the resulting logError → console.error noise.
+      const errSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      const res = await callRegister({
+        email: "trigger-fail@example.com",
+        password: "Password123!",
+      });
+
+      // The trigger error must not block the user-visible response.
+      expect(res.status).toBe(200);
+      expect((await res.json()).state).toBe("email_verification_required");
+      await Promise.resolve();
+      errSpy.mockRestore();
+    });
+
+    it("skips queueWelcomeEmail in fixture mode (NEXT_PUBLIC_USE_FIXTURE_PRODUCTS=1)", async () => {
+      vi.stubEnv("NEXT_PUBLIC_USE_FIXTURE_PRODUCTS", "1");
+      mockRegister.mockResolvedValueOnce({
+        loginState: LoginState.EMAIL_VERIFICATION_REQUIRED,
+      });
+
+      const res = await callRegister({
+        email: "fixture@example.com",
+        password: "Password123!",
+      });
+
+      expect(res.status).toBe(200);
+      await Promise.resolve();
+      // Fixture mode has no Velo to call.
+      expect(mockCallVelo).not.toHaveBeenCalled();
     });
   });
 });
