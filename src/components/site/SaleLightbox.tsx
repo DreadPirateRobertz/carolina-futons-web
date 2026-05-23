@@ -34,6 +34,15 @@ const DELAY_MS = 3_000;
 // during a sitewide sale phase); for one-off campaigns prefer an explicit
 // CTA over a global timer.
 const AUTO_OPEN_ROUTES: ReadonlyArray<string> = ["/"] as const;
+
+// cf-8wkc (Stilgar 2026-05-22, option A): defense-in-depth grace period
+// before the backdrop's click→dismiss handler becomes active. Even with
+// the home-only auto-open scope, a click that was already in flight on
+// the underlying page when the modal opens shouldn't silently dismiss
+// without the user ever perceiving the modal. 200 ms is short enough to
+// feel responsive on a second-click but long enough to absorb a stale
+// click already mid-frame.
+const BACKDROP_GRACE_MS = 200;
 const SALE_END_DATE = new Date("2026-12-31T00:00:00");
 const CTA_HREF = "/spring-sale";
 const PROMO_CODE = "SPRING25";
@@ -148,6 +157,11 @@ function SaleIllustration() {
 export function SaleLightbox() {
   const [visible, setVisible] = useState(false);
   const [copied, setCopied] = useState(false);
+  // cf-8wkc (b): backdrop starts non-interactive when the modal first
+  // appears and flips to interactive after BACKDROP_GRACE_MS. Effect
+  // re-runs on every visible→true transition so a re-open after dismiss
+  // gets a fresh grace window.
+  const [backdropInteractive, setBackdropInteractive] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggered = useRef(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -201,6 +215,12 @@ export function SaleLightbox() {
 
   const dismiss = useCallback(() => {
     setVisible(false);
+    // cf-8wkc (b): reset the backdrop shield in the same event so a
+    // re-open starts with a fresh 200 ms grace. Doing this here (event-
+    // driven) instead of inside the grace-timer useEffect keeps the
+    // effect body free of synchronous setState — satisfies
+    // react-hooks/set-state-in-effect without weakening the shield.
+    setBackdropInteractive(false);
     try {
       localStorage.setItem(STORAGE_KEY, String(Date.now()));
     } catch { /* storage blocked (private mode / quota) — suppression won't persist */ }
@@ -214,6 +234,18 @@ export function SaleLightbox() {
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [visible, dismiss]);
+
+  // cf-8wkc (b): backdrop grace timer. Only schedules the true-after-grace
+  // transition — the reset-to-false on dismiss lives in dismiss() itself
+  // (event-driven), keeping this effect body free of synchronous setState
+  // so react-hooks/set-state-in-effect stays clean. Cleanup clears the
+  // timer so a fast dismiss/re-open doesn't leave a stray setTimeout
+  // updating an unmounted component.
+  useEffect(() => {
+    if (!visible) return;
+    const id = setTimeout(() => setBackdropInteractive(true), BACKDROP_GRACE_MS);
+    return () => clearTimeout(id);
+  }, [visible]);
 
   function handleCopyPromoCode() {
     copyToClipboard(PROMO_CODE).then(
@@ -245,9 +277,19 @@ export function SaleLightbox() {
     >
       <div
         data-testid="lightbox-backdrop"
-        className="absolute inset-0 bg-black/60"
+        // cf-8wkc (b): pointer-events-none during the 200 ms grace so an
+        // in-flight click on the underlying page doesn't silently dismiss
+        // a modal the user hasn't perceived yet. Flips to
+        // pointer-events-auto once backdropInteractive is true; from
+        // then on the standard click-outside-to-dismiss UX applies. The
+        // onClick handler is gated on the same flag so synthetic clicks
+        // (e2e tooling, tests) that bypass CSS pointer-events can't bypass
+        // the grace either — defense in depth.
+        className={`absolute inset-0 bg-black/60 ${
+          backdropInteractive ? "pointer-events-auto" : "pointer-events-none"
+        }`}
         aria-hidden="true"
-        onClick={dismiss}
+        onClick={backdropInteractive ? dismiss : undefined}
       />
 
       <div

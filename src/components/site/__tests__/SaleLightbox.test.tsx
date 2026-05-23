@@ -234,6 +234,11 @@ describe("SaleLightbox", () => {
 
     it("closes when the backdrop is clicked", () => {
       openLightbox();
+      // cf-8wkc (b): backdrop is non-interactive for the first 200 ms after
+      // the modal becomes visible — advance past the grace before clicking
+      // so we exercise the post-grace dismiss path (the in-grace shield is
+      // asserted separately in the cf-8wkc-part-b describe).
+      act(() => vi.advanceTimersByTime(250));
       fireEvent.click(screen.getByTestId("lightbox-backdrop"));
       expect(screen.queryByRole("dialog")).toBeNull();
     });
@@ -283,6 +288,58 @@ describe("SaleLightbox", () => {
       render(<SaleLightbox />);
       act(() => vi.advanceTimersByTime(3500));
       expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+  });
+
+  describe("backdrop race-condition guard (cf-8wkc part b)", () => {
+    // Stilgar pick (2026-05-22, option A): the backdrop's click→dismiss
+    // handler is real UX users expect, but during the first ~200 ms after
+    // the modal flashes in, a click that was already in flight on the
+    // underlying page could land on the backdrop and silently dismiss
+    // (without the user ever perceiving the modal). Defense in depth:
+    // backdrop renders with pointer-events-none for 200 ms then becomes
+    // interactive. Clicks before the grace expires are no-ops; clicks
+    // after still dismiss as before.
+
+    function openOnHome() {
+      mockPathname.mockReturnValue("/");
+      vi.useFakeTimers({ now: BEFORE_SALE_END });
+      render(<SaleLightbox />);
+      act(() => vi.advanceTimersByTime(3500));
+    }
+
+    it("renders the backdrop with pointer-events-none class immediately after open", () => {
+      openOnHome();
+      const backdrop = screen.getByTestId("lightbox-backdrop");
+      expect(backdrop.className).toContain("pointer-events-none");
+    });
+
+    it("backdrop click during the grace window does NOT dismiss the modal", () => {
+      openOnHome();
+      const backdrop = screen.getByTestId("lightbox-backdrop");
+      // Advance fake timer just past visible=true but well before the
+      // 200 ms grace expires.
+      act(() => vi.advanceTimersByTime(50));
+      fireEvent.click(backdrop);
+      // Modal is still mounted; pointer-events-none on backdrop means
+      // the click can't trigger dismiss even if it lands.
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+    });
+
+    it("backdrop becomes interactive (pointer-events-auto) after the 200 ms grace", () => {
+      openOnHome();
+      act(() => vi.advanceTimersByTime(250));
+      const backdrop = screen.getByTestId("lightbox-backdrop");
+      expect(backdrop.className).toContain("pointer-events-auto");
+      expect(backdrop.className).not.toContain("pointer-events-none");
+    });
+
+    it("backdrop click AFTER the grace period dismisses the modal (preserves UX)", () => {
+      openOnHome();
+      act(() => vi.advanceTimersByTime(250));
+      const backdrop = screen.getByTestId("lightbox-backdrop");
+      fireEvent.click(backdrop);
+      expect(screen.queryByRole("dialog")).toBeNull();
     });
   });
 });
