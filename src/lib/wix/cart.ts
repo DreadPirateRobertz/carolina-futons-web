@@ -214,8 +214,16 @@ export function wixCartToLines(cart: WixCart): CartLineItem[] {
       typeof li.productName === "string"
         ? li.productName
         : (li.productName as { original?: string } | undefined)?.original ?? "";
+    // cf-csxt: Wix `LineItem.image` is a string (the wix:image:// URI or
+    // an already-resolved CDN URL — see @wix/auto_sdk_ecom_current-cart
+    // typings + src/app/order-confirmation/page.tsx, which already reads
+    // it as a string). The prior `(li.image as { url?: string })?.url`
+    // cast silently returned `undefined`, so every hydrated cart line
+    // shipped to /cart without a thumbnail.
     const imageUrl =
-      (li.image as { url?: string } | undefined)?.url ?? undefined;
+      typeof li.image === "string" && li.image.length > 0
+        ? li.image
+        : undefined;
     lines.push({
       id: makeLineId(productId, variantId),
       productId,
