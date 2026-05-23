@@ -124,11 +124,14 @@ export default function CartPage() {
                 </div>
 
                 <div className="flex items-center gap-4">
-                  {/* Quantity stepper */}
+                  {/* Quantity stepper — buttons sized to WCAG 2.5.5 Target
+                      Size (Enhanced) / Apple HIG 44pt minimum for reliable
+                      mobile-390 tap accuracy. Stepper container grew to h-11
+                      to keep the buttons flush with the border. */}
                   <div
                     role="group"
                     aria-label={`Quantity for ${line.productName}`}
-                    className="flex h-9 items-center rounded-md border border-cf-divider"
+                    className="flex h-11 items-center rounded-md border border-cf-divider"
                   >
                     <button
                       type="button"
@@ -137,7 +140,7 @@ export default function CartPage() {
                       onClick={() =>
                         setQuantity(line.id, Math.max(1, line.quantity - 1))
                       }
-                      className="flex h-full w-9 items-center justify-center text-cf-espresso transition-colors hover:bg-cf-sand disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex h-full w-11 items-center justify-center text-cf-espresso transition-colors hover:bg-cf-sand disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Minus className="size-3.5" aria-hidden="true" />
                     </button>
@@ -151,18 +154,19 @@ export default function CartPage() {
                       type="button"
                       aria-label="Increase quantity"
                       onClick={() => setQuantity(line.id, line.quantity + 1)}
-                      className="flex h-full w-9 items-center justify-center text-cf-espresso transition-colors hover:bg-cf-sand"
+                      className="flex h-full w-11 items-center justify-center text-cf-espresso transition-colors hover:bg-cf-sand"
                     >
                       <Plus className="size-3.5" aria-hidden="true" />
                     </button>
                   </div>
 
-                  {/* icon-only interactive — WCAG 1.4.11 non-text contrast, 3:1 threshold; passes at ~4:1 */}
+                  {/* icon-only interactive — WCAG 1.4.11 non-text contrast
+                      (3:1, passes ~4:1) + WCAG 2.5.5 Target Size (44×44). */}
                   <button
                     type="button"
                     aria-label={`Remove ${line.productName}`}
                     onClick={() => removeLine(line.id)}
-                    className="flex h-9 w-9 items-center justify-center rounded-md text-cf-charcoal/70 transition-colors hover:bg-cf-sand hover:text-cf-error"
+                    className="flex h-11 w-11 items-center justify-center rounded-md text-cf-charcoal/70 transition-colors hover:bg-cf-sand hover:text-cf-error"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                   </button>
