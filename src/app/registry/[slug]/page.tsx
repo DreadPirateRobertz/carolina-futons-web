@@ -65,7 +65,7 @@ export default async function PublicRegistryPage({
   // than emit a Product node with no `url` (Search Console rejects).
   const siteUrl = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
   const schemableItems = registry.items
-    .filter((item) => Boolean(item.productSlug))
+    .filter((item) => Boolean(item.productSlug?.trim()))
     .map((item) => ({
       name: item.productName,
       description: item.notes || `${item.productName} — Carolina Futons.`,
