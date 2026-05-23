@@ -159,8 +159,11 @@ export function LivingSkyClient({
   // cf-wzl3: watch <html> classList changes so toggling the theme
   // toggle in the header re-runs the sky effect immediately.
   useEffect(() => {
-    // cf-96m8: forceNight ignores the theme toggle — footer is always-night
-    // even when the user is on a light theme.
+    // forceNight short-circuit: when pinned to midnight, theme-toggle
+    // changes don't re-run the engine. Originally cf-96m8 (footer
+    // always-night while header cycled); cf-12by reversed that — no
+    // production caller currently passes forceNight, but the guard
+    // stays for future scoped overrides.
     if (forceNight) return;
     if (typeof MutationObserver === "undefined") return;
     const observer = new MutationObserver(() => {
