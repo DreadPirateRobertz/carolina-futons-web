@@ -138,6 +138,15 @@ const nextConfig: NextConfig = {
       // (ERR_TOO_MANY_REDIRECTS). The only `/account` ingress redirects
       // that belong here are the legacy Wix `/account/<sub>` variants
       // immediately below.
+      //
+      // cfw-hl4: two more Wix-era ingress points not covered by the
+      // /account/my-* set — /account/login is the literal Wix sign-in URL
+      // (still in marketing emails + Search Console), /account/dashboard
+      // is the muscle-memory path. Both 404'd until this entry. Safe to
+      // land only because cfw-o45 removed the /account → /dashboard loop —
+      // /account/login → /account would have inherited it otherwise.
+      { source: "/account/login", destination: "/account", permanent: true },
+      { source: "/account/dashboard", destination: "/dashboard", permanent: true },
       {
         source: "/account/my-wishlist",
         destination: "/wishlist",
