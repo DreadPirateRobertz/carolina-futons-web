@@ -140,7 +140,7 @@ export default function CartPage() {
                       onClick={() =>
                         setQuantity(line.id, Math.max(1, line.quantity - 1))
                       }
-                      className="flex h-full w-11 items-center justify-center text-cf-espresso transition-colors hover:bg-cf-sand disabled:cursor-not-allowed disabled:opacity-40"
+                      className="flex h-full w-11 items-center justify-center text-cf-espresso transition-colors hover:bg-cf-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-inset disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Minus className="size-3.5" aria-hidden="true" />
                     </button>
@@ -154,19 +154,21 @@ export default function CartPage() {
                       type="button"
                       aria-label="Increase quantity"
                       onClick={() => setQuantity(line.id, line.quantity + 1)}
-                      className="flex h-full w-11 items-center justify-center text-cf-espresso transition-colors hover:bg-cf-sand"
+                      className="flex h-full w-11 items-center justify-center text-cf-espresso transition-colors hover:bg-cf-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-inset"
                     >
                       <Plus className="size-3.5" aria-hidden="true" />
                     </button>
                   </div>
 
                   {/* icon-only interactive — WCAG 1.4.11 non-text contrast
-                      (3:1, passes ~4:1) + WCAG 2.5.5 Target Size (44×44). */}
+                      (3:1, passes ~4:1) + WCAG 2.5.5 Target Size (44×44) +
+                      WCAG 2.4.7 focus-visible ring matching the page's
+                      primary CTA accent. */}
                   <button
                     type="button"
                     aria-label={`Remove ${line.productName}`}
                     onClick={() => removeLine(line.id)}
-                    className="flex h-11 w-11 items-center justify-center rounded-md text-cf-charcoal/70 transition-colors hover:bg-cf-sand hover:text-cf-error"
+                    className="flex h-11 w-11 items-center justify-center rounded-md text-cf-charcoal/70 transition-colors hover:bg-cf-sand hover:text-cf-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-offset-2"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />
                   </button>
