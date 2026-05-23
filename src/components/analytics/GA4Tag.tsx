@@ -4,6 +4,12 @@ import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, Suspense } from "react";
 
+import {
+  useHiddenOnRoutes,
+  PRIVACY_EXCLUDED_ROUTES,
+  PRIVACY_EXCLUDED_PREFIXES,
+} from "@/lib/hooks/useHiddenOnRoutes";
+
 // cf-3qt.7.2: GA4 — pageview + ecommerce event surface.
 //
 // Reads the measurement ID from NEXT_PUBLIC_GA4_MEASUREMENT_ID at render
@@ -47,7 +53,21 @@ function PageRouteTracker({ measurementId }: { measurementId: string }) {
 }
 
 export function GA4Tag() {
+  // cfw-g8cr (Stilgar 2026-05-22): privacy gate — suppress GA4 pageview
+  // script + the PageRouteTracker inner subscription on member-identifiable
+  // routes (account, signup, forgot-password, /dashboard subtree). Same DRY
+  // gate as cf-lsv4 overlay suppression — privacy route set lives in the
+  // hook module so adding a new excluded route updates every pixel
+  // (GA4 / Meta / Pinterest / TikTok) at once.
+  //
+  // Called BEFORE the env-not-set early-return so the hook order stays
+  // consistent across renders regardless of whether MEASUREMENT_ID is set.
+  const hiddenOnPrivacyRoute = useHiddenOnRoutes(
+    PRIVACY_EXCLUDED_ROUTES,
+    PRIVACY_EXCLUDED_PREFIXES,
+  );
   if (!MEASUREMENT_ID) return null;
+  if (hiddenOnPrivacyRoute) return null;
 
   const snippet =
     "window.dataLayer = window.dataLayer || [];\n" +
