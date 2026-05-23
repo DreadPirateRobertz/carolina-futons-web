@@ -42,12 +42,12 @@ export async function generateMetadata(props: {
   const description = postDescription(post);
   const canonicalUrl = `${SITE_URL}/blog/${post.slug}`;
   // cf-0yhu: never ship a blog post without og:image — falls back to the
-  // sitewide DEFAULT_OG_IMAGE when the Wix CMS post has no heroImage set.
-  // Audit found 0/8 sampled posts had heroImage, so previously every share
-  // shipped with a blank social-card thumbnail.
-  const heroImage = post.heroImageUrl
-    ? { url: post.heroImageUrl }
-    : DEFAULT_OG_IMAGE;
+  // sitewide DEFAULT_OG_IMAGE when the Wix CMS post has no heroImage set
+  // (audit 2026-05-23 found 0/8 sampled posts had heroImage). Trim
+  // whitespace-only values so a CMS field with " " doesn't slip through
+  // and emit `<meta og:image content="   ">`.
+  const heroUrl = post.heroImageUrl?.trim();
+  const heroImage = heroUrl ? { url: heroUrl } : DEFAULT_OG_IMAGE;
   const openGraph = {
     type: "article" as const,
     title: post.title,
