@@ -7,6 +7,16 @@
 // getProductBySlug. The attribute set is unchanged so the side-by-side
 // table reads the same fields whether shoppers come from the Wix Studio
 // site or the cfw equivalent.
+//
+// cf-th74: getCompareAttribute now resolves picker attributes (Frame
+// Material, Mattress Size, …) from productOptions[*].choices BEFORE the
+// additionalInfoSections fallback — Stilgar repro showed every such cell
+// rendering "—" because real Wix products carry those as picker options,
+// not as static spec rows. Price routes through the canonical
+// formatPlpPrice helper so variant-priced (manageVariants) products
+// surface the priceRange spread instead of the "$0.00" placeholder.
+
+import { formatPlpPrice } from "./plp-price";
 
 export const COMPARE_MIN = 2;
 export const COMPARE_MAX = 4;
@@ -43,6 +53,11 @@ export function shouldShowEmpty(slugsOrProducts: { length: number }): boolean {
 // Wix product shape — narrow inline to avoid coupling to the full @wix/sdk
 // type tree. Each field is optional because Wix returns sparse objects for
 // products that don't fill every attribute.
+//
+// cf-th74: productOptions + priceRange added. productOptions[*].name/choices
+// is where picker attributes (Frame Material, Mattress Size) actually live
+// for cfw products; priceRange is the only correct price source for
+// manageVariants products (priceData is the $0 placeholder).
 export type CompareProduct = {
   _id?: string | null;
   slug?: string | null;
@@ -52,27 +67,85 @@ export type CompareProduct = {
   priceData?: {
     formatted?: { price?: string | null } | null;
     price?: number | null;
+    currency?: string | null;
+  } | null;
+  priceRange?: {
+    minValue?: number | null;
+    maxValue?: number | null;
   } | null;
   media?: {
     mainMedia?: { image?: { url?: string | null } | null } | null;
   } | null;
+  productOptions?: ReadonlyArray<{
+    name?: string | null;
+    choices?: ReadonlyArray<{
+      value?: string | null;
+    }> | null;
+  }> | null;
   additionalInfoSections?: ReadonlyArray<{
     title?: string | null;
     description?: string | null;
   }> | null;
 };
 
+/**
+ * cf-th74: read a picker attribute from productOptions.
+ *
+ * Returns the choice values joined as `"Oak, Maple, Cherry"`, or null when
+ * no matching option exists / its choices list is empty. Match is
+ * case-insensitive so a catalog typo on the option name doesn't surface as
+ * "—" in the table.
+ */
+function readProductOption(
+  product: CompareProduct,
+  label: string,
+): string | null {
+  const options = product.productOptions;
+  if (!options || options.length === 0) return null;
+  const target = label.toLowerCase();
+  const option = options.find((o) => o.name?.toLowerCase() === target);
+  if (!option) return null;
+  const choices = option.choices ?? [];
+  const values = choices
+    .map((c) => c.value)
+    .filter((v): v is string => typeof v === "string" && v.length > 0);
+  if (values.length === 0) return null;
+  return values.join(", ");
+}
+
+/**
+ * cf-th74 (existing path preserved): read a spec row from additionalInfoSections.
+ *
+ * Returns the section description with simple HTML tags stripped, or null
+ * when no matching section exists or the description is blank.
+ */
+function readInfoSection(
+  product: CompareProduct,
+  label: string,
+): string | null {
+  const sections = product.additionalInfoSections ?? [];
+  const target = label.toLowerCase();
+  const section = sections.find((s) => s.title?.toLowerCase() === target);
+  const description = section?.description ?? "";
+  // Strip simple HTML tags from CMS-authored description blobs so the
+  // table cell stays a single line. React handles HTML escaping for the
+  // returned text, so no manual entity encoding needed.
+  const stripped = description.replace(/<[^>]*>/g, "").trim();
+  return stripped.length > 0 ? stripped : null;
+}
+
 export function getCompareAttribute(
   product: CompareProduct,
   label: string,
 ): string {
   if (label === "Price") {
-    return (
-      product.priceData?.formatted?.price ??
-      (typeof product.priceData?.price === "number"
-        ? `$${product.priceData.price.toFixed(2)}`
-        : "—")
-    );
+    // cf-th74: route through the canonical PLP price formatter so
+    // manageVariants products surface "$619 – $899" (priceRange) instead
+    // of the "$0.00" placeholder priceData.formatted.price emits. Empty
+    // string from formatPlpPrice (no usable data anywhere) shows as "—"
+    // to keep the table cell visually consistent with the other unknowns.
+    const formatted = formatPlpPrice(product);
+    return formatted.length > 0 ? formatted : "—";
   }
   if (label === "Rating") {
     return typeof product.numericRating === "number"
@@ -82,15 +155,17 @@ export function getCompareAttribute(
   if (label === "In Stock") {
     return product.inStock === false ? "Out of Stock" : "In Stock";
   }
-  const sections = product.additionalInfoSections ?? [];
-  const target = label.toLowerCase();
-  const section = sections.find((s) => s.title?.toLowerCase() === target);
-  const description = section?.description ?? "";
-  // Strip simple HTML tags from CMS-authored description blobs so the
-  // table cell stays a single line. React handles HTML escaping for the
-  // returned text, so no manual entity encoding needed.
-  const stripped = description.replace(/<[^>]*>/g, "").trim();
-  return stripped.length > 0 ? stripped : "—";
+  // cf-th74: productOptions is the source of truth for picker attributes
+  // (Frame Material, Mattress Size). additionalInfoSections is the
+  // catalog-curated spec sheet for static attributes (Closed Dimensions,
+  // Weight Capacity). Check picker first — if a catalog editor shadows a
+  // picker option with a spec row, the picker option is what the shopper
+  // actually chooses at PDP and should win.
+  return (
+    readProductOption(product, label) ??
+    readInfoSection(product, label) ??
+    "—"
+  );
 }
 
 export function isDiff(values: ReadonlyArray<string>): boolean {
