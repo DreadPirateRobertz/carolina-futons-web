@@ -23,7 +23,10 @@ export function isValidZip(zip: string): boolean {
  * literal SCF bands):
  * - `nc`        : statewide NC (270-289)                          — 1-2 days
  * - `se`        : SE region ex-NC (300-399)                       — 2-3 days
- * - `mid`       : Mid-Atlantic + Midwest (200-269, 400-599)       — 3-5 days
+ * - `mid`       : Mid-Atlantic + Midwest + Northeast              — 3-5 days
+ *                 NE leading-zero band: MA/RI/NH/ME/VT/CT/NJ (010-089)
+ *                 Mid-Atlantic core:    DC/MD/VA/WV       (200-269)
+ *                 Midwest:              KY-MT             (400-599)
  * - `west`      : West/Mountain (800-899, 900-961)                — 5-7 days
  * - `akhi`      : AK (995-999) + HI (967-969)                     — unsupported
  * - `territory` : PR (006-009), USVI (008), APO/FPO (090-098,     — unsupported
@@ -36,27 +39,50 @@ export function isValidZip(zip: string): boolean {
  * caller; classifying as `other` keeps the widget responsive and lets
  * downstream branch on the explicit zone string if it grows real fulfillment
  * meaning.
+ *
+ * godfrey-found bug (P1 / stress-test gate): the pre-fix implementation
+ * coerced the zip3 prefix via `Number(zip.slice(0, 3))`, which strips the
+ * leading zero ("021" → 21). Every Northeast ZIP fell through the (200-269
+ * || 400-599) `mid` range and resolved as `other`. The fix keeps the
+ * prefix as a STRING throughout — lexicographic comparison on fixed-width
+ * 3-digit zero-padded numeric strings IS numeric comparison, so the range
+ * checks read identically to the integer form. The new "010"-"089" band
+ * fills the Northeast gap that existed even before the parse-strip bug.
  */
 export function getShippingZone(zip: string): ShippingZone {
-  const prefix = Number(zip.slice(0, 3));
+  // Keep the prefix as a 3-char string. JavaScript string compare on
+  // fixed-width zero-padded numerics matches numeric ordering, so "021"
+  // < "200" < "270" works the same way the prior `Number()` form did —
+  // EXCEPT that "021" no longer collapses to 21 and falls out of every
+  // CONUS band into "other". See the docblock above for the godfrey bug
+  // history.
+  const prefix = zip.slice(0, 3);
   // US territories + APO/FPO/DPO must be checked BEFORE the generic
   // CONUS bands — these prefixes overlap our `mid`/`west`/`other` ranges
   // (e.g. 340 sits inside the 300-399 SE band) but freight cannot reach
   // them. Misclassifying as eligible:true would ship a delivery promise
   // we can't keep.
-  if (prefix >= 6 && prefix <= 9) return "territory";       // PR / USVI
-  if (prefix >= 90 && prefix <= 98) return "territory";     // APO/FPO Europe + Pacific
-  if (prefix === 340) return "territory";                   // APO Americas + USVI subset
-  if (prefix >= 962 && prefix <= 966) return "territory";   // APO/FPO Pacific (excl. HI 967-969)
-  if (prefix >= 270 && prefix <= 289) return "nc";
-  if (prefix >= 300 && prefix <= 399) return "se";
-  if ((prefix >= 200 && prefix <= 269) || (prefix >= 400 && prefix <= 599)) {
+  if (prefix >= "006" && prefix <= "009") return "territory";       // PR / USVI
+  if (prefix >= "090" && prefix <= "098") return "territory";       // APO/FPO Europe + Pacific
+  if (prefix === "340") return "territory";                         // APO Americas + USVI subset
+  if (prefix >= "962" && prefix <= "966") return "territory";       // APO/FPO Pacific (excl. HI 967-969)
+  if (prefix >= "270" && prefix <= "289") return "nc";
+  if (prefix >= "300" && prefix <= "399") return "se";
+  // mid: Northeast (010-089) + Mid-Atlantic (200-269) + Midwest (400-599).
+  // The 010-089 band is the godfrey fix — see docblock. It sits between
+  // the 006-009 territory band (handled above, so the range guard here
+  // is safe) and the 090-098 territory band (also above).
+  if (
+    (prefix >= "010" && prefix <= "089") ||
+    (prefix >= "200" && prefix <= "269") ||
+    (prefix >= "400" && prefix <= "599")
+  ) {
     return "mid";
   }
-  if ((prefix >= 800 && prefix <= 899) || (prefix >= 900 && prefix <= 961)) {
+  if ((prefix >= "800" && prefix <= "899") || (prefix >= "900" && prefix <= "961")) {
     return "west";
   }
-  if ((prefix >= 995 && prefix <= 999) || (prefix >= 967 && prefix <= 969)) {
+  if ((prefix >= "995" && prefix <= "999") || (prefix >= "967" && prefix <= "969")) {
     return "akhi";
   }
   return "other";
