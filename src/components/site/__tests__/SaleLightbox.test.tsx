@@ -1,5 +1,17 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
+
+// cf-lsv4 (Stilgar 2026-05-22): the production default for SHOW_SALE_LIGHTBOX
+// is `false` (hard-off until Phase-3 Wix CMS Promotions). All tests below
+// exercise rendered-dialog branches — open timer, focus trap, promo chip,
+// etc. — so they need the flag flipped on. Mock the flag module here at
+// module scope per vitest hoisting rules. The flag-off-shortcut behavior is
+// asserted separately in src/__tests__/cf-lsv4-overlay-path-aware.test.tsx
+// (no mock there, so it reads the production false).
+vi.mock("@/lib/feature-flags/sale-lightbox", () => ({
+  SHOW_SALE_LIGHTBOX: true,
+}));
+
 import { SaleLightbox } from "@/components/site/SaleLightbox";
 
 vi.mock("@/components/site/NewsletterSignup", () => ({

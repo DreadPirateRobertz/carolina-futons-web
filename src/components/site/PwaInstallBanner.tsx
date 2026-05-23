@@ -3,6 +3,10 @@
 import { useEffect, useState } from "react";
 
 import { logWarn } from "@/lib/observability/log";
+import {
+  useHiddenOnRoutes,
+  OVERLAY_EXCLUDED_ROUTES,
+} from "@/lib/hooks/useHiddenOnRoutes";
 
 // BeforeInstallPromptEvent is not in lib.dom — Chromium-only API. Declare the
 // minimal shape we use so the rest of the file is strongly typed.
@@ -57,6 +61,10 @@ function isStandaloneMode(): boolean {
 export function PwaInstallBanner() {
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
+  // cf-lsv4: suppress on /compare, /checkout (Stilgar). Even though this
+  // banner is bottom-anchored, it covers the bottom of the comparison table
+  // and obscures the bottom CTA row on /checkout.
+  const hiddenOnRoute = useHiddenOnRoutes(OVERLAY_EXCLUDED_ROUTES);
 
   useEffect(() => {
     if (isStandaloneMode()) return;
@@ -98,6 +106,7 @@ export function PwaInstallBanner() {
   };
 
   if (!deferredPrompt) return null;
+  if (hiddenOnRoute) return null;
 
   return (
     <div

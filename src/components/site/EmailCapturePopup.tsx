@@ -8,6 +8,10 @@ import {
   initialNewsletterActionState,
   type NewsletterActionState,
 } from "@/app/newsletter/newsletter-state";
+import {
+  useHiddenOnRoutes,
+  OVERLAY_EXCLUDED_ROUTES,
+} from "@/lib/hooks/useHiddenOnRoutes";
 
 const STORAGE_KEY = "cf-email-popup-dismissed";
 
@@ -40,6 +44,11 @@ export function EmailCapturePopup() {
     initialNewsletterActionState,
   );
   const emailId = useId();
+  // cf-lsv4: suppress on /compare, /checkout (Stilgar). morgott audit
+  // surfaced this as a 5th overlay sharing the cf-369/SaleLightbox shape
+  // (fixed inset-0 z-50) — same path-aware gate keeps the comparison table
+  // visible and avoids modal interruption at checkout.
+  const hiddenOnRoute = useHiddenOnRoutes(OVERLAY_EXCLUDED_ROUTES);
 
   useEffect(() => {
     if (localStorage.getItem(STORAGE_KEY)) return;
@@ -76,6 +85,7 @@ export function EmailCapturePopup() {
   }
 
   if (!visible) return null;
+  if (hiddenOnRoute) return null;
 
   const fieldError = state.status === "error" ? state.errors.email : undefined;
   const storeError =
