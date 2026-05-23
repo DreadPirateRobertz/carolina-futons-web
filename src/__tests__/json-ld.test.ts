@@ -76,6 +76,8 @@ describe("buildProductSchema", () => {
     priceUSD: 899,
     inStock: true,
     canonicalUrl: "https://carolinafutons.com/products/kingston-futon-frame",
+    sku: "kingston-futon-frame",
+    brand: "Carolina Futons",
   };
 
   it("emits a schema.org Product with canonical fields populated", () => {
@@ -86,6 +88,21 @@ describe("buildProductSchema", () => {
     expect(schema.description).toBe(baseInput.description);
     expect(schema.image).toBe(baseInput.imageUrl);
     expect(schema.url).toBe(baseInput.canonicalUrl);
+  });
+
+  // cf-qv8v: Google Shopping requires sku + brand for product rich results.
+  it("emits sku verbatim and wraps brand in a schema.org Brand node", () => {
+    const schema = buildProductSchema(baseInput);
+    expect(schema.sku).toBe("kingston-futon-frame");
+    expect(schema.brand).toEqual({
+      "@type": "Brand",
+      name: "Carolina Futons",
+    });
+  });
+
+  it("preserves a custom brand name (resold lines like Otis Bed)", () => {
+    const schema = buildProductSchema({ ...baseInput, brand: "Otis Bed" });
+    expect(schema.brand.name).toBe("Otis Bed");
   });
 
   it("emits an Offer with price, priceCurrency, availability, and url", () => {
@@ -386,6 +403,8 @@ describe("buildItemListSchema", () => {
     canonicalUrl: "https://carolinafutons.com/products/kingston-futon-frame",
     priceUSD: 899,
     inStock: true,
+    sku: "kingston-futon-frame",
+    brand: "Carolina Futons",
   };
   const item2 = {
     name: "Sedona Futon Frame",
@@ -394,6 +413,8 @@ describe("buildItemListSchema", () => {
     canonicalUrl: "https://carolinafutons.com/products/sedona-futon-frame",
     priceUSD: 799,
     inStock: false,
+    sku: "sedona-futon-frame",
+    brand: "Carolina Futons",
   };
 
   it("emits @context, @type, name, url, and numberOfItems from input", () => {

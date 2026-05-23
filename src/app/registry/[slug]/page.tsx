@@ -75,6 +75,10 @@ export default async function PublicRegistryPage({
       inStock:
         (item.remaining ??
           Math.max(0, item.quantity - item.purchasedQuantity)) > 0,
+      // cf-qv8v: sku falls back to slug (Wix product.sku is not joined into
+      // the registry item snapshot); brand is the house default.
+      sku: item.productSlug!,
+      brand: "Carolina Futons",
     }));
   const itemListSchema = buildItemListSchema({
     name: `${registry.title} — Carolina Futons Gift Registry`,

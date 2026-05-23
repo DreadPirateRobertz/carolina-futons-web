@@ -121,6 +121,12 @@ export type ProductSchemaInput = {
   priceUSD: number;
   inStock: boolean;
   canonicalUrl: string;
+  // cf-qv8v: sku + brand required for Google Shopping eligibility.
+  // Callers must provide a non-empty sku (slug fallback is acceptable);
+  // brand defaults to "Carolina Futons" for the house catalog and reflects
+  // the manufacturer name on resold lines (e.g. Otis Bed mattresses).
+  sku: string;
+  brand: string;
   aggregateRating?: ProductAggregateRatingInput;
   reviews?: ReadonlyArray<ProductReviewInput>;
 };
@@ -164,6 +170,8 @@ export type ProductSchema = {
   description: string;
   image?: string;
   url: string;
+  sku: string;
+  brand: { "@type": "Brand"; name: string };
   offers: Offer;
   aggregateRating?: AggregateRating;
   review?: ReadonlyArray<ReviewNode>;
@@ -176,6 +184,8 @@ export function buildProductSchema(input: ProductSchemaInput): ProductSchema {
     name: input.name,
     description: input.description,
     url: input.canonicalUrl,
+    sku: input.sku,
+    brand: { "@type": "Brand", name: input.brand },
     offers: {
       "@type": "Offer",
       price: input.priceUSD.toFixed(2),
