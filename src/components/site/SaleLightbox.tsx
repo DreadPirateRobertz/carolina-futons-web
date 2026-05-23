@@ -215,12 +215,6 @@ export function SaleLightbox() {
 
   const dismiss = useCallback(() => {
     setVisible(false);
-    // cf-8wkc (b): reset the backdrop shield in the same event so a
-    // re-open starts with a fresh 200 ms grace. Doing this here (event-
-    // driven) instead of inside the grace-timer useEffect keeps the
-    // effect body free of synchronous setState — satisfies
-    // react-hooks/set-state-in-effect without weakening the shield.
-    setBackdropInteractive(false);
     try {
       localStorage.setItem(STORAGE_KEY, String(Date.now()));
     } catch { /* storage blocked (private mode / quota) — suppression won't persist */ }
@@ -235,16 +229,19 @@ export function SaleLightbox() {
     return () => document.removeEventListener("keydown", onKey);
   }, [visible, dismiss]);
 
-  // cf-8wkc (b): backdrop grace timer. Only schedules the true-after-grace
-  // transition — the reset-to-false on dismiss lives in dismiss() itself
-  // (event-driven), keeping this effect body free of synchronous setState
-  // so react-hooks/set-state-in-effect stays clean. Cleanup clears the
-  // timer so a fast dismiss/re-open doesn't leave a stray setTimeout
-  // updating an unmounted component.
+  // cf-8wkc (b): backdrop grace timer. Schedules the true-after-grace
+  // transition on visible→true; the cleanup function resets to false on
+  // visible→false (or unmount). Putting the reset in cleanup keeps the
+  // effect body free of synchronous setState (satisfies
+  // react-hooks/set-state-in-effect — godfrey review) while colocating
+  // the open/close state with the open/close lifecycle.
   useEffect(() => {
     if (!visible) return;
     const id = setTimeout(() => setBackdropInteractive(true), BACKDROP_GRACE_MS);
-    return () => clearTimeout(id);
+    return () => {
+      clearTimeout(id);
+      setBackdropInteractive(false);
+    };
   }, [visible]);
 
   function handleCopyPromoCode() {
