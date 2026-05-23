@@ -17,6 +17,21 @@ import {
 } from "@/lib/auth/sdk-error";
 
 export const dynamic = "force-dynamic";
+// cfw-fpnu (root cause, godfrey Vercel-log diag): pin Node.js runtime.
+// The Wix SDK touches `window` during auth flows — fine in the browser
+// and fine in Node where the SDK runtime polyfills the browser globals,
+// but on the Edge runtime `window` is genuinely undefined and the SDK
+// re-throws as a TypeError from inside its own catch block (the
+// `e.details.applicationError.code` chain in OAuthStrategy.js:309 strips
+// the original error). That stripped throw bubbled to failWith502 →
+// 502 + Sentry noise for what is really a runtime mismatch, including
+// the unverified-account path blaidd reproduced 6x.
+//
+// Pinning runtime="nodejs" restores the polyfills and routes every auth
+// outcome (success, EMAIL_VERIFICATION_REQUIRED, OWNER_APPROVAL_REQUIRED,
+// FAILURE w/ errorCode) back to the documented LoginState paths the
+// route already handles.
+export const runtime = "nodejs";
 
 // Maps Wix SDK error codes to user-facing messages. Kept generic to avoid
 // leaking whether an email exists — "invalidEmail" and "invalidPassword"
