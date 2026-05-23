@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
+
 import { DashboardShell } from "@/components/member/DashboardShell";
 import { LogoutButton } from "@/components/member/LogoutButton";
 import { getMemberSession } from "@/lib/auth/member";
 import { getWixClientWithTokens } from "@/lib/wix-client";
 
 export const dynamic = "force-dynamic";
+
+// cfw-bgb: per-tab title composed via (member)/layout's title.template.
+export const metadata: Metadata = {
+  title: "Profile",
+};
 
 function formatJoinDate(raw: unknown): string | null {
   if (typeof raw !== "string" && !(raw instanceof Date)) return null;

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { DashboardShell } from "@/components/member/DashboardShell";
@@ -7,6 +8,11 @@ import { getWixClientWithTokens } from "@/lib/wix-client";
 import { getOrdersForMember } from "@/lib/wix/orders";
 
 export const dynamic = "force-dynamic";
+
+// cfw-bgb: per-tab title composed via (member)/layout's title.template.
+export const metadata: Metadata = {
+  title: "Orders",
+};
 
 export default async function DashboardOrdersPage() {
   const session = await getMemberSession();

@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { DashboardShell } from "@/components/member/DashboardShell";
 import { AddressList } from "@/components/member/AddressList";
 import { getMyAddresses } from "@/app/actions/addresses";
@@ -5,6 +7,11 @@ import { getMemberSession } from "@/lib/auth/member";
 import { getWixClientWithTokens } from "@/lib/wix-client";
 
 export const dynamic = "force-dynamic";
+
+// cfw-bgb: per-tab title composed via (member)/layout's title.template.
+export const metadata: Metadata = {
+  title: "Addresses",
+};
 
 // cf-dmos (cf-zn5b.2 G-9): saved-address management page. Matches the
 // Wix Velo Member Page's initAddressBook (line 1464) which managed

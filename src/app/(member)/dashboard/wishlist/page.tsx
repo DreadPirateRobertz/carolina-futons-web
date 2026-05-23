@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { logError } from "@/lib/observability/log";
 import { DashboardShell } from "@/components/member/DashboardShell";
 import { WishlistList } from "@/components/member/WishlistList";
@@ -8,6 +10,11 @@ import { getWixClientWithTokens } from "@/lib/wix-client";
 import type { WishlistResponse } from "@/lib/wishlist/wishlist-types";
 
 export const dynamic = "force-dynamic";
+
+// cfw-bgb: per-tab title composed via (member)/layout's title.template.
+export const metadata: Metadata = {
+  title: "Wishlist",
+};
 
 export default async function DashboardWishlistPage() {
   const session = await getMemberSession();

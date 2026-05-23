@@ -1,9 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { DashboardShell } from "@/components/member/DashboardShell";
 import { getMemberSession } from "@/lib/auth/member";
 import { getWixClientWithTokens } from "@/lib/wix-client";
 
 export const dynamic = "force-dynamic";
+
+// cfw-bgb: per-tab title composes with (member)/layout's
+// title.template → "Overview — Carolina Futons". Pre-fix every
+// /dashboard/* tab shared the generic homepage <title>.
+export const metadata: Metadata = {
+  title: "Overview",
+};
 
 export default async function DashboardPage() {
   const session = await getMemberSession();

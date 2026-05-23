@@ -1,13 +1,20 @@
 import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 
-import DashboardLoading from "@/app/(member)/dashboard/loading";
+import DashboardLoading from "@/app/(member)/loading";
 
 // cfw-tov: dashboard loading skeleton — covers /dashboard +
 // /dashboard/orders + /dashboard/profile + /dashboard/wishlist +
 // /dashboard/preferences via the route segment loading boundary.
+//
+// cfw-pe7 (convoy D): the skeleton moved up one segment from
+// (member)/dashboard/loading.tsx → (member)/loading.tsx so the same
+// dashboard skeleton catches the SessionGate auth-await suspension AND
+// the inner page suspensions. Pre-move, the layout-level suspension
+// fell through to src/app/loading.tsx (home-loading), flashing the
+// wrong skeleton on every /dashboard/* path.
 
-describe("/(member)/dashboard/loading", () => {
+describe("/(member)/loading (cfw-tov shape, cfw-pe7 anchor point)", () => {
   it("flags the loading region with aria-busy + aria-live=polite", () => {
     render(<DashboardLoading />);
     const region = screen.getByTestId("dashboard-loading");
