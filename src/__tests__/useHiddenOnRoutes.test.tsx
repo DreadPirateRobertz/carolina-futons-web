@@ -78,4 +78,12 @@ describe("OVERLAY_EXCLUDED_ROUTES", () => {
   it("includes /checkout (modal interruptions kill conversion)", () => {
     expect(OVERLAY_EXCLUDED_ROUTES).toContain("/checkout");
   });
+
+  it("includes /cart (Stilgar 2026-05-22 — overlays compete with cart-review)", () => {
+    expect(OVERLAY_EXCLUDED_ROUTES).toContain("/cart");
+  });
+
+  it("includes /design-a-room (Stilgar 2026-05-22 — scene builder needs full surface)", () => {
+    expect(OVERLAY_EXCLUDED_ROUTES).toContain("/design-a-room");
+  });
 });

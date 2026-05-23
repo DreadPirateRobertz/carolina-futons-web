@@ -13,6 +13,15 @@ import {
   OVERLAY_EXCLUDED_ROUTES,
 } from "@/lib/hooks/useHiddenOnRoutes";
 
+// cf-lsv4 (Stilgar 2026-05-22): hard-off feature flag until a real sale
+// catalog lands. The Phase-1 hardcoded Spring Sale copy + promo code shipped
+// alongside the route-aware refactor created a marketing surface the catalog
+// can't back yet (no Wix promo entries, no live SPRING25 discount in checkout).
+// Setting this false short-circuits the dialog before any visibility state
+// runs — flip to true when Phase 3 (rennala) wires the Wix CMS Promotions
+// fetch AND merch has confirmed an active sale.
+const SHOW_SALE_LIGHTBOX = false;
+
 const STORAGE_KEY = "cf-promo-dismissed";
 const DELAY_MS = 3_000;
 const SALE_END_DATE = new Date("2026-12-31T00:00:00");
@@ -198,6 +207,13 @@ export function SaleLightbox() {
     );
   }
 
+  // cf-lsv4 (Stilgar 2026-05-22): hard-off feature flag before route gate so
+  // a flag flip can re-enable the surface across all routes in one diff.
+  // Placed after all hooks to keep React's hook-call-order contract intact —
+  // a constant `false` here is still consistent across renders, but the
+  // pattern leaves room for the flag to become dynamic later (env-var or
+  // CMS-driven) without a refactor.
+  if (!SHOW_SALE_LIGHTBOX) return null;
   if (!visible || expired) return null;
   if (hiddenOnRoute) return null;
 

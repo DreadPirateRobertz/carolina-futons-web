@@ -54,23 +54,17 @@ describe("ConsentBanner — cf-lsv4 path-aware suppression", () => {
     expect(await screen.findByRole("button", { name: /accept/i })).toBeInTheDocument();
   });
 
-  it("hides the banner on /compare even when cookie is unset", async () => {
-    mockPathname.mockReturnValue("/compare");
-    const { ConsentBanner } = await import(
-      "@/components/analytics/ConsentBanner"
-    );
-    const { container } = render(<ConsentBanner />);
-    expect(container.firstChild).toBeNull();
-  });
-
-  it("hides the banner on /checkout even when cookie is unset", async () => {
-    mockPathname.mockReturnValue("/checkout");
-    const { ConsentBanner } = await import(
-      "@/components/analytics/ConsentBanner"
-    );
-    const { container } = render(<ConsentBanner />);
-    expect(container.firstChild).toBeNull();
-  });
+  it.each(["/compare", "/checkout", "/cart", "/design-a-room"])(
+    "hides the banner on %s even when cookie is unset",
+    async (route) => {
+      mockPathname.mockReturnValue(route);
+      const { ConsentBanner } = await import(
+        "@/components/analytics/ConsentBanner"
+      );
+      const { container } = render(<ConsentBanner />);
+      expect(container.firstChild).toBeNull();
+    },
+  );
 });
 
 // ───────────────────────────────────────────────────────────────────────
@@ -103,35 +97,37 @@ describe("PwaInstallBanner — cf-lsv4 path-aware suppression", () => {
     });
   });
 
-  it("hides the banner on /compare even after beforeinstallprompt", async () => {
-    mockPathname.mockReturnValue("/compare");
-    const { PwaInstallBanner } = await import(
-      "@/components/site/PwaInstallBanner"
-    );
-    const { container } = render(<PwaInstallBanner />);
-    firePrompt();
-    // Give React a tick to apply the deferredPrompt state update.
-    await act(async () => { await Promise.resolve(); });
-    expect(container.firstChild).toBeNull();
-  });
-
-  it("hides the banner on /checkout even after beforeinstallprompt", async () => {
-    mockPathname.mockReturnValue("/checkout");
-    const { PwaInstallBanner } = await import(
-      "@/components/site/PwaInstallBanner"
-    );
-    const { container } = render(<PwaInstallBanner />);
-    firePrompt();
-    await act(async () => { await Promise.resolve(); });
-    expect(container.firstChild).toBeNull();
-  });
+  it.each(["/compare", "/checkout", "/cart", "/design-a-room"])(
+    "hides the banner on %s even after beforeinstallprompt",
+    async (route) => {
+      mockPathname.mockReturnValue(route);
+      const { PwaInstallBanner } = await import(
+        "@/components/site/PwaInstallBanner"
+      );
+      const { container } = render(<PwaInstallBanner />);
+      firePrompt();
+      // Give React a tick to apply the deferredPrompt state update.
+      await act(async () => { await Promise.resolve(); });
+      expect(container.firstChild).toBeNull();
+    },
+  );
 });
 
 // ───────────────────────────────────────────────────────────────────────
-// SaleLightbox — fixed inset-0 z-50 FULL VIEWPORT modal; visible 3s after
-// first home visit (DELAY_MS). Use fake timers to skip the delay.
+// SaleLightbox — fixed inset-0 z-50 FULL VIEWPORT modal.
+//
+// cf-lsv4 (Stilgar 2026-05-22): the module-level SHOW_SALE_LIGHTBOX flag
+// is hard-off until a real sale catalog lands (Wix CMS Promotions). While
+// that flag is false the dialog returns null regardless of route or open
+// timer — so the route-aware gate inside this component is dead code in
+// production but still wired so a flag flip restores the full behavior
+// in one diff.
+//
+// When SHOW_SALE_LIGHTBOX is flipped back on, restore the per-route gate
+// tests (template: see PwaInstallBanner / EmailCapturePopup / ConsentBanner
+// it.each blocks above).
 // ───────────────────────────────────────────────────────────────────────
-describe("SaleLightbox — cf-lsv4 path-aware suppression", () => {
+describe("SaleLightbox — cf-lsv4 hard-off flag", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -139,31 +135,22 @@ describe("SaleLightbox — cf-lsv4 path-aware suppression", () => {
     vi.useRealTimers();
   });
 
-  function advanceUntilVisible() {
-    act(() => {
-      vi.advanceTimersByTime(3_500);
-    });
-  }
-
-  it("hides on /compare even after the 3s open timer fires", async () => {
-    mockPathname.mockReturnValue("/compare");
-    const { SaleLightbox } = await import(
-      "@/components/site/SaleLightbox"
-    );
-    const { container } = render(<SaleLightbox />);
-    advanceUntilVisible();
-    expect(container.firstChild).toBeNull();
-  });
-
-  it("hides on /checkout even after the 3s open timer fires", async () => {
-    mockPathname.mockReturnValue("/checkout");
-    const { SaleLightbox } = await import(
-      "@/components/site/SaleLightbox"
-    );
-    const { container } = render(<SaleLightbox />);
-    advanceUntilVisible();
-    expect(container.firstChild).toBeNull();
-  });
+  it.each(["/", "/shop", "/compare", "/checkout", "/cart", "/design-a-room"])(
+    "renders nothing on %s while SHOW_SALE_LIGHTBOX is false (timer would fire)",
+    async (route) => {
+      mockPathname.mockReturnValue(route);
+      const { SaleLightbox } = await import(
+        "@/components/site/SaleLightbox"
+      );
+      const { container } = render(<SaleLightbox />);
+      // Past the 3s DELAY_MS — verifies the flag pre-empts even after the
+      // visibility timer would have set visible=true.
+      act(() => {
+        vi.advanceTimersByTime(3_500);
+      });
+      expect(container.firstChild).toBeNull();
+    },
+  );
 });
 
 // ───────────────────────────────────────────────────────────────────────
@@ -183,23 +170,16 @@ describe("EmailCapturePopup — cf-lsv4 path-aware suppression", () => {
     });
   }
 
-  it("hides on /compare even after engagement scroll", async () => {
-    mockPathname.mockReturnValue("/compare");
-    const { EmailCapturePopup } = await import(
-      "@/components/site/EmailCapturePopup"
-    );
-    const { container } = render(<EmailCapturePopup />);
-    scrollPastEngagementThreshold();
-    expect(container.firstChild).toBeNull();
-  });
-
-  it("hides on /checkout even after engagement scroll", async () => {
-    mockPathname.mockReturnValue("/checkout");
-    const { EmailCapturePopup } = await import(
-      "@/components/site/EmailCapturePopup"
-    );
-    const { container } = render(<EmailCapturePopup />);
-    scrollPastEngagementThreshold();
-    expect(container.firstChild).toBeNull();
-  });
+  it.each(["/compare", "/checkout", "/cart", "/design-a-room"])(
+    "hides on %s even after engagement scroll",
+    async (route) => {
+      mockPathname.mockReturnValue(route);
+      const { EmailCapturePopup } = await import(
+        "@/components/site/EmailCapturePopup"
+      );
+      const { container } = render(<EmailCapturePopup />);
+      scrollPastEngagementThreshold();
+      expect(container.firstChild).toBeNull();
+    },
+  );
 });

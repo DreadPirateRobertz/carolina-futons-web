@@ -43,15 +43,22 @@ export function useHiddenOnRoutes(routes: ReadonlyArray<string>): boolean {
 /**
  * Stilgar-pinned default route set for global overlay suppression.
  *
- * `/compare`  — the comparison table IS the page; any overlay covering it
- *                blocks the thing the user navigated for (cf-369 origin).
- * `/checkout` — modal interruption is a known conversion killer.
+ * `/compare`        — the comparison table IS the page; any overlay covering it
+ *                      blocks the thing the user navigated for (cf-369 origin).
+ * `/checkout`       — modal interruption is a known conversion killer.
+ * `/cart`           — overlays compete with cart-review UI (Stilgar 2026-05-22).
+ * `/design-a-room`  — consultation/scene-builder flow needs the full surface; a
+ *                      modal mid-room-planning forces context loss
+ *                      (Stilgar 2026-05-22).
  *
- * `/cart` is pending Stilgar confirm (cf-lsv4 follow-up); add here when
- * pinned. New overlays should accept the constant rather than passing
- * literals so future route additions land in every overlay at once.
+ * Final pin on /cart + /design-a-room is gated on Stilgar's Vercel-preview
+ * screenshot review for this PR (cf-lsv4). New overlays should accept the
+ * constant rather than passing literals so future route additions land in
+ * every overlay at once.
  */
 export const OVERLAY_EXCLUDED_ROUTES: ReadonlyArray<string> = [
   "/compare",
   "/checkout",
+  "/cart",
+  "/design-a-room",
 ] as const;

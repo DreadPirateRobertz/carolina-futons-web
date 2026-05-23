@@ -21,7 +21,16 @@
 
 import { test, expect } from "@playwright/test";
 
-const EXCLUDED_ROUTES = ["/compare", "/checkout"] as const;
+// Mirrors OVERLAY_EXCLUDED_ROUTES in src/lib/hooks/useHiddenOnRoutes.ts.
+// Kept literal here rather than imported so the spec asserts the rendered
+// DOM contract independently of the source constant — a refactor that
+// breaks the hook's export shape can't silently break this spec too.
+const EXCLUDED_ROUTES = [
+  "/compare",
+  "/checkout",
+  "/cart",
+  "/design-a-room",
+] as const;
 
 test.describe("cf-lsv4: overlay path-aware exclusion", () => {
   for (const route of EXCLUDED_ROUTES) {
