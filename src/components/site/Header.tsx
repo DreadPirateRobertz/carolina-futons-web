@@ -122,15 +122,21 @@ export function Header({ announcementBar }: HeaderProps = {}) {
   // consolidated motionTransition above animates it at 300ms so it
   // lands in sync with the wordmark scale + shadow.
   const mainRowPaddingClass = compressMainRow ? "py-2" : "py-4";
-  // cf-r9r3: consolidate transitions. Every transition class on the
-  // header tree now uses 300ms ease-out so the visual effects land in
-  // sync. `transition-all` replaced with an explicit property list —
-  // animating ONLY the props that change avoids the cost of considering
-  // every animatable property on every frame, which the browser can't
-  // optimize for offscreen / unaffected ones.
+  // cf-r9r3 + cf-1h68: consolidate transitions on compositor-only props.
+  // Every transition class on the header tree uses 300ms ease-out so the
+  // visual effects land in sync. cf-1h68: melania's Playwright trace
+  // confirmed the pre-fix list animated three layout-affecting properties
+  // (`font-size`, `padding`, `max-height`) at 300ms — every animation
+  // frame forced reflow + repaint across the whole header tree, producing
+  // the visible scroll-flash. The trimmed list below is compositor-only,
+  // so the browser promotes the work to the GPU layer. The layout-changing
+  // class toggles (text-2xl→text-lg on the wordmark, py-4→py-2 on the
+  // main row, max-h-auto→max-h-0 on the hero band) still fire — those
+  // properties now SNAP instantly between the two states instead of
+  // tweening, which is dramatically less janky than the layout-tween was.
   const motionTransition = prefersReducedMotion
     ? ""
-    : "transition-[transform,opacity,color,background-color,box-shadow,font-size,padding,max-height] duration-300 ease-out";
+    : "transition-[transform,opacity,color,background-color,box-shadow] duration-300 ease-out";
   const mainRowTransitionClass = motionTransition;
 
   return (
@@ -356,7 +362,18 @@ export function Header({ announcementBar }: HeaderProps = {}) {
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-xs font-medium uppercase tracking-wider text-cf-blue drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:text-[#F5C97A] focus-visible:outline-none focus-visible:text-[#F5C97A]"
+                // cf-t19r: pair `focus:outline-none` with the existing
+                // `focus-visible:outline-none`. globals.css `* { outline-ring/50 }`
+                // sets the outline color to cf-blue for every element — when a
+                // sub-nav link gets mouse-click focus, focus-visible doesn't
+                // match (so the existing outline-none rule misses), the browser
+                // shows the default focus outline, and the universal cf-blue
+                // color reads as a "persistent blue selection highlight" once
+                // the user scrolls into the compressed header. The catch-all
+                // focus:outline-none suppresses the outline regardless of
+                // focus-visible state; keyboard users still get the
+                // focus-visible:text-[#F5C97A] color change as the focus cue.
+                className="text-xs font-medium uppercase tracking-wider text-cf-blue drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:text-[#F5C97A] focus:outline-none focus-visible:outline-none focus-visible:text-[#F5C97A]"
               >
                 {item.label}
               </Link>

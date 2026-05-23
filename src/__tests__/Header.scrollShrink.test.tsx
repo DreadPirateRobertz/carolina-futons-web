@@ -254,4 +254,104 @@ describe("Header — scroll shrink (cf-nav-scroll-shrink)", () => {
     // beat Tailwind classes, so removing it is the only correct mechanism.
     expect(header.style.backgroundColor).toBe("");
   });
+
+  // cf-1h68: header scroll flash. The pre-fix `motionTransition` animated
+  // 8 properties at 300ms, three of which are layout-affecting:
+  //   `font-size`, `padding`, `max-height`
+  // Animating layout props forces reflow + repaint on every frame, producing
+  // the visible "flash" melania traced via Playwright. The fix trims the
+  // list to compositor-only properties so the browser can promote the work
+  // to the GPU layer. Layout-changing classes (text-2xl→text-lg, py-4→py-2,
+  // hero max-h-auto→max-h-0) still toggle — they just snap instantly instead
+  // of interpolating, which is dramatically less janky than a layout-tween.
+  // Structural lock per Stilgar TDD directive: it.each pinning each banned
+  // property would be stronger than a single regex, but the consolidated
+  // regex below is sufficient to trip a future re-add of any of the three.
+  it.each(["font-size", "padding", "max-height"] as const)(
+    "cf-1h68: motionTransition does NOT animate the layout-affecting property `%s` (no scroll-flash)",
+    (banned) => {
+      const { container } = renderHeader();
+      const header = container.querySelector("[data-slot='site-header']");
+      const escaped = banned.replace(/[-]/g, "\\-");
+      const re = new RegExp(`transition-\\[[^\\]]*\\b${escaped}\\b[^\\]]*\\]`);
+      expect(header!.className).not.toMatch(re);
+      // Sanity: the main row's transition class shares the same source so
+      // pin it from the other end too — the consolidated motionTransition
+      // is reused on the main row, wordmark, logo, and hero band, so a
+      // header-level regex is a sufficient single source of truth.
+      const mainRow = container.querySelector(
+        "[data-slot='site-header-main']",
+      );
+      expect(mainRow!.className).not.toMatch(re);
+    },
+  );
+
+  it("cf-1h68: motionTransition keeps the compositor-friendly properties so the visual fade still animates", () => {
+    // Belt-and-suspenders to the structural lock above — assert the
+    // properties that SHOULD animate are still present. If a future
+    // refactor accidentally drops the entire transition list, this trips
+    // before the visual regression ships.
+    const { container } = renderHeader();
+    const header = container.querySelector("[data-slot='site-header']");
+    expect(header!.className).toMatch(
+      /transition-\[[^\]]*\btransform\b[^\]]*\]/,
+    );
+    expect(header!.className).toMatch(
+      /transition-\[[^\]]*\bopacity\b[^\]]*\]/,
+    );
+    expect(header!.className).toMatch(
+      /transition-\[[^\]]*\bbox-shadow\b[^\]]*\]/,
+    );
+    expect(header!.className).toMatch(
+      /transition-\[[^\]]*\bbackground-color\b[^\]]*\]/,
+    );
+  });
+
+  // cf-t19r: nav links show a persistent blue outline on scrolled state.
+  // Root cause: globals.css `@layer base { * { outline-ring/50 } }` sets
+  // the outline COLOR to cf-blue (the --ring token) for every element.
+  // Sub-nav links only have `focus-visible:outline-none`, which suppresses
+  // the outline on keyboard focus but NOT on mouse-click focus. After a
+  // user mouse-clicks a sub-nav link, focus persists across SPA navigation
+  // and the cf-blue outline keeps reading as a "selection highlight" in
+  // the now-shrunken header. Fix: add the catch-all `focus:outline-none`
+  // (paired with the existing `focus-visible:outline-none`) so mouse-click
+  // focus also clears the outline. Keyboard users still get the
+  // `focus-visible:text-[#F5C97A]` color change as the focus indicator.
+  it("cf-t19r: sub-nav links suppress the outline on ALL focus states (no persistent blue highlight)", () => {
+    const { container } = renderHeader();
+    const subNav = container.querySelector(
+      "[data-slot='site-header-sub']",
+    );
+    expect(subNav).not.toBeNull();
+    const subNavLinks = subNav!.querySelectorAll("a");
+    expect(subNavLinks.length).toBeGreaterThan(0);
+    subNavLinks.forEach((link) => {
+      // Both branches required: `focus-visible:outline-none` for keyboard
+      // (already present pre-fix), `focus:outline-none` for mouse-click
+      // (the new pin — failing pre-fix, passing post-fix).
+      expect(link.className).toMatch(/\bfocus:outline-none\b/);
+      expect(link.className).toMatch(/\bfocus-visible:outline-none\b/);
+    });
+  });
+
+  // cf-t19r companion: MegaMenuItem trigger buttons (PRIMARY_NAV) live in
+  // the same focus-outline universe as sub-nav links. Pin the same fix
+  // there — the buttons should also have the catch-all `focus:outline-none`
+  // so mouse-click on a mega-menu trigger doesn't leave a blue ring.
+  it("cf-t19r: primary-nav mega-menu triggers suppress the outline on ALL focus states", () => {
+    const { container } = renderHeader();
+    const primaryNav = container.querySelector(
+      'nav[aria-label="Primary"]',
+    );
+    expect(primaryNav).not.toBeNull();
+    // Mega-menu items render as <button> when panel data exists, <a> when
+    // it doesn't — assert on every focusable child.
+    const focusable = primaryNav!.querySelectorAll("a, button");
+    expect(focusable.length).toBeGreaterThan(0);
+    focusable.forEach((el) => {
+      expect(el.className).toMatch(/\bfocus:outline-none\b/);
+      expect(el.className).toMatch(/\bfocus-visible:outline-none\b/);
+    });
+  });
 });
