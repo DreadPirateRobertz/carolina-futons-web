@@ -21,6 +21,10 @@ const OG = {
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  // cfw-24ph: noindex this member dashboard — auth-gated (redirects to
+  // /account when signed out), force-dynamic, and per-user. Mirrors the
+  // existing account/* + (member)/* noindex policy.
+  robots: { index: false, follow: false },
   openGraph: OG,
   // cf-2qxr: per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),

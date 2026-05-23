@@ -6,6 +6,10 @@ export const metadata: Metadata = {
   title: "Spin to Win — Carolina Futons",
   description:
     "Spin the wheel for a chance to win a discount, free swatches, or free delivery on your next order. One spin per day.",
+  // cfw-24ph: noindex this promo game — one-spin-per-day gimmick, not
+  // evergreen content. Mirrors the existing /winback noindex policy. Keep
+  // follow=true so outbound links to PLP/PDP get crawled.
+  robots: { index: false, follow: true },
 };
 
 export default function SpinPage() {

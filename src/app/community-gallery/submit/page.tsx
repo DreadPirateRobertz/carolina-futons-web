@@ -17,6 +17,10 @@ const OG = {
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  // cfw-24ph: noindex this submission form (thin utility surface, no
+  // standalone informational value). Keep follow=true so the back-link to
+  // the indexable /community-gallery gets crawled.
+  robots: { index: false, follow: true },
   openGraph: OG,
   // cf-2qxr: per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),

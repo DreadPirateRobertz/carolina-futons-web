@@ -4,6 +4,9 @@ export const metadata: Metadata = {
   title: "Accessibility — Carolina Futons",
   description:
     "Our commitment to making carolinafutons.com usable by everyone, including customers who rely on assistive technology.",
+  // cfw-24ph: self-canonical so ?utm_source=… ingress doesn't split link
+  // equity across query-string variants of this static policy page.
+  alternates: { canonical: "/accessibility" },
 };
 
 const LAST_UPDATED = "April 18, 2026";

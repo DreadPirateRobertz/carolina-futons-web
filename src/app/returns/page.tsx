@@ -18,6 +18,9 @@ const OPEN_GRAPH = {
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  // cfw-24ph: self-canonical for the returns policy. Policy pages get
+  // syndicated/linked broadly with ?utm_… params; pin the canonical.
+  alternates: { canonical: "/returns" },
   openGraph: OPEN_GRAPH,
   twitter: twitterFromOpenGraph(OPEN_GRAPH),
 };

@@ -37,6 +37,10 @@ const OPEN_GRAPH = {
 export const metadata: Metadata = {
   title: "Shop — Carolina Futons",
   description: DESCRIPTION,
+  // cfw-24ph: self-canonical for the shop landing. The hub-and-spoke /shop
+  // → /shop/[category] pattern means /shop is the top of the indexable tree;
+  // pin its canonical so utm/referrer params don't fragment authority.
+  alternates: { canonical: "/shop" },
   openGraph: OPEN_GRAPH,
   twitter: twitterFromOpenGraph(OPEN_GRAPH),
 };

@@ -18,6 +18,9 @@ const OPEN_GRAPH = {
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  // cfw-24ph: self-canonical for the blog index. ?utm_source=… ingress and
+  // category-filter query strings (if added later) shouldn't split link equity.
+  alternates: { canonical: "/blog" },
   openGraph: OPEN_GRAPH,
   twitter: twitterFromOpenGraph(OPEN_GRAPH),
 };

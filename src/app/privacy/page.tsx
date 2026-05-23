@@ -22,6 +22,9 @@ const OG = {
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  // cfw-24ph: self-canonical for the privacy policy. Legal pages get linked
+  // from countless places with assorted ?utm_… params; pin the canonical.
+  alternates: { canonical: "/privacy" },
   openGraph: OG,
   // cf-2qxr: per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),
