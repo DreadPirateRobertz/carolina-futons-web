@@ -12,15 +12,13 @@ import {
   useHiddenOnRoutes,
   OVERLAY_EXCLUDED_ROUTES,
 } from "@/lib/hooks/useHiddenOnRoutes";
-
 // cf-lsv4 (Stilgar 2026-05-22): hard-off feature flag until a real sale
-// catalog lands. The Phase-1 hardcoded Spring Sale copy + promo code shipped
-// alongside the route-aware refactor created a marketing surface the catalog
-// can't back yet (no Wix promo entries, no live SPRING25 discount in checkout).
-// Setting this false short-circuits the dialog before any visibility state
-// runs — flip to true when Phase 3 (rennala) wires the Wix CMS Promotions
-// fetch AND merch has confirmed an active sale.
-const SHOW_SALE_LIGHTBOX = false;
+// catalog lands. Imported from its own module so SaleLightbox.test.tsx can
+// `vi.mock` the path to true for tests that exercise rendered-dialog
+// branches — a `const` inlined here would be closure-captured at import
+// time and unmockable per JS module-binding semantics. See the flag module
+// for the on/off criteria.
+import { SHOW_SALE_LIGHTBOX } from "@/lib/feature-flags/sale-lightbox";
 
 const STORAGE_KEY = "cf-promo-dismissed";
 const DELAY_MS = 3_000;
