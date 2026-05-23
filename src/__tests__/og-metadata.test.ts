@@ -285,6 +285,74 @@ describe("PDP generateMetadata", () => {
   });
 });
 
+// ── cf-djsh / cf-o6fr: every page sets openGraph.url + openGraph.type ──────
+// Next.js REPLACES (not deep-merges) the root layout's openGraph block when
+// a child page sets its own. Audit data: 28/33 routes were missing og:url
+// and 24/33 missing og:type. This sweep pins the invariant so a new page
+// adding an openGraph block without url/type fails CI rather than silently
+// degrading SERP / social-share rendering.
+
+describe("cf-djsh per-page openGraph.url + openGraph.type sweep", () => {
+  it.each([
+    ["/", () => import("@/app/page").then((m) => m.metadata), "/"],
+    ["/shop", () => Promise.resolve(shopMetadata), "/shop"],
+    ["/about", () => import("@/app/about/page").then((m) => m.metadata), "/about"],
+    ["/contact", () => Promise.resolve(contactMetadata), "/contact"],
+    ["/faq", () => Promise.resolve(faqMetadata), "/faq"],
+    ["/press", () => Promise.resolve(pressMetadata), "/press"],
+    ["/privacy", () => Promise.resolve(privacyMetadata), "/privacy"],
+    ["/terms", () => Promise.resolve(termsMetadata), "/terms"],
+    ["/returns", () => Promise.resolve(returnsMetadata), "/returns"],
+    ["/signup", () => Promise.resolve(signupMetadata), "/signup"],
+    ["/referral", () => Promise.resolve(referralMetadata), "/referral"],
+    ["/community-gallery", () => Promise.resolve(galleryMetadata), "/community-gallery"],
+    ["/community-gallery/submit", () => Promise.resolve(gallerySubmitMetadata), "/community-gallery/submit"],
+    ["/blog", () => Promise.resolve(blogIndexMetadata), "/blog"],
+    ["/visit", () => import("@/app/visit/page").then((m) => m.metadata), "/visit"],
+    ["/gift-cards", () => import("@/app/gift-cards/page").then((m) => m.metadata), "/gift-cards"],
+    ["/videos", () => import("@/app/videos/page").then((m) => m.metadata), "/videos"],
+    ["/compare/popular-futons", () => import("@/app/compare/popular-futons/page").then((m) => m.metadata), "/compare/popular-futons"],
+  ])("%s has openGraph.url=%j and openGraph.type='website'", async (_path, load, expectedUrl) => {
+    const metadata = await load();
+    expect(metadata.openGraph?.url).toBe(expectedUrl);
+    expect(metadata.openGraph?.type).toBe("website");
+  });
+
+  it("/products/[slug] generateMetadata emits url + type='website'", async () => {
+    mockGetProductBySlug.mockResolvedValue({
+      _id: "p1",
+      name: "Kingston Futon Frame",
+      slug: "kingston-futon-frame",
+      description: "Solid hardwood futon frame.",
+      priceData: { price: 899, currency: "USD" },
+      stock: { inStock: true },
+      media: { mainMedia: { image: { url: "https://static.wixstatic.com/x.jpg" } } },
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+    const meta = await pdpGenerateMeta({
+      params: Promise.resolve({ slug: "kingston-futon-frame" }),
+    });
+    expect(meta.openGraph?.url).toMatch(/\/products\/kingston-futon-frame$/);
+    expect(meta.openGraph?.type).toBe("website");
+  });
+
+  it("/shop/[category] generateMetadata emits url + type='website'", async () => {
+    mockFindCategory.mockReturnValue({
+      slug: "futon-frames",
+      name: "Futon Frames",
+      description: "Hardwood futon frames",
+      collectionId: "col1",
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    } as any);
+    mockGetSiteContent.mockImplementation(async (_k, fb) => fb ?? "");
+    const meta = await categoryGenerateMeta({
+      params: Promise.resolve({ category: "futon-frames" }),
+    });
+    expect(meta.openGraph?.url).toMatch(/\/shop\/futon-frames$/);
+    expect(meta.openGraph?.type).toBe("website");
+  });
+});
+
 // ── cf-ceex: per-page OG sweep on 13 pages ────────────────────────────────
 
 describe("cf-ceex per-page OG sweep", () => {

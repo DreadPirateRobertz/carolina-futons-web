@@ -5,6 +5,7 @@ import { BUSINESS } from "@/lib/business/contact-info";
 import { SEO_CITIES, getCityBySlug, proximityLine } from "@/lib/seo/cities";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { resolveSiteUrl } from "@/lib/seo/json-ld";
+import { DEFAULT_OG_IMAGE } from "@/lib/og";
 
 // Return a real 404 for any slug that isn't in SEO_CITIES.
 export const dynamicParams = false;
@@ -32,7 +33,10 @@ export async function generateMetadata({
   const canonicalUrl = `${SITE_URL}/near/${slug}`;
 
   // cf-djsh / cf-o6fr: per-page openGraph with url + type is required.
-  // Without it Next.js inherits the root layout block, which is missing url.
+  // Next.js REPLACES (not deep-merges) the root layout block, so any
+  // field the root provided (images, siteName, locale) disappears unless
+  // re-set here. Include DEFAULT_OG_IMAGE so social shares of city pages
+  // don't ship a blank thumbnail.
   return {
     title,
     description,
@@ -42,6 +46,7 @@ export async function generateMetadata({
       description,
       url: canonicalUrl,
       type: "website" as const,
+      images: [DEFAULT_OG_IMAGE],
     },
   };
 }
