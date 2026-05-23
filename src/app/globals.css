@@ -314,16 +314,31 @@
      html `overflow-x: clip` already prevented the scrollbar; the body
      `min-width: 100%` ensures the layout actually fills the visible
      viewport instead of shrinking under whichever child decided the
-     content box. */
+     content box.
+     cfw-w8ee (morgott — site-wide H-overflow): the pre-fix combo of
+     `width:100%; min-width:100%; overflow-x:clip` set the FLOOR at
+     viewport width but left no CEILING. A flex/intrinsic child wider
+     than viewport (Header.tsx icon-cluster: 6 × 44px + 5 gaps = 284px,
+     plus logo+wordmark = 432px static) pushed body.scrollWidth past
+     the viewport on /, /account, /shop, /cart at all mobile widths.
+     `max-width: 100vw` on body anchors the ceiling at the visible
+     viewport so no descendant can blow out the layout. Children that
+     overflow are visually clipped by `overflow-x: clip` instead of
+     expanding the shell — the cluster reachability bug itself is
+     owned by cfw-pqt7 (Header.tsx-level shrink on `<md`); this rule
+     is purely containment so future fixed-width descendants don't
+     repeat the regression. */
   body {
     @apply bg-background text-foreground;
     width: 100%;
     min-width: 100%;
+    max-width: 100vw;
     overflow-x: clip;
   }
   html {
     @apply font-sans;
     width: 100%;
+    max-width: 100vw;
     overflow-x: clip;
   }
   h1, h2, h3, h4, h5, h6 {
