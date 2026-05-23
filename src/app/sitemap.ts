@@ -76,7 +76,12 @@ export function resolveSiteBase(): string {
   if (process.env.VERCEL_URL) {
     return `https://${process.env.VERCEL_URL}`;
   }
-  return `http://localhost:${process.env.PORT ?? 3000}`;
+  // cf-ofiw(a): honour PORT in dev so /robots.txt + /sitemap.xml self-cohere
+  // when another worktree is holding :3000 (the previous hardcoded
+  // localhost:3000 fallback emitted wrong-port URLs in that case).
+  // Use `||` (not `??`) so an empty-string PORT — what `vi.stubEnv("PORT","")`
+  // and certain shells produce — still falls through to 3000.
+  return `http://localhost:${process.env.PORT || 3000}`;
 }
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

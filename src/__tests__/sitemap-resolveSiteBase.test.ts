@@ -11,10 +11,13 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { resolveSiteBase } from "@/app/sitemap";
 
 beforeEach(() => {
-  // Clear all 3 vars; each test stubs back what it cares about.
+  // Clear all 4 vars; each test stubs back what it cares about.
   vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
   vi.stubEnv("VERCEL_PROJECT_PRODUCTION_URL", "");
   vi.stubEnv("VERCEL_URL", "");
+  // cf-ofiw(a): also clear PORT so the localhost-fallback default is
+  // observable; tests that care about PORT set it explicitly.
+  vi.stubEnv("PORT", "");
 });
 
 afterEach(() => {
@@ -55,8 +58,13 @@ describe("resolveSiteBase — env-var precedence", () => {
     );
   });
 
-  it("Tier 4: localhost:3000 when ALL three vars absent (local dev)", () => {
+  it("Tier 4: localhost:3000 when ALL three Vercel/Public vars absent (local dev, no PORT)", () => {
     expect(resolveSiteBase()).toBe("http://localhost:3000");
+  });
+
+  it("Tier 4: localhost:PORT when PORT is set (cf-ofiw(a) — self-cohere on non-default dev ports)", () => {
+    vi.stubEnv("PORT", "3100");
+    expect(resolveSiteBase()).toBe("http://localhost:3100");
   });
 
   it("VERCEL_PROJECT_PRODUCTION_URL is preferred over VERCEL_URL on Vercel deploys", () => {
