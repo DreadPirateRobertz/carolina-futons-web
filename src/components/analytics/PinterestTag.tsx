@@ -4,6 +4,12 @@ import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, Suspense } from "react";
 
+import {
+  useHiddenOnRoutes,
+  PRIVACY_EXCLUDED_ROUTES,
+  PRIVACY_EXCLUDED_PREFIXES,
+} from "@/lib/hooks/useHiddenOnRoutes";
+
 // cf-3qt.7.5: Pinterest Tag — Pageview only (per bead AC).
 //
 // Reads the tag ID from NEXT_PUBLIC_PINTEREST_TAG_ID at render time. If
@@ -40,7 +46,15 @@ function PixelRouteTracker() {
 }
 
 export function PinterestTag() {
+  // cfw-g8cr (Stilgar 2026-05-22): privacy gate — see GA4Tag for the
+  // shared-route-set rationale. Called before env-not-set return so hook
+  // order is render-stable.
+  const hiddenOnPrivacyRoute = useHiddenOnRoutes(
+    PRIVACY_EXCLUDED_ROUTES,
+    PRIVACY_EXCLUDED_PREFIXES,
+  );
   if (!TAG_ID) return null;
+  if (hiddenOnPrivacyRoute) return null;
 
   // The snippet is the official Pinterest core.js loader, lifted verbatim
   // from the Wix-side public/pinterestTag.js so the same install fires

@@ -68,6 +68,76 @@ describe("useHiddenOnRoutes", () => {
   });
 });
 
+describe("useHiddenOnRoutes — prefix matching (cfw-g8cr)", () => {
+  // cfw-g8cr extends the hook with an optional `prefixes` arg so privacy
+  // gating can cover entire route subtrees like /dashboard/* without
+  // enumerating every leaf. Existing call sites that only pass `routes`
+  // remain unchanged.
+
+  it("returns true when pathname is exactly the prefix", () => {
+    // /dashboard (without trailing slash) should match prefix "/dashboard"
+    // because the bare route is privacy-sensitive in its own right.
+    mockPathname.mockReturnValue("/dashboard");
+    const { result } = renderHook(() =>
+      useHiddenOnRoutes([], ["/dashboard"]),
+    );
+    expect(result.current).toBe(true);
+  });
+
+  it("returns true when pathname is prefix + /<anything>", () => {
+    mockPathname.mockReturnValue("/dashboard/orders");
+    const { result } = renderHook(() =>
+      useHiddenOnRoutes([], ["/dashboard"]),
+    );
+    expect(result.current).toBe(true);
+  });
+
+  it("returns true for deeply-nested matches under the prefix", () => {
+    mockPathname.mockReturnValue("/dashboard/orders/2026/123");
+    const { result } = renderHook(() =>
+      useHiddenOnRoutes([], ["/dashboard"]),
+    );
+    expect(result.current).toBe(true);
+  });
+
+  it("does NOT match sibling routes that share a string prefix only (e.g. /dashboardly)", () => {
+    // Strict prefix check — pathname must equal the prefix OR start with
+    // prefix + "/" — protects against false matches on accidentally
+    // similar route names.
+    mockPathname.mockReturnValue("/dashboardly");
+    const { result } = renderHook(() =>
+      useHiddenOnRoutes([], ["/dashboard"]),
+    );
+    expect(result.current).toBe(false);
+  });
+
+  it("combines exact routes + prefixes — either match triggers true", () => {
+    mockPathname.mockReturnValue("/signup");
+    const { result } = renderHook(() =>
+      useHiddenOnRoutes(["/signup"], ["/dashboard"]),
+    );
+    expect(result.current).toBe(true);
+  });
+
+  it("returns false when neither exact nor prefix match", () => {
+    mockPathname.mockReturnValue("/shop");
+    const { result } = renderHook(() =>
+      useHiddenOnRoutes(["/signup"], ["/dashboard"]),
+    );
+    expect(result.current).toBe(false);
+  });
+
+  it("treats missing prefixes argument as exact-only (back-compat)", () => {
+    // Existing cf-lsv4 call sites pass only the exact route list and must
+    // keep working without modification.
+    mockPathname.mockReturnValue("/dashboard/orders");
+    const { result } = renderHook(() =>
+      useHiddenOnRoutes(["/compare"]),
+    );
+    expect(result.current).toBe(false);
+  });
+});
+
 describe("OVERLAY_EXCLUDED_ROUTES", () => {
   // cf-lsv4 default suppression set — Stilgar-pinned routes where every
   // floating overlay (CompareBar + Sale/Consent/Pwa/EmailCapture) must hide.

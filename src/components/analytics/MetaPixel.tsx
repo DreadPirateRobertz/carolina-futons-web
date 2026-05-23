@@ -4,6 +4,12 @@ import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, Suspense } from "react";
 
+import {
+  useHiddenOnRoutes,
+  PRIVACY_EXCLUDED_ROUTES,
+  PRIVACY_EXCLUDED_PREFIXES,
+} from "@/lib/hooks/useHiddenOnRoutes";
+
 // cf-3qt.7.3: Meta (Facebook) Pixel — Pageview baseline + helpers for
 // AddToCart and Purchase. Per bead AC, all three event types must fire.
 //
@@ -52,7 +58,17 @@ function PixelRouteTracker() {
 }
 
 export function MetaPixel() {
+  // cfw-g8cr (Stilgar 2026-05-22): privacy gate — no FB pixel on member
+  // identifiable routes. Shares the route set with GA4 / Pinterest / TikTok
+  // via PRIVACY_EXCLUDED_ROUTES + PRIVACY_EXCLUDED_PREFIXES (see
+  // src/lib/hooks/useHiddenOnRoutes.ts). Called BEFORE the env-not-set
+  // early return so hook order stays consistent across renders.
+  const hiddenOnPrivacyRoute = useHiddenOnRoutes(
+    PRIVACY_EXCLUDED_ROUTES,
+    PRIVACY_EXCLUDED_PREFIXES,
+  );
   if (!PIXEL_ID) return null;
+  if (hiddenOnPrivacyRoute) return null;
 
   // The snippet is the official Meta Pixel base code. The IIFE installs
   // window.fbq and the subsequent fbq('init', ...) + fbq('track',
