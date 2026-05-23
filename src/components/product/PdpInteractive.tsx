@@ -188,14 +188,15 @@ export function PdpInteractive({
   // are call-for-price. We swap the displayed price + suppress the cart
   // action so the customer can't add a $0 line item.
   const callForPrice = isCallForPriceCents(selectedPriceCents);
-  // cf-qyaf: in-store-only short-circuit (Mesa 1000/3000/5000 — $0 price +
-  // no variants per Stilgar standing order). Disjoint from `callForPrice`:
-  // in-store-only swaps the entire cart stack out, while call-for-price
-  // (the variant-priced $0-base case) keeps the picker + disables ATC.
-  // Compute from the SSR'd fallback so the first paint is correct — using
-  // selectedPriceCents would briefly flash the cart UX while VariantPicker
-  // hydrates on a product that has no variants to begin with.
-  const inStoreOnly = isInStoreOnly(fallbackPriceCents, variants.length);
+  // cf-qyaf / cf-gq2l: in-store-only short-circuit. Originally Mesa
+  // 1000/3000/5000 had $0 base + zero variants; godfrey (cf-gq2l) showed
+  // Mesa 5000 picked up cosmetic fabric-color variants whose priceData is
+  // still all-$0. The widened isInStoreOnly(cents, variants) inspects
+  // every variant's priceData.price — if none exceeds $1, the product is
+  // still in-store-only and we swap the buy-box CTA. Compute from
+  // SSR-time fallbackPriceCents so the first paint is correct without a
+  // flash of the cart UX while VariantPicker hydrates.
+  const inStoreOnly = isInStoreOnly(fallbackPriceCents, variants);
   const selectionComplete =
     productOptions.length === 0 || isSelectionComplete(productOptions, selection);
   const inStock = resolveInStock(selectedVariant, productOptions, stock);

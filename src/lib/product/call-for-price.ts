@@ -29,29 +29,52 @@ export function isCallForPriceCents(cents: number): boolean {
 }
 
 /**
- * cf-qyaf: in-store-only detection.
+ * cf-qyaf / cf-gq2l: in-store-only detection.
  *
  * Stilgar standing order: the Mesa 1000 / 3000 / 5000 mattress line is
- * sold in-store-only. Wix catalog encodes this as price=$0 with no
- * variants, so the PDP should swap the cart UX out entirely (rather
- * than the call-for-price "disabled ATC + status message" UX, which
- * the cf-pdp-g4 path uses for variant-priced products that lack data).
+ * sold in-store-only. Wix catalog originally encoded this as price=$0
+ * with no variants. After PR #980 godfrey reported (cf-gq2l) that Mesa
+ * 5000 picked up cosmetic fabric-color variants whose priceData.price is
+ * still $0 — the bare variant-count check stopped firing in-store-only
+ * and the cf-pdp-g4 disabled-ATC path took over with "Call for current
+ * pricing" status text but no actionable CTA in the buy-box.
  *
- * Decision shape:
- *   - In-store-only  → price ≤ $1 AND variants.length === 0. Render
- *                       a tel/visit CTA, hide ATC + qty + price-lock.
- *   - Call-for-price → price ≤ $1 AND variants.length > 0. Existing
- *                       cf-pdp-g4 path (disabled ATC + status).
+ * Decision shape (post-cf-gq2l widening):
+ *   - In-store-only  → base price ≤ $1 AND NO variant carries a price
+ *                       above $1. Render a tel/visit CTA in the buy-box
+ *                       and hide the ATC stack.
+ *   - Call-for-price → base price ≤ $1 AND at least one variant has
+ *                       price > $1. Existing cf-pdp-g4 path keeps the
+ *                       picker visible + ATC disabled until the user
+ *                       picks a priced variant.
  *
- * The variant-count gate prevents collapsing the call-for-price band:
- * a futon frame with $0 base price and 12 variants is still a
- * variant-priced product where the picker hydrates real prices on
- * choice click. Mesa has no picker, so falling into the in-store-only
- * branch is the right diff.
+ * The any-positive-variant gate prevents collapsing the call-for-price
+ * band: a futon frame with $0 base and 12 size-priced variants is still
+ * variant-priced (the picker hydrates real prices on choice click).
+ * Mesa-style cosmetic-only variants with all-$0 pricing fall into the
+ * in-store-only branch, which is the right diff for cf-gq2l.
  */
+type VariantPriceShape = {
+  variant?: {
+    priceData?: {
+      price?: number | null;
+    } | null;
+  } | null;
+};
+
 export function isInStoreOnly(
   priceCents: number,
-  variantCount: number,
+  variants: ReadonlyArray<VariantPriceShape>,
 ): boolean {
-  return isCallForPriceCents(priceCents) && variantCount === 0;
+  if (!isCallForPriceCents(priceCents)) return false;
+  for (const v of variants) {
+    const p = v?.variant?.priceData?.price;
+    // Wix variant priceData.price is in dollars. isCallForPriceCents's
+    // boundary is $1 (100 cents); multiply by 100 to compare in the
+    // same unit as the threshold constant.
+    if (typeof p === "number" && p * 100 > CALL_FOR_PRICE_THRESHOLD_CENTS) {
+      return false;
+    }
+  }
+  return true;
 }
