@@ -6,10 +6,12 @@ import { CtaButton } from "@/components/ui/cta-button";
 import { FeaturedProducts } from "@/components/site/FeaturedProducts";
 import { VintageSunRays } from "@/components/mascot/VintageSunRays";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
+import { JsonLd } from "@/components/seo/JsonLd";
 import { findCategory } from "@/lib/shop/categories";
 import { resolveDerivedProducts } from "@/lib/shop/derived-products";
 import { getLandingBySlug, type Landing } from "@/lib/wix/cf3qt";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
+import { buildBreadcrumbSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 
 // cf-yu2l.F1 v2 (self-CR fold): editor-saved empty strings ("") on a
@@ -124,8 +126,22 @@ export default async function SpringSalePage() {
   const ctaSecondaryLabel = coalesce(landing?.ctaSecondaryLabel, SPRING_SALE_FALLBACK.ctaSecondaryLabel);
   const ctaSecondaryHref = coalesce(landing?.ctaSecondaryHref, SPRING_SALE_FALLBACK.ctaSecondaryHref);
 
+  // cfw-vxwi: BreadcrumbList in the server-rendered HTML. /spring-sale has
+  // no loading.tsx sibling, so the page itself renders into the prerendered
+  // shell (no Suspense boundary like cfw-yyay's PDP) — emitting JSON-LD from
+  // here is enough; a segment layout isn't needed. Mirrors the crumb shape
+  // /shop/[category] emits for the /sale → /shop/mattresses-sale destination
+  // so the two related promo surfaces look identical to crawlers.
+  const siteUrl = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+  const breadcrumbSchema = buildBreadcrumbSchema([
+    { name: "Home", url: `${siteUrl}/` },
+    { name: "Shop", url: `${siteUrl}/shop` },
+    { name: "Spring Sale", url: `${siteUrl}/spring-sale` },
+  ]);
+
   return (
     <main className="w-full">
+      <JsonLd id="jsonld-breadcrumb" schema={breadcrumbSchema} />
       <section
         aria-labelledby="spring-sale-hero"
         className="relative overflow-hidden bg-cf-cream"

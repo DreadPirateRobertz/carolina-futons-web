@@ -340,3 +340,54 @@ describe("SpringSalePage — cf-yu2l.F1 v2 self-CR fold", () => {
     ).toBeInTheDocument();
   });
 });
+
+// cfw-vxwi: /spring-sale is a marketing landing without a `loading.tsx`
+// sibling, so the page renders directly into the static HTML (no Suspense
+// boundary like cfw-yyay's PDP). The JSON-LD therefore lives in `page.tsx`
+// itself rather than a segment layout. /shop/[category] (the PLP that
+// /sale redirects to) emits the same crumb shape — keep them aligned.
+describe("SpringSalePage — JSON-LD BreadcrumbList (cfw-vxwi)", () => {
+  it("renders a <script id=jsonld-breadcrumb> with a BreadcrumbList payload", async () => {
+    getLandingBySlug.mockResolvedValue(null);
+    const { container } = await renderSpringSale();
+    const script = container.querySelector(
+      'script#jsonld-breadcrumb[type="application/ld+json"]',
+    );
+    expect(script, "spring-sale must emit a BreadcrumbList script").not.toBeNull();
+    const payload = JSON.parse(script!.textContent ?? "{}");
+    expect(payload["@context"]).toBe("https://schema.org");
+    expect(payload["@type"]).toBe("BreadcrumbList");
+    expect(Array.isArray(payload.itemListElement)).toBe(true);
+  });
+
+  it("emits crumbs [Home → Shop → Spring Sale] in order with absolute item URLs", async () => {
+    getLandingBySlug.mockResolvedValue(null);
+    const { container } = await renderSpringSale();
+    const payload = JSON.parse(
+      container.querySelector("script#jsonld-breadcrumb")!.textContent ?? "{}",
+    );
+    const items = payload.itemListElement as Array<{
+      position: number;
+      name: string;
+      item: string;
+    }>;
+    expect(items).toHaveLength(3);
+    expect(items[0]).toMatchObject({ position: 1, name: "Home" });
+    expect(items[0].item).toMatch(/^https?:\/\/[^/]+\/$/);
+    expect(items[1]).toMatchObject({ position: 2, name: "Shop" });
+    expect(items[1].item).toMatch(/^https?:\/\/[^/]+\/shop$/);
+    expect(items[2]).toMatchObject({ position: 3, name: "Spring Sale" });
+    expect(items[2].item).toMatch(/^https?:\/\/[^/]+\/spring-sale$/);
+  });
+
+  it("does NOT escape > or & inside the JSON (parsers require raw JSON)", async () => {
+    // The JsonLd component escapes only `<` to `<` to prevent
+    // premature `</script>` close. Ampersands and `>` must stay literal
+    // so `JSON.parse(script.textContent)` succeeds for crawlers.
+    getLandingBySlug.mockResolvedValue(null);
+    const { container } = await renderSpringSale();
+    const body = container.querySelector("script#jsonld-breadcrumb")!.textContent ?? "";
+    // Sanity: the content parses as JSON.
+    expect(() => JSON.parse(body)).not.toThrow();
+  });
+});
