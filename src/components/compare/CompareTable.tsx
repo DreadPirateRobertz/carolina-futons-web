@@ -21,11 +21,25 @@ export function CompareTable({ products, slugs }: CompareTableProps) {
   const colCount = products.length;
 
   return (
-    <div
-      data-slot="compare-table"
-      data-product-count={colCount}
-      className="overflow-x-auto"
-    >
+    // cf-o0wt (Stilgar / godfrey 2026-05-22): horizontal-scroll affordance.
+    // The table's min-w-[640px] forces overflow on narrow viewports and on
+    // /compare with ≥3 products on tablets — without a cue the user
+    // doesn't realize more columns exist past the right edge. The middle
+    // relative container anchors an aria-hidden gradient mask flush to the
+    // right edge; the inner overflow-x-auto element is the scroll region
+    // (role/aria-label/tabIndex) so AT and keyboard-only users get the
+    // same affordance as sighted mouse users. The "Add up to N products"
+    // hint stays a sibling of the gradient anchor so the mask doesn't
+    // bleed into the supplementary copy.
+    <div data-slot="compare-table" data-product-count={colCount}>
+      <div className="relative">
+        <div
+          data-slot="compare-table-scroll"
+          role="region"
+          aria-label="Compare table — scroll horizontally"
+          tabIndex={0}
+          className="overflow-x-auto focus:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
       <table
         className="w-full min-w-[640px] border-collapse text-sm"
         aria-label="Product comparison"
@@ -109,6 +123,19 @@ export function CompareTable({ products, slugs }: CompareTableProps) {
           ))}
         </tbody>
       </table>
+        </div>
+        {/* cf-o0wt: right-edge fade hints at hidden columns. Aria-hidden so
+            AT users get the scroll-region label instead (no decorative
+            duplication). pointer-events-none so the mask never blocks a
+            click on the rightmost column. Constrained to the relative
+            anchor's height so it doesn't bleed into the hint paragraph
+            below. */}
+        <div
+          aria-hidden="true"
+          data-slot="compare-table-fade"
+          className="pointer-events-none absolute inset-y-0 right-0 w-12 bg-gradient-to-l from-white to-transparent"
+        />
+      </div>
       {colCount < COMPARE_MAX ? (
         <p className="mt-4 text-xs text-cf-muted">
           Add up to {COMPARE_MAX} products by appending more slugs to the
