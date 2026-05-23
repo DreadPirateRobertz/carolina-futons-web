@@ -95,8 +95,8 @@ export default function PressPage() {
             futon mattresses, and bedroom furniture from a single showroom
             in Hendersonville, North Carolina. We focus on solid-wood
             construction, natural fibers, and pieces that are built to be
-            repaired rather than replaced — most of our frames carry a
-            15-year warranty.
+            repaired rather than replaced — most of our frames carry a{" "}
+            {BUSINESS.warrantyYears}-year warranty.
           </p>
         </section>
 
