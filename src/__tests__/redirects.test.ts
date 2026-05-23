@@ -208,4 +208,38 @@ describe("next.config redirects (cf-9eh / cf-ruhm-w3.1) — member-dashboard URL
       ).toBe("/dashboard");
     });
   });
+
+  // cfw-hl4: legacy Wix-Studio ingress paths that aren't covered by the
+  // /account/my-* block above. /account/login is the Wix sign-in URL that
+  // marketing emails + Search Console index from before the cfw migration;
+  // /account/dashboard is a plausible muscle-memory path. Both 404'd until
+  // this fix, dead-ending crawl + customer bookmarks. Now they point at
+  // the live cfw equivalents:
+  //   /account/login     → /account   (cfw sign-in surface)
+  //   /account/dashboard → /dashboard (member area)
+  // Discovered by cfutons/crew/blaidd's QA tour 2026-05-22 (#cfw-hl4 in
+  // crew/blaidd/qa-tour-account-2026-05-22.md), gated on cfw-o45 — the
+  // /account/login → /account hop would have inherited the loop until
+  // cfw-o45 removed the /account → /dashboard rule.
+  it("redirects the cfw-hl4 legacy Wix-Studio ingress paths to their cfw equivalents", async () => {
+    const redirects = await nextConfig.redirects!();
+    const bySource = Object.fromEntries(redirects.map((r) => [r.source, r]));
+
+    const expected = [
+      ["/account/login", "/account"],
+      ["/account/dashboard", "/dashboard"],
+    ] as const;
+
+    expected.forEach(([source, destination]) => {
+      expect(bySource[source], `cfw-hl4: redirect for ${source}`).toBeDefined();
+      expect(
+        bySource[source].destination,
+        `cfw-hl4: destination for ${source}`,
+      ).toBe(destination);
+      expect(
+        bySource[source].permanent,
+        `cfw-hl4: ${source} must be a 308 permanent redirect (Wix-era URL retired for good)`,
+      ).toBe(true);
+    });
+  });
 });
