@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 
 import { logError } from "@/lib/observability/log";
@@ -11,8 +12,31 @@ import { cn } from "@/lib/utils";
 import { EmptyCartIllustration } from "@/components/illustrations/EmptyCartIllustration";
 import { PackingBearIllustration } from "@/components/illustrations/PackingBearIllustration";
 
+// Inline alert surfaced when /checkout (src/app/checkout/route.ts) bounces
+// the user back here with ?checkout_error=1 after initCheckout throws. Kept
+// as a sibling to both the empty and populated cart branches so the user
+// gets feedback regardless of cart state when they land back here.
+function CheckoutErrorBanner() {
+  return (
+    <div
+      role="alert"
+      aria-live="polite"
+      data-testid="cart-checkout-error"
+      className="mb-6 rounded-md border border-cf-error/30 bg-cf-error/5 px-4 py-3 text-sm text-cf-error"
+    >
+      <p className="font-medium">We couldn&apos;t start your checkout.</p>
+      <p className="mt-1 text-cf-error/90">
+        Please try again. If the problem keeps happening, contact us and
+        we&apos;ll finish the order over the phone.
+      </p>
+    </div>
+  );
+}
+
 export default function CartPage() {
   const { state, itemCount, subtotalCents, isCartPending, removeLine, setQuantity } = useCart();
+  const searchParams = useSearchParams();
+  const showCheckoutError = searchParams.get("checkout_error") === "1";
 
   if (state.lines.length === 0) {
     return (
@@ -20,6 +44,7 @@ export default function CartPage() {
         <h1 className="font-heading text-3xl font-semibold tracking-tight text-cf-espresso">
           Your cart
         </h1>
+        {showCheckoutError ? <div className="mt-6"><CheckoutErrorBanner /></div> : null}
         <EmptyCartIllustration className="mt-6 w-full max-w-[260px]" />
         <p className="mt-6 text-cf-charcoal/70">Your cart is empty.</p>
         <Link
@@ -34,6 +59,7 @@ export default function CartPage() {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      {showCheckoutError ? <CheckoutErrorBanner /> : null}
       <div className="flex items-start justify-between gap-6">
         <h1 className="font-heading text-3xl font-semibold tracking-tight text-cf-espresso">
           Your cart
