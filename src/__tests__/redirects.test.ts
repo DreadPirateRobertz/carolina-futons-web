@@ -162,8 +162,19 @@ describe("next.config redirects (cf-9eh / cf-ruhm-w3.1) — member-dashboard URL
     const redirects = await nextConfig.redirects!();
     const bySource = Object.fromEntries(redirects.map((r) => [r.source, r]));
 
+    // cfw-o45: bare `/account` MUST NOT be in the redirects table. `/account`
+    // is the cfw sign-in surface (src/app/account/page.tsx → AccountSignIn);
+    // redirecting it to /dashboard composes with (member)/layout's
+    // anon-gate `redirect("/account?next=/dashboard")` into an infinite
+    // loop (ERR_TOO_MANY_REDIRECTS). The /account/* sub-route redirects
+    // below are unaffected — Next path-matches them as literals, not as
+    // prefixes of `/account`.
+    expect(
+      bySource["/account"],
+      "cfw-o45 regression: /account must NOT be redirected (it's the sign-in page)",
+    ).toBeUndefined();
+
     const expected = [
-      ["/account", "/dashboard"],
       ["/account/my-orders", "/dashboard/orders"],
       ["/account/my-addresses", "/dashboard/addresses"],
       ["/account/profile", "/dashboard/profile"],
