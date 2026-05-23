@@ -71,6 +71,14 @@ const VIEWPORTS = [
   { name: "desktop", width: 1280, height: 800 },
 ] as const;
 
+// godfrey 5-agent review (type-design): future-proof against finish labels
+// containing regex metacharacters. None of the current finishes do, but a
+// future "+Black" or "Cherry (Premium)" would silently mis-match without
+// escape — the test would pass for the wrong reason.
+function escapeRegex(input: string): string {
+  return input.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
 test.describe("cf-r7gc — PDP Finish swap regression pin", () => {
   for (const vp of VIEWPORTS) {
     for (const probe of PROBES) {
@@ -90,6 +98,16 @@ test.describe("cf-r7gc — PDP Finish swap regression pin", () => {
           initial!,
           `${probe.slug} @ ${vp.name}: expected initial src to contain "${probe.initialSrcFragment}" (catalog default), got: ${initial}`,
         ).toContain(probe.initialSrcFragment);
+        // godfrey 5-agent review (silent-failure-hunter): pin mutual exclusion
+        // between initial and expected fragments. Without this, a catalog-data
+        // shift that makes initial and expected share a fragment would let the
+        // poll below "pass" trivially without proving the swap happened. The
+        // pair (initial = catalog default, expected = variant image) must be
+        // distinct for the test to be load-bearing.
+        expect(
+          initial!,
+          `${probe.slug} @ ${vp.name}: initial src must NOT contain "${probe.expectedSrcFragment}" — otherwise the swap assertion is no-op. Catalog data may have drifted; update fragment constants.`,
+        ).not.toContain(probe.expectedSrcFragment);
 
         // Click the Finish radio.
         await page
@@ -100,16 +118,22 @@ test.describe("cf-r7gc — PDP Finish swap regression pin", () => {
         // derivation. If URL never updates, the failure points at the
         // radio click wiring, not at PdpGallery / getSelectedImageUrl.
         await expect(page).toHaveURL(
-          new RegExp(`finish=${probe.finishLabel}`, "i"),
+          new RegExp(`finish=${escapeRegex(probe.finishLabel)}`, "i"),
         );
 
         // Hero src must update to the variant image. Poll covers CDN
         // latency variance — cf-r7gc's original 800ms-single-probe failure
         // shape is exactly what expect.poll defends against.
+        //
+        // godfrey 5-agent review (silent-failure-hunter): timeout bumped
+        // 3000→5000ms so the 1500ms last-interval has a chance to fire
+        // before the overall timeout cuts off. With cumulative 3000ms
+        // intervals and a 3000ms timeout, the final poll's wait raced
+        // the deadline.
         await expect
           .poll(async () => main.getAttribute("src"), {
-            message: `${probe.slug} @ ${vp.name}: expected hero src to contain "${probe.expectedSrcFragment}" within 3000ms of Finish:${probe.finishLabel} click`,
-            timeout: 3000,
+            message: `${probe.slug} @ ${vp.name}: expected hero src to contain "${probe.expectedSrcFragment}" within 5000ms of Finish:${probe.finishLabel} click`,
+            timeout: 5000,
             intervals: [100, 200, 400, 800, 1500],
           })
           .toContain(probe.expectedSrcFragment);
