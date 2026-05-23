@@ -256,3 +256,4 @@ Then pass the field value as a prop to the Client Component responsible for the 
 | Bust page cache from mutation | `revalidatePath()` or `revalidateTag()` in Server Action |
 | Auto-bust on Wix content change | Configure Wix webhook → `/api/revalidate` |
 | Toggle UI on/off from CMS | Add boolean field to Wix collection, read in Server Component, pass as prop |
+
