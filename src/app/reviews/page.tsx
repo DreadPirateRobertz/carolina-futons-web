@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 
 import { HeroReveal } from "@/components/motion/HeroReveal";
 import { ReviewsJsonLd } from "@/components/seo/ReviewsJsonLd";
@@ -59,19 +60,54 @@ export default async function ReviewsPage() {
                 publish the full text, including the mixed ones — the showroom
                 team reads every single one.
               </p>
-            ) : (
-              <p className="text-lg leading-relaxed text-cf-muted">
-                {loaded.ok
-                  ? "We don't have any reviews to show right now. The showroom team reads every customer comment as it comes in — please check back soon."
-                  : "We couldn't load reviews right now. Please refresh, or come back in a few minutes."}
-              </p>
-            )}
+            ) : null}
           </header>
         </HeroReveal>
 
         {loaded.ok && reviews.length > 0 ? (
           <ReviewFilter reviews={reviews} />
-        ) : null}
+        ) : (
+          // Convoy E polish — give the empty / error state a visual treatment
+          // that doesn't read as a dead page. The card frame + paired CTAs
+          // turn "no content right now" into "here is how to make contact
+          // anyway". Two distinct messages because the two paths mean
+          // different things: ok+empty = "we genuinely haven't published any
+          // yet"; !ok = "we tried to load and the upstream failed". The
+          // "Visit the showroom" CTA goes to /visit (the real route) and
+          // "Send us a note" goes to /contact — both pre-existing surfaces,
+          // no new routes invented.
+          <section
+            data-slot="reviews-empty-state"
+            aria-labelledby="reviews-empty-heading"
+            className="rounded-lg border border-cf-divider bg-white p-8 text-center shadow-sm dark:bg-cf-cream sm:p-12"
+          >
+            <h2
+              id="reviews-empty-heading"
+              className="font-heading text-2xl font-semibold tracking-tight text-cf-navy sm:text-3xl"
+            >
+              {loaded.ok ? "More reviews coming" : "We can't reach our reviews right now"}
+            </h2>
+            <p className="mx-auto mt-3 max-w-prose text-base leading-relaxed text-cf-charcoal/80 dark:text-cf-charcoal">
+              {loaded.ok
+                ? "The showroom team reads every customer comment as it comes in. The full archive will appear here once it's reviewed for posting — please check back soon."
+                : "Refresh in a moment, or reach us directly while we work on it. The team checks email and the showroom phone throughout the day."}
+            </p>
+            <div className="mt-6 flex flex-wrap justify-center gap-3">
+              <Link
+                href="/visit"
+                className="inline-flex h-11 items-center justify-center rounded-md bg-cf-cta px-5 text-sm font-medium text-white shadow-sm transition-colors hover:bg-cf-cta/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-offset-2"
+              >
+                Visit the showroom
+              </Link>
+              <Link
+                href="/contact"
+                className="inline-flex h-11 items-center justify-center rounded-md border border-cf-divider bg-white px-5 text-sm font-medium text-cf-ink transition-colors hover:border-cf-cta hover:text-cf-cta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-offset-2 dark:bg-cf-cream"
+              >
+                Send us a note
+              </Link>
+            </div>
+          </section>
+        )}
       </div>
     </main>
   );

@@ -431,3 +431,90 @@ describe("AccountPage — ?next= redirect (cf-w5ks)", () => {
     expect(window.location.href).toBe("/dashboard");
   });
 });
+
+// Convoy E polish — AccountSignIn form. Three behavioural changes pinned:
+//   1. Auto-clear the inline error the moment the user begins editing
+//      either input (pre-polish the red banner sat until next submit
+//      even after the user had already corrected the typo).
+//   2. Wire aria-describedby on the inputs to the error <p>'s id so
+//      screen readers announce "this input has this error" in the same
+//      a11y tree as the input.
+//   3. aria-invalid on both inputs whenever the error is visible (drives
+//      the polish-pass red-border + softer ring focus state).
+describe("AccountPage — error UX polish (Convoy E)", () => {
+  it("auto-clears the inline error when the user starts editing email", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValueOnce({
+        json: async () => ({ error: "Email or password is incorrect." }),
+      }),
+    );
+    await renderPage();
+    fillAndSubmit("a@b.com", "wrong");
+    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+
+    // User corrects the email — the alert must clear immediately, not
+    // wait until the next submit attempt.
+    fireEvent.change(screen.getByLabelText(/email/i), {
+      target: { value: "a-corrected@b.com" },
+    });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("auto-clears the inline error when the user starts editing password", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValueOnce({
+        json: async () => ({ error: "Email or password is incorrect." }),
+      }),
+    );
+    await renderPage();
+    fillAndSubmit("a@b.com", "wrong");
+    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+
+    fireEvent.change(screen.getByLabelText(/password/i), {
+      target: { value: "correct-now" },
+    });
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
+  it("wires aria-describedby + aria-invalid to both inputs when an error is shown", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValueOnce({
+        json: async () => ({ error: "Email or password is incorrect." }),
+      }),
+    );
+    await renderPage();
+    fillAndSubmit("a@b.com", "wrong");
+    await waitFor(() => expect(screen.getByRole("alert")).toBeInTheDocument());
+
+    const errorEl = screen.getByTestId("account-signin-error");
+    const errorId = errorEl.id;
+    expect(errorId).toBeTruthy();
+    expect(screen.getByLabelText(/email/i)).toHaveAttribute(
+      "aria-describedby",
+      errorId,
+    );
+    expect(screen.getByLabelText(/email/i)).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+    expect(screen.getByLabelText(/password/i)).toHaveAttribute(
+      "aria-describedby",
+      errorId,
+    );
+    expect(screen.getByLabelText(/password/i)).toHaveAttribute(
+      "aria-invalid",
+      "true",
+    );
+  });
+
+  it("does NOT set aria-invalid before an error has appeared (clean initial render)", async () => {
+    await renderPage();
+    expect(screen.getByLabelText(/email/i)).not.toHaveAttribute("aria-invalid");
+    expect(screen.getByLabelText(/password/i)).not.toHaveAttribute(
+      "aria-invalid",
+    );
+  });
+});

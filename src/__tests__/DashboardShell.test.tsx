@@ -157,4 +157,72 @@ describe("DashboardShell", () => {
       "/dashboard/preferences",
     ]);
   });
+
+  // Convoy E polish — DashboardShell tab strip styling.
+  describe("tab strip styling (Convoy E polish)", () => {
+    it("every tab declares min-h-11 so the tap target clears WCAG 2.5.5 (44×44)", () => {
+      render(
+        <DashboardShell
+          memberId="m1"
+          memberName="Chris"
+          memberEmail={null}
+          activeTab="overview"
+        >
+          <p>body</p>
+        </DashboardShell>,
+      );
+      const links = document.querySelectorAll(
+        '[data-slot="member-dashboard-tabs"] a',
+      );
+      expect(links.length).toBeGreaterThan(0);
+      for (const link of Array.from(links)) {
+        expect(
+          link.className,
+          `${(link as HTMLAnchorElement).textContent ?? ""} missing min-h-11`,
+        ).toMatch(/\bmin-h-11\b/);
+      }
+    });
+
+    it("active tab carries the subtle bg tint so the affordance reads on touch (hover-only is invisible there)", () => {
+      render(
+        <DashboardShell
+          memberId="m1"
+          memberName="Chris"
+          memberEmail={null}
+          activeTab="orders"
+        >
+          <p>body</p>
+        </DashboardShell>,
+      );
+      const active = document.querySelector(
+        '[data-slot="member-dashboard-tabs"] a[data-active="true"]',
+      ) as HTMLAnchorElement | null;
+      expect(active).not.toBeNull();
+      // bg-cf-cta/5 is the shared tint between hover and active.
+      expect(active!.className).toMatch(/data-\[active=true\]:bg-cf-cta\/5/);
+    });
+
+    it("strip is horizontally scrollable on narrow viewports (does NOT wrap onto a second row)", () => {
+      render(
+        <DashboardShell
+          memberId="m1"
+          memberName="Chris"
+          memberEmail={null}
+          activeTab="overview"
+        >
+          <p>body</p>
+        </DashboardShell>,
+      );
+      const strip = document.querySelector(
+        '[data-slot="member-dashboard-tabs"]',
+      ) as HTMLElement | null;
+      expect(strip).not.toBeNull();
+      // Pre-polish `flex-wrap gap-1` broke tabs to row 2 on mobile,
+      // colliding with the dashboard-loading skeleton's tab-row
+      // layout + hurting scanability. Polish anchored on
+      // overflow-x-auto.
+      expect(strip!.className).toMatch(/\boverflow-x-auto\b/);
+      expect(strip!.className).not.toMatch(/\bflex-wrap\b/);
+    });
+  });
 });
