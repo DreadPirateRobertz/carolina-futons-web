@@ -12,6 +12,15 @@ vi.mock("@/lib/feature-flags/sale-lightbox", () => ({
   SHOW_SALE_LIGHTBOX: true,
 }));
 
+// cf-8wkc: SaleLightbox now reads usePathname to gate auto-show on
+// AUTO_OPEN_ROUTES (currently ["/"]). Default the mock to "/" so the
+// existing visibility/promo/copy tests keep passing; the cf-8wkc-specific
+// describe overrides per-test to verify non-home routes do NOT auto-open.
+const mockPathname = vi.fn<() => string>(() => "/");
+vi.mock("next/navigation", () => ({
+  usePathname: () => mockPathname(),
+}));
+
 import { SaleLightbox } from "@/components/site/SaleLightbox";
 
 vi.mock("@/components/site/NewsletterSignup", () => ({
@@ -31,6 +40,9 @@ beforeEach(() => {
     configurable: true,
     value: { writeText: mockWriteText },
   });
+  // cf-8wkc: reset to the home route so dialog-content tests aren't
+  // blocked by the auto-open route gate.
+  mockPathname.mockReturnValue("/");
 });
 
 afterEach(() => {
@@ -232,6 +244,45 @@ describe("SaleLightbox", () => {
       const stored = localStorage.getItem("cf-promo-dismissed");
       expect(stored).not.toBeNull();
       expect(Number(stored)).toBeGreaterThan(0);
+    });
+  });
+
+  describe("auto-open route gate (cf-8wkc)", () => {
+    // godfrey Playwright trace (2026-05-22): /faq accordion clicks were
+    // blocked by the SaleLightbox modal that auto-opened on every route
+    // 3s after mount. Only `/` (home) should trigger the auto-open — this
+    // is a Spring Sale *home page* promotion, not a global interrupt.
+
+    it("does NOT auto-open on /faq even after the 3 s delay fires", () => {
+      mockPathname.mockReturnValue("/faq");
+      vi.useFakeTimers({ now: BEFORE_SALE_END });
+      render(<SaleLightbox />);
+      act(() => vi.advanceTimersByTime(3500));
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("does NOT auto-open on any /products subtree even after the delay", () => {
+      mockPathname.mockReturnValue("/products/kingston-futon-frame");
+      vi.useFakeTimers({ now: BEFORE_SALE_END });
+      render(<SaleLightbox />);
+      act(() => vi.advanceTimersByTime(3500));
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("does NOT auto-open on /shop", () => {
+      mockPathname.mockReturnValue("/shop");
+      vi.useFakeTimers({ now: BEFORE_SALE_END });
+      render(<SaleLightbox />);
+      act(() => vi.advanceTimersByTime(3500));
+      expect(screen.queryByRole("dialog")).toBeNull();
+    });
+
+    it("DOES auto-open on / (home) after the delay (regression for the home-page promo intent)", () => {
+      mockPathname.mockReturnValue("/");
+      vi.useFakeTimers({ now: BEFORE_SALE_END });
+      render(<SaleLightbox />);
+      act(() => vi.advanceTimersByTime(3500));
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
     });
   });
 });

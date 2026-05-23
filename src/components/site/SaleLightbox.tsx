@@ -6,6 +6,7 @@
 // Phase 3 (rennala) will swap for a Wix CMS Promotions collection fetch so copy can be updated without a deploy.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import {
@@ -22,6 +23,17 @@ import { SHOW_SALE_LIGHTBOX } from "@/lib/feature-flags/sale-lightbox";
 
 const STORAGE_KEY = "cf-promo-dismissed";
 const DELAY_MS = 3_000;
+
+// cf-8wkc (Stilgar / godfrey 2026-05-22): the original DELAY_MS setTimeout
+// fired on every route, so a user on /faq could click the accordion just
+// as the modal flashed in — godfrey's Playwright trace caught the modal
+// blocking the click and silently dismissing. The Spring Sale is a
+// home-page promotion (see component preamble); the auto-open trigger
+// should be scoped to routes where the promo is genuinely contextual.
+// Add a new entry here to permit auto-open on more routes (e.g. /shop
+// during a sitewide sale phase); for one-off campaigns prefer an explicit
+// CTA over a global timer.
+const AUTO_OPEN_ROUTES: ReadonlyArray<string> = ["/"] as const;
 const SALE_END_DATE = new Date("2026-12-31T00:00:00");
 const CTA_HREF = "/spring-sale";
 const PROMO_CODE = "SPRING25";
@@ -144,6 +156,10 @@ export function SaleLightbox() {
   // z-50 lightbox is the worst offender of Stilgar's "overlay covers the
   // table" complaint. Gate is shared with the other 4 floating overlays.
   const hiddenOnRoute = useHiddenOnRoutes(OVERLAY_EXCLUDED_ROUTES);
+  // cf-8wkc: auto-open is scoped to AUTO_OPEN_ROUTES (home only by default).
+  // Read once here and pass through to the open-timer effect so a SPA
+  // navigation to /faq mid-countdown can't pop the modal.
+  const pathname = usePathname();
   const prefersReduced =
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
@@ -160,6 +176,11 @@ export function SaleLightbox() {
     // aren't blocked by the modal's scrim intercepting pointer events.
     // navigator.webdriver is true in automated browsers.
     if (typeof navigator !== "undefined" && navigator.webdriver) return;
+    // cf-8wkc: auto-open only on routes where the Spring Sale promo is
+    // contextual. Other routes (/faq, /products/*, /shop, etc.) leave the
+    // surface clean so accidental clicks don't get intercepted by a
+    // suddenly-flashed-in modal (godfrey repro).
+    if (pathname == null || !AUTO_OPEN_ROUTES.includes(pathname)) return;
 
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
@@ -176,7 +197,7 @@ export function SaleLightbox() {
       }
     }, DELAY_MS);
     return () => clearTimeout(id);
-  }, [expired]);
+  }, [expired, pathname]);
 
   const dismiss = useCallback(() => {
     setVisible(false);
