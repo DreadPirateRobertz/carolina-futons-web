@@ -29,11 +29,20 @@ export async function generateMetadata({
 
   const title = `Futons & Murphy Beds Near ${city.name}, ${city.state} | Carolina Futons`;
   const description = `Shop quality futons and murphy beds near ${city.name}. Carolina Futons — ${city.distanceMiles === 0 ? "located in Hendersonville, NC" : `${city.distanceMiles} miles from ${city.name}`}. Free shipping on frames.`;
+  const canonicalUrl = `${SITE_URL}/near/${slug}`;
 
+  // cf-djsh / cf-o6fr: per-page openGraph with url + type is required.
+  // Without it Next.js inherits the root layout block, which is missing url.
   return {
     title,
     description,
-    alternates: { canonical: `${SITE_URL}/near/${slug}` },
+    alternates: { canonical: canonicalUrl },
+    openGraph: {
+      title,
+      description,
+      url: canonicalUrl,
+      type: "website" as const,
+    },
   };
 }
 

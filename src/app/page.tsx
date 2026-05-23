@@ -51,6 +51,8 @@ const HOME_DESCRIPTION =
 const OG = {
   title: HOME_TITLE,
   description: HOME_DESCRIPTION,
+  url: "/",
+  type: "website" as const,
   images: [DEFAULT_OG_IMAGE],
 };
 

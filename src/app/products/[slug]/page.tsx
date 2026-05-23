@@ -122,15 +122,21 @@ export async function generateMetadata(props: {
     // authoritative HTML signal — without it Google canonicalizes
     // ?utm_source=email variants to themselves.
     const siteUrl = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+    const canonicalUrl = `${siteUrl}/products/${slug}`;
+    // cf-djsh / cf-o6fr: url + type required — Next.js openGraph merge
+    // REPLACES (not deep-merges) the root layout's defaults, so type+url
+    // must be set per-page or they disappear from rendered HTML.
     const openGraph = {
       title: `${product.name} — Carolina Futons`,
       description,
+      url: canonicalUrl,
+      type: "website" as const,
       images: [ogImage],
     };
     return {
       title: `${product.name} — Carolina Futons`,
       description,
-      alternates: { canonical: `${siteUrl}/products/${slug}` },
+      alternates: { canonical: canonicalUrl },
       openGraph,
       twitter: twitterFromOpenGraph(openGraph),
     };

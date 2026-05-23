@@ -31,6 +31,8 @@ const DESCRIPTION = "Futon frames, Murphy cabinet beds, platform beds, and mattr
 const OPEN_GRAPH = {
   title: "Shop — Carolina Futons",
   description: DESCRIPTION,
+  url: "/shop",
+  type: "website" as const,
   images: [DEFAULT_OG_IMAGE],
 };
 

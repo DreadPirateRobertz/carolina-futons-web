@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { HeroReveal } from "@/components/motion/HeroReveal";
 import { VideoGallery } from "@/components/videos/VideoGallery";
 import { listVideos } from "@/lib/cms/videos";
+import { DEFAULT_OG_IMAGE } from "@/lib/og";
 
 export const metadata: Metadata = {
   title: "Product Videos — Carolina Futons",
@@ -11,10 +12,15 @@ export const metadata: Metadata = {
   // cfw-24ph: self-canonical for the videos index so embedded-video inbound
   // links with ?utm_source=… don't fragment link equity.
   alternates: { canonical: "/videos" },
+  // cf-djsh / cf-o6fr / cf-1ipe: include url + type + images so social
+  // shares of the videos index don't ship a blank thumbnail.
   openGraph: {
     title: "Product Videos — Carolina Futons",
     description:
       "Demos and assembly guides for our American-made futon frames, platform beds, and Murphy mechanisms.",
+    url: "/videos",
+    type: "website" as const,
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

@@ -18,6 +18,8 @@ const VISIT_DESCRIPTION =
 const OG = {
   title: "Visit Us — Carolina Futons",
   description: VISIT_DESCRIPTION,
+  url: "/visit",
+  type: "website" as const,
   images: [DEFAULT_OG_IMAGE],
 };
 

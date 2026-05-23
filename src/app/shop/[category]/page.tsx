@@ -60,20 +60,25 @@ export async function generateMetadata(props: {
     // we ship the base canonical for v1; revisit if Search Console reports
     // wasted crawl on paginated PLPs.
     const siteUrl = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+    const canonicalUrl = `${siteUrl}/shop/${categorySlug}`;
     const description =
       (await getSiteContent(
         `shop.${category.slug}.description`,
         category.description,
       )) || category.description;
+    // cf-djsh / cf-o6fr: url + type required — Next.js openGraph merge
+    // REPLACES (not deep-merges) the root layout's defaults.
     const openGraph = {
       title: `${category.name} — Carolina Futons`,
       description,
+      url: canonicalUrl,
+      type: "website" as const,
       images: [ogImage],
     };
     return {
       title: `${category.name} — Carolina Futons`,
       description,
-      alternates: { canonical: `${siteUrl}/shop/${categorySlug}` },
+      alternates: { canonical: canonicalUrl },
       openGraph,
       twitter: twitterFromOpenGraph(openGraph),
     };

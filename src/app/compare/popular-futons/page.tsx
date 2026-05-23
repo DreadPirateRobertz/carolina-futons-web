@@ -36,6 +36,8 @@ const DESCRIPTION =
 const OPEN_GRAPH = {
   title: TITLE,
   description: DESCRIPTION,
+  url: "/compare/popular-futons",
+  type: "website" as const,
   images: [DEFAULT_OG_IMAGE],
 };
 
