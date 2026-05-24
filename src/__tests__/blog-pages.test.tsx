@@ -224,7 +224,9 @@ describe("/blog/[slug] dynamic page", () => {
     expect(meta.twitter?.title).toBe("Hero post");
   });
 
-  it("generateMetadata sets twitter card summary when no hero image", async () => {
+  // cf-0yhu: when heroImage is missing the post still gets a large-card
+  // share, backed by DEFAULT_OG_IMAGE rather than a blank thumbnail.
+  it("generateMetadata uses summary_large_image with DEFAULT_OG_IMAGE fallback when no hero image", async () => {
     getPostBySlug.mockResolvedValueOnce({
       _id: "p5",
       slug: "text-post",
@@ -238,7 +240,34 @@ describe("/blog/[slug] dynamic page", () => {
     const meta = await generateMetadata({
       params: Promise.resolve({ slug: "text-post" }),
     });
-    expect((meta.twitter as { card?: string })?.card).toBe("summary");
+    expect((meta.twitter as { card?: string })?.card).toBe("summary_large_image");
+    // og:image must be present (DEFAULT_OG_IMAGE) — never blank.
+    const ogImages = meta.openGraph?.images;
+    expect(Array.isArray(ogImages) && ogImages.length).toBe(1);
+    const firstImage = (ogImages as ReadonlyArray<{ url: string }>)[0];
+    expect(firstImage!.url).toMatch(/^https:\/\/static\.wixstatic\.com\//);
+  });
+
+  // cf-0yhu: whitespace-only heroImageUrl must also fall through to
+  // DEFAULT_OG_IMAGE — Wix occasionally returns " " from CMS rich-text
+  // fields, which would otherwise emit <meta og:image content="   ">.
+  it("generateMetadata falls back to DEFAULT_OG_IMAGE on whitespace-only hero", async () => {
+    getPostBySlug.mockResolvedValueOnce({
+      _id: "p6",
+      slug: "whitespace-post",
+      title: "Whitespace post",
+      excerpt: "ws.",
+      heroImageUrl: "   ",
+      firstPublishedDate: null,
+      minutesToRead: null,
+      contentText: "",
+    });
+    const meta = await generateMetadata({
+      params: Promise.resolve({ slug: "whitespace-post" }),
+    });
+    const ogImages = meta.openGraph?.images;
+    const firstImage = (ogImages as ReadonlyArray<{ url: string }>)[0];
+    expect(firstImage!.url).toMatch(/^https:\/\/static\.wixstatic\.com\//);
   });
 
   it("generateMetadata falls back to a generic title when the post is missing", async () => {

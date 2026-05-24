@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { HeroReveal } from "@/components/motion/HeroReveal";
 import { VideoGallery } from "@/components/videos/VideoGallery";
 import { listVideos } from "@/lib/cms/videos";
+import { DEFAULT_OG_IMAGE } from "@/lib/og";
 
 export const metadata: Metadata = {
   title: "Product Videos — Carolina Futons",
@@ -15,6 +16,8 @@ export const metadata: Metadata = {
     title: "Product Videos — Carolina Futons",
     description:
       "Demos and assembly guides for our American-made futon frames, platform beds, and Murphy mechanisms.",
+    // cf-0yhu: /videos was missing og:image (same audit as blog posts).
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 

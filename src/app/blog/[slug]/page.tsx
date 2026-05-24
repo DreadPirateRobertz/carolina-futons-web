@@ -11,6 +11,7 @@ import {
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildArticleSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
+import { DEFAULT_OG_IMAGE } from "@/lib/og";
 
 // cf-l11g: dynamic blog post route. ISR-compatible — generateStaticParams
 // pre-renders the latest published posts at build time so they're indexable
@@ -40,6 +41,13 @@ export async function generateMetadata(props: {
   if (!post) return { title: "Post — Carolina Futons" };
   const description = postDescription(post);
   const canonicalUrl = `${SITE_URL}/blog/${post.slug}`;
+  // cf-0yhu: never ship a blog post without og:image — falls back to the
+  // sitewide DEFAULT_OG_IMAGE when the Wix CMS post has no heroImage set
+  // (audit 2026-05-23 found 0/8 sampled posts had heroImage). Trim
+  // whitespace-only values so a CMS field with " " doesn't slip through
+  // and emit `<meta og:image content="   ">`.
+  const heroUrl = post.heroImageUrl?.trim();
+  const heroImage = heroUrl ? { url: heroUrl } : DEFAULT_OG_IMAGE;
   const openGraph = {
     type: "article" as const,
     title: post.title,
@@ -50,7 +58,7 @@ export async function generateMetadata(props: {
         ? post.firstPublishedDate.toISOString()
         : String(post.firstPublishedDate),
     }),
-    ...(post.heroImageUrl && { images: [{ url: post.heroImageUrl }] }),
+    images: [heroImage],
   };
   return {
     title: `${post.title} — Carolina Futons`,
@@ -60,10 +68,9 @@ export async function generateMetadata(props: {
     // variant of the post.
     alternates: { canonical: canonicalUrl },
     openGraph,
-    twitter: twitterFromOpenGraph(
-      openGraph,
-      post.heroImageUrl ? "summary_large_image" : "summary",
-    ),
+    // cf-0yhu: always use summary_large_image now that og:image is
+    // guaranteed (heroImageUrl or DEFAULT_OG_IMAGE).
+    twitter: twitterFromOpenGraph(openGraph, "summary_large_image"),
   };
 }
 
