@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   } catch (err) {
     await logWixFailure("referral-share-generateMetadata", "getReferralByCodeAction", err);
-    return { title: FALLBACK_TITLE };
+    return { title: FALLBACK_TITLE, robots: { index: false, follow: true } };
   }
 }
 

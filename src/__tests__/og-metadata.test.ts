@@ -933,3 +933,81 @@ describe("generateMetadata — category description via getSiteContent (cfw-66o.
     expect(meta.openGraph?.description).toBe(category.description);
   });
 });
+
+// ── cf-o6fr: og:type=website contract sweep ───────────────────────────────
+// Next.js replaces (not deep-merges) child-page openGraph objects, so any
+// page that defines its own openGraph without type loses the root layout's
+// type:"website" default. These tests pin the contract so a future edit
+// can't silently drop the field.
+
+describe("cf-o6fr — og:type sweep", () => {
+  it("home page has openGraph.type = 'website'", async () => {
+    const { metadata } = await import("@/app/page");
+    expect((metadata.openGraph as { type?: string })?.type).toBe("website");
+  });
+
+  it("/shop PLP has openGraph.type = 'website'", () => {
+    expect((shopMetadata.openGraph as { type?: string })?.type).toBe("website");
+  });
+
+  it("/shop/[category] generateMetadata has openGraph.type = 'website'", async () => {
+    mockFindCategory.mockReturnValue({
+      slug: "futon-frames",
+      name: "Futon Frames",
+      description: "Hardwood futon frames.",
+      collectionSlug: "futon-frames",
+      image: "https://static.wixstatic.com/media/cat.jpg",
+    } as never);
+    const meta = await categoryGenerateMeta({
+      params: Promise.resolve({ category: "futon-frames" }),
+    });
+    expect((meta.openGraph as { type?: string })?.type).toBe("website");
+  });
+
+  it("/products/[slug] generateMetadata has openGraph.type = 'website'", async () => {
+    mockGetProductBySlug.mockResolvedValue({
+      _id: "p1",
+      name: "Monterey Futon",
+      description: "Great futon.",
+      media: { mainMedia: { image: { url: "https://static.wixstatic.com/media/p.jpg" } } },
+    } as never);
+    const meta = await pdpGenerateMeta({
+      params: Promise.resolve({ slug: "monterey-futon" }),
+    });
+    expect((meta.openGraph as { type?: string })?.type).toBe("website");
+  });
+
+  it("/referral/share/[code] generateMetadata has openGraph.type = 'website'", async () => {
+    mockGetReferralByCode.mockResolvedValue({ success: false } as never);
+    const meta = await referralShareGenerateMeta({
+      params: Promise.resolve({ code: "X" }),
+    });
+    expect((meta.openGraph as { type?: string })?.type).toBe("website");
+  });
+
+  it("/about has openGraph.type = 'website'", async () => {
+    const { metadata } = await import("@/app/about/page");
+    expect((metadata.openGraph as { type?: string })?.type).toBe("website");
+  });
+
+  it("/blog index has openGraph.type = 'website'", () => {
+    expect((blogIndexMetadata.openGraph as { type?: string })?.type).toBe("website");
+  });
+
+  it("/videos has openGraph.type = 'website'", async () => {
+    const { metadata } = await import("@/app/videos/page");
+    expect((metadata.openGraph as { type?: string })?.type).toBe("website");
+  });
+});
+
+describe("cf-o6fr — referral/share catch path", () => {
+  it("returns fallback title + noindex when getReferralByCodeAction throws", async () => {
+    mockGetReferralByCode.mockRejectedValue(new Error("Wix SDK timeout"));
+    const meta = await referralShareGenerateMeta({
+      params: Promise.resolve({ code: "X" }),
+    });
+    expect(meta.title).toBe("You're invited — 5% off at Carolina Futons");
+    expect(meta.openGraph).toBeUndefined();
+    expect((meta.robots as { index?: boolean } | undefined)?.index).toBe(false);
+  });
+});
