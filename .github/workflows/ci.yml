@@ -104,7 +104,7 @@ jobs:
   # Skips Dependabot (no access to repo secrets).
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     if: |
       github.actor != 'dependabot[bot]' &&
       (github.event_name == 'schedule' ||
