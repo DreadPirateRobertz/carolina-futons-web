@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import Link from "next/link";
 
 import { logError } from "@/lib/observability/log";
 
@@ -84,8 +85,7 @@ export default function GlobalError({
             >
               Try again
             </button>
-            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-            <a
+            <Link
               href="/"
               style={{
                 height: "2.75rem",
@@ -101,7 +101,7 @@ export default function GlobalError({
               }}
             >
               Back to home
-            </a>
+            </Link>
           </div>
         </div>
       </body>
