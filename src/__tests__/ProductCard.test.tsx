@@ -337,6 +337,59 @@ describe("ProductCard — dark mode (cf-b3ai)", () => {
   });
 });
 
+describe("ProductCard — ribbon badge overlay (cf-30d5)", () => {
+  it("renders a [data-testid='product-badge'] pill when product.ribbon is set", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ ribbon: "New Arrival" } as Partial<WixProduct>)} />,
+    );
+    const badge = container.querySelector("[data-testid='product-badge']");
+    expect(badge).not.toBeNull();
+    expect(badge?.textContent).toBe("New Arrival");
+  });
+
+  it("renders 'Sale' badge (red) when discountedPrice < price and no ribbon", () => {
+    const product = buildProduct({
+      priceData: { price: 200, discountedPrice: 150, formatted: { price: "$200.00", discountedPrice: "$150.00" } },
+    });
+    const { container } = render(<ProductCard product={product} />);
+    const badge = container.querySelector("[data-testid='product-badge']");
+    expect(badge).not.toBeNull();
+    expect(badge?.textContent).toBe("Sale");
+    expect(badge?.className).toContain("bg-red-600");
+  });
+
+  it("uses cf-cta color for non-sale ribbons (e.g. 'New Arrival')", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ ribbon: "New Arrival" } as Partial<WixProduct>)} />,
+    );
+    const badge = container.querySelector("[data-testid='product-badge']");
+    expect(badge?.className).toContain("bg-cf-cta");
+    expect(badge?.className).not.toContain("bg-red-600");
+  });
+
+  it("prefers ribbon over the discount-derived 'Sale' label", () => {
+    const product = buildProduct({
+      ribbon: "Clearance",
+      priceData: { price: 200, discountedPrice: 150, formatted: { price: "$200.00", discountedPrice: "$150.00" } },
+    } as Partial<WixProduct>);
+    const { container } = render(<ProductCard product={product} />);
+    const badge = container.querySelector("[data-testid='product-badge']");
+    expect(badge?.textContent).toBe("Clearance");
+  });
+
+  it("omits the badge when no ribbon and no discount", () => {
+    const { container } = render(<ProductCard product={buildProduct()} />);
+    expect(container.querySelector("[data-testid='product-badge']")).toBeNull();
+  });
+
+  it("omits the badge when ribbon is an empty string", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ ribbon: "" } as Partial<WixProduct>)} />,
+    );
+    expect(container.querySelector("[data-testid='product-badge']")).toBeNull();
+  });
+});
+
 // cf-lmwq (cf-zmsq.followup): the outer <Link> was previously
 // `focus:outline-none` with no replacement ring — keyboard users tabbing
 // through the PLP grid saw no focus affordance on the card click target

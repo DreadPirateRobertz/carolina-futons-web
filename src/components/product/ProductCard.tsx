@@ -82,6 +82,10 @@ export function ProductCard({
   const { primary, secondary } = getPlpCardImages(product);
   const showStrikethrough = hasDiscount(product) && !hasRange(product);
   const hasSecondary = secondary !== null;
+  // cf-30d5: product.ribbon is Wix's built-in label field (set in Wix admin).
+  // Fall back to "Sale" when discountedPrice < price and no ribbon is set.
+  const badgeText = product.ribbon?.trim() || (hasDiscount(product) ? "Sale" : null);
+  const badgeIsDiscount = badgeText?.toLowerCase().includes("sale") || badgeText?.toLowerCase() === "clearance";
 
   const hoverVariant = prefersReducedMotion
     ? { opacity: REDUCED_OPACITY, y: 0 }
@@ -110,6 +114,15 @@ export function ProductCard({
         className="group block rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-offset-2"
       >
         <div className="relative aspect-square w-full overflow-hidden rounded-t-lg bg-zinc-100 dark:bg-zinc-700">
+          {badgeText ? (
+            <span
+              data-testid="product-badge"
+              aria-label={badgeText}
+              className={`absolute left-2 top-2 z-10 rounded-full px-2 py-0.5 text-xs font-semibold text-white ${badgeIsDiscount ? "bg-red-600" : "bg-cf-cta"}`}
+            >
+              {badgeText}
+            </span>
+          ) : null}
           {primary ? (
             <>
               <Image
