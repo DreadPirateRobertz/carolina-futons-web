@@ -117,7 +117,7 @@ export function SignUpForm() {
           Save your wishlist, track orders, and manage preferences.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-4" noValidate>
+        <form onSubmit={handleSubmit} className="mt-8 space-y-4" noValidate aria-label="Create your Carolina Futons account">
           <div>
             <label
               htmlFor="email"

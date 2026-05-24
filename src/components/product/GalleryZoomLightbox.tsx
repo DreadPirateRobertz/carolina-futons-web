@@ -285,7 +285,7 @@ export function GalleryZoomLightbox({
 
   const safeIndex = Math.min(index, images.length - 1);
   const active = images[safeIndex]!;
-  const altText = active.alt ?? productName;
+  const altText = active.alt || productName;
   const ariaLabel = `${altText} — full-size image, ${safeIndex + 1} of ${images.length}`;
 
   const crossfadeProps = reduce

@@ -231,6 +231,27 @@ describe("GalleryZoomLightbox — focus + a11y", () => {
       "Kingston Futon Frame",
     );
   });
+
+  // cf-623z: when alt is empty string (not undefined), ?? falls through but ||
+  // correctly falls back to productName. aria-label must never start with " —".
+  it("uses productName in aria-label when the active image has an empty alt (cf-623z)", () => {
+    const imagesWithEmptyAlt = [
+      { url: "https://img/a.jpg", alt: "" },
+      { url: "https://img/b.jpg", alt: "" },
+    ];
+    render(
+      <GalleryZoomLightbox
+        images={imagesWithEmptyAlt}
+        initialIndex={1}
+        productName="Kingston Futon Frame"
+        open
+        onClose={() => {}}
+      />,
+    );
+    const label = screen.getByRole("dialog").getAttribute("aria-label") ?? "";
+    expect(label).toMatch(/^Kingston Futon Frame/);
+    expect(label).not.toMatch(/^ —/);
+  });
 });
 
 describe("GalleryZoomLightbox — reduced motion", () => {

@@ -101,7 +101,7 @@ export function AccountSignIn({ next }: { next?: string }) {
           Access your orders, wishlist, and account settings.
         </p>
 
-        <form onSubmit={handleSubmit} className="mt-8 space-y-4" noValidate>
+        <form onSubmit={handleSubmit} className="mt-8 space-y-4" noValidate aria-label="Sign in to Carolina Futons">
           <div>
             <label
               htmlFor="email"
