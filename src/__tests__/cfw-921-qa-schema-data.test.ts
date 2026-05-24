@@ -1,6 +1,7 @@
 // cfw-921: schema + Wix data layer tests.
 // These tests import the REAL listProductQa/insertProductQuestion and mock
-// the underlying Wix client primitives.
+// the underlying fetch + optionalEnv primitives (cf-yf2r: rewired from
+// ProductQandA collection to Velo /_functions/productQA endpoint).
 
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
@@ -14,11 +15,10 @@ vi.mock("next/cache", () => ({
   revalidateTag: vi.fn(),
 }));
 
-// ── Mocks: Wix client primitives ─────────────────────────────────────────────
+// ── Mocks: Velo HTTP endpoint primitives ─────────────────────────────────────
 
-const mockQueryCollectionWhere = vi.fn();
-vi.mock("@/lib/wix/data", () => ({
-  queryCollectionWhere: (...args: unknown[]) => mockQueryCollectionWhere(...args),
+vi.mock("@/lib/env", () => ({
+  optionalEnv: vi.fn(() => "https://test-site.wixsite.com/mysite"),
 }));
 
 const mockItemsSave = vi.fn();
@@ -108,73 +108,146 @@ describe("maskName (cfw-921)", () => {
   });
 });
 
-// ── product-qa.ts — Wix data layer ───────────────────────────────────────────
+// ── product-qa.ts — Velo HTTP data layer (cf-yf2r) ───────────────────────────
 
 import { listProductQa, insertProductQuestion } from "@/lib/wix/product-qa";
+import { logError } from "@/lib/observability/log";
 
-const RAW_ANSWERED = {
+const VELO_BASE = "https://test-site.wixsite.com/mysite";
+
+const VELO_ANSWERED: Record<string, unknown> = {
   _id: "qa-1",
-  productSlug: "futon-frames",
   question: "Does it fold flat?",
-  askedBy: "J. D.",
-  askedAt: "2025-01-15T10:00:00.000Z",
+  memberName: "J. D.",
+  createdDate: "2025-01-15T10:00:00.000Z",
   answer: "Yes, lies completely flat.",
   answeredBy: "Carolina Futons Team",
   answeredAt: "2025-01-16T09:00:00.000Z",
-  helpfulCount: 5,
+  helpfulVotes: 5,
   status: "answered",
 };
 
-const RAW_PENDING = {
+const VELO_PENDING: Record<string, unknown> = {
   _id: "qa-2",
-  productSlug: "futon-frames",
   question: "What wood is used?",
-  askedBy: "Anonymous",
-  askedAt: "2025-02-01T12:00:00.000Z",
-  helpfulCount: 1,
+  createdDate: "2025-02-01T12:00:00.000Z",
+  helpfulVotes: 1,
   status: "pending",
 };
 
-describe("listProductQa (cfw-921)", () => {
+function makeFetchMock(questions: unknown[]) {
+  return vi.fn().mockResolvedValue({
+    ok: true,
+    json: async () => ({ questions }),
+    text: async () => "",
+  });
+}
+
+describe("listProductQa (cf-yf2r — Velo endpoint)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockQueryCollectionWhere.mockResolvedValue([RAW_ANSWERED, RAW_PENDING]);
   });
 
-  it("queries ProductQandA by productSlug", async () => {
+  it("fetches from the Velo productQA endpoint with productId and pageSize", async () => {
+    global.fetch = makeFetchMock([VELO_ANSWERED]);
     await listProductQa("futon-frames");
-    expect(mockQueryCollectionWhere).toHaveBeenCalledWith(
-      "ProductQandA",
-      "productSlug",
-      "futon-frames",
-      50,
+    expect(global.fetch).toHaveBeenCalledWith(
+      `${VELO_BASE}/_functions/productQA?productId=futon-frames&pageSize=50`,
+      { cache: "no-store" },
     );
   });
 
-  it("sorts by helpfulCount descending", async () => {
-    const items = await listProductQa("futon-frames");
-    expect(items[0].helpfulCount).toBeGreaterThanOrEqual(items[1].helpfulCount);
+  it("encodes special characters in productSlug", async () => {
+    global.fetch = makeFetchMock([]);
+    await listProductQa("futon frames & sofas");
+    const url = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][0] as string;
+    expect(url).toContain("productId=futon%20frames%20%26%20sofas");
   });
 
-  it("maps answer fields correctly", async () => {
+  it("maps memberName → askedBy", async () => {
+    global.fetch = makeFetchMock([VELO_ANSWERED]);
     const items = await listProductQa("futon-frames");
-    const answered = items.find((i) => i._id === "qa-1")!;
-    expect(answered.answer).toBe("Yes, lies completely flat.");
-    expect(answered.answeredBy).toBe("Carolina Futons Team");
-    expect(answered.status).toBe("answered");
+    expect(items[0].askedBy).toBe("J. D.");
   });
 
-  it("maps pending item with undefined answer", async () => {
+  it("defaults askedBy to Anonymous when memberName is absent", async () => {
+    global.fetch = makeFetchMock([VELO_PENDING]);
     const items = await listProductQa("futon-frames");
-    const pending = items.find((i) => i._id === "qa-2")!;
-    expect(pending.answer).toBeUndefined();
-    expect(pending.status).toBe("pending");
+    expect(items[0].askedBy).toBe("Anonymous");
   });
 
-  it("defaults helpfulCount to 0 when missing from raw", async () => {
-    mockQueryCollectionWhere.mockResolvedValue([{ ...RAW_PENDING, helpfulCount: undefined }]);
+  it("maps helpfulVotes → helpfulCount", async () => {
+    global.fetch = makeFetchMock([VELO_ANSWERED]);
+    const items = await listProductQa("futon-frames");
+    expect(items[0].helpfulCount).toBe(5);
+  });
+
+  it("defaults helpfulCount to 0 when helpfulVotes is absent", async () => {
+    global.fetch = makeFetchMock([{ ...VELO_PENDING, helpfulVotes: undefined }]);
     const items = await listProductQa("futon-frames");
     expect(items[0].helpfulCount).toBe(0);
+  });
+
+  it("maps createdDate → askedAt", async () => {
+    global.fetch = makeFetchMock([VELO_ANSWERED]);
+    const items = await listProductQa("futon-frames");
+    expect(items[0].askedAt).toBe("2025-01-15T10:00:00.000Z");
+  });
+
+  it("maps answer fields correctly for answered item", async () => {
+    global.fetch = makeFetchMock([VELO_ANSWERED]);
+    const items = await listProductQa("futon-frames");
+    expect(items[0].answer).toBe("Yes, lies completely flat.");
+    expect(items[0].answeredBy).toBe("Carolina Futons Team");
+    expect(items[0].status).toBe("answered");
+  });
+
+  it("answer is undefined for pending item", async () => {
+    global.fetch = makeFetchMock([VELO_PENDING]);
+    const items = await listProductQa("futon-frames");
+    expect(items[0].answer).toBeUndefined();
+    expect(items[0].status).toBe("pending");
+  });
+
+  it("returns empty array when questions array is empty", async () => {
+    global.fetch = makeFetchMock([]);
+    const items = await listProductQa("futon-frames");
+    expect(items).toHaveLength(0);
+  });
+
+  it("throws and calls logError when HTTP response is not ok", async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      text: async () => "Internal Server Error",
+    });
+    await expect(listProductQa("futon-frames")).rejects.toThrow("HTTP 500");
+    expect(logError).toHaveBeenCalledWith("product-qa", expect.any(String), expect.any(Error));
+  });
+
+  it("sorts results by helpfulCount descending", async () => {
+    global.fetch = makeFetchMock([VELO_PENDING, VELO_ANSWERED]); // PENDING first in response
+    const items = await listProductQa("futon-frames");
+    expect(items[0].helpfulCount).toBeGreaterThanOrEqual(items[1].helpfulCount);
+    expect(items[0]._id).toBe("qa-1"); // ANSWERED (5 votes) should be first
+  });
+
+  it("defaults askedAt to empty string when createdDate is absent", async () => {
+    global.fetch = makeFetchMock([{ ...VELO_PENDING, createdDate: undefined }]);
+    const items = await listProductQa("futon-frames");
+    expect(items[0].askedAt).toBe("");
+  });
+
+  it("defaults status to pending when status field is absent", async () => {
+    global.fetch = makeFetchMock([{ ...VELO_ANSWERED, status: undefined }]);
+    const items = await listProductQa("futon-frames");
+    expect(items[0].status).toBe("pending");
+  });
+
+  it("sets productSlug on each returned item", async () => {
+    global.fetch = makeFetchMock([VELO_ANSWERED, VELO_PENDING]);
+    const items = await listProductQa("wall-huggers");
+    expect(items.every((i) => i.productSlug === "wall-huggers")).toBe(true);
   });
 });
 
