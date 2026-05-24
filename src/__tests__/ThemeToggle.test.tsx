@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { act, render, screen, fireEvent } from "@testing-library/react";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import {
   STORAGE_KEY,
@@ -88,6 +88,31 @@ describe("ThemeToggle", () => {
     expect(screen.getByRole("button")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button"));
     expect(screen.getByRole("button")).toBeInTheDocument();
+  });
+
+  // cfw-0enn: the dark-class is an external store (driven by THEME_INIT_SCRIPT,
+  // localStorage, the toggle here, AND potentially other tabs via the storage
+  // event). The component must reflect that store via useSyncExternalStore —
+  // NOT useState+useEffect — both because (a) it's the correct primitive for
+  // subscribing to external state, and (b) the prior useEffect body called
+  // setState directly, which fails the cfw `react-hooks/set-state-in-effect`
+  // lint rule and blocked every PR's CI lint job.
+  it("aria-label reflects an external class change (e.g. another tab) without a click", async () => {
+    render(<ThemeToggle />);
+    const btn = screen.getByRole("button");
+    expect(btn.getAttribute("aria-label")).toMatch(/switch to dark mode/i);
+
+    // Mutate the DOM outside the component (simulates THEME_INIT_SCRIPT,
+    // another tab via storage event, or a stylesheet-driven flip). The
+    // store subscription must fire and the label must update without
+    // the user clicking the toggle button.
+    await act(async () => {
+      document.documentElement.classList.add("dark");
+      // MutationObserver delivers asynchronously; let the microtask flush.
+      await Promise.resolve();
+    });
+
+    expect(btn.getAttribute("aria-label")).toMatch(/switch to light mode/i);
   });
 });
 
