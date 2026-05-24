@@ -60,7 +60,7 @@ describe("getCompareAttribute", () => {
   };
 
   it("returns the formatted price when available", () => {
-    expect(getCompareAttribute(monterey, "Price")).toBe("$899.00");
+    expect(getCompareAttribute(monterey, "Price")).toBe("$899");
   });
 
   it("falls back to numeric price when formatted is absent", () => {

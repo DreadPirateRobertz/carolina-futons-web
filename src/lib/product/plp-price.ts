@@ -1,4 +1,5 @@
 // PLP price formatting for Wix Stores products.
+import { normalizeWixPrice } from "@/lib/format/price";
 //
 // cf-24q: Wix products with `manageVariants: true` (e.g. mattresses with
 // Twin/Full/Queen/King pricing) return `priceData.formatted.price = "$0.00"`
@@ -51,8 +52,8 @@ export function formatPlpPrice(product: PlpPricedProduct): string {
   // entirely (test fixtures, partial Wix payloads); in that case honor whatever
   // formatted string exists rather than blanking the tile.
   if (basePrice === 0) return "";
-  if (basePrice === null) return baseFormatted;
-  return baseFormatted || formatCurrency(basePrice, currency);
+  if (basePrice === null) return normalizeWixPrice(baseFormatted);
+  return normalizeWixPrice(baseFormatted) || formatCurrency(basePrice, currency);
 }
 
 function formatCurrency(amount: number, currency: string): string {

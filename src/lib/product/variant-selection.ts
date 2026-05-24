@@ -2,6 +2,8 @@
 // Framework-free so it can be unit-tested without render setup, and reused
 // by cf-3qt.2.2 AddToCart + cf-3qt.2.3 Cart Drawer.
 
+import { normalizeWixPrice } from "@/lib/format/price";
+
 // Per-Wix v1 schema, image-bearing media for swatch-style options lives on
 // productOptions[*].choices[*].media — NOT on the Variant. The PDP variant
 // picker honors that hierarchy first; Variant.media is kept on VariantInput
@@ -128,7 +130,7 @@ export function getSelectedPrice(
 ): string {
   const priceData = findMatchingVariant(variants, selection)?.variant?.priceData;
   const formatted = priceData?.formatted?.price;
-  if (formatted) return formatted;
+  if (formatted) return normalizeWixPrice(formatted);
   if (typeof priceData?.price === "number" && priceData.price > 0) {
     return formatVariantCurrency(priceData.price, priceData.currency ?? "USD");
   }

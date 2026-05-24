@@ -16,7 +16,7 @@ describe("formatPlpPrice", () => {
         formatted: { price: "$499.00" },
       },
     };
-    expect(formatPlpPrice(product)).toBe("$499.00");
+    expect(formatPlpPrice(product)).toBe("$499");
   });
 
   it("returns empty string when no price info is present", () => {
@@ -74,7 +74,7 @@ describe("formatPlpPrice", () => {
       },
       priceRange: null,
     };
-    expect(formatPlpPrice(product)).toBe("$349.00");
+    expect(formatPlpPrice(product)).toBe("$349");
   });
 
   it("ignores priceRange when max is 0 or missing", () => {
@@ -86,7 +86,7 @@ describe("formatPlpPrice", () => {
       },
       priceRange: { minValue: 0, maxValue: 0 },
     };
-    expect(formatPlpPrice(product)).toBe("$349.00");
+    expect(formatPlpPrice(product)).toBe("$349");
   });
 
   it("formats decimal variant prices with cents", () => {

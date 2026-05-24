@@ -225,9 +225,9 @@ describe("getCompareAttribute — Price via formatPlpPrice (cf-th74 bug 2)", () 
         formatted: { price: "$89.00" },
       },
     };
-    // Without a priceRange the canonical formatter prefers the
-    // catalog-formatted string verbatim — preserves "$89.00" vs "$89".
-    expect(getCompareAttribute(product, "Price")).toBe("$89.00");
+    // Without a priceRange the canonical formatter normalizes the
+    // catalog-formatted string — strips trailing ".00" for whole-dollar amounts.
+    expect(getCompareAttribute(product, "Price")).toBe("$89");
   });
 
   it("returns '—' when there is no price data at all", () => {
