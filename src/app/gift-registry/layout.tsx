@@ -13,6 +13,7 @@ export const metadata: Metadata = {
     description:
       "Build a Carolina Futons gift registry for your wedding, housewarming, or baby shower.",
     type: "website",
+    url: "/gift-registry",
   },
 };
 
