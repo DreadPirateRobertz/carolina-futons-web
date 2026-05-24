@@ -190,20 +190,21 @@ function OptionGroup({
   );
 
   return (
-    <fieldset
+    <div
       data-slot="variant-option"
       data-option-name={name}
       className="space-y-2"
     >
-      <legend
+      <div
         id={labelId}
+        data-slot="variant-option-label"
         className="flex items-center gap-2 text-sm font-medium text-cf-espresso"
       >
         <span>{name}</span>
         {selectedValue ? (
-          <span className="text-cf-espresso/60">· {selectedValue}</span>
+          <span className="text-cf-espresso/60">: {selectedValue}</span>
         ) : null}
-      </legend>
+      </div>
       <div
         role="radiogroup"
         aria-labelledby={labelId}
@@ -246,7 +247,7 @@ function OptionGroup({
           );
         })}
       </div>
-    </fieldset>
+    </div>
   );
 }
 

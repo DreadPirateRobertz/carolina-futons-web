@@ -327,7 +327,7 @@ function QuantityStepper({
       <button
         type="button"
         onClick={() => onChange(quantity - 1)}
-        aria-label={`Decrease quantity of ${productName}`}
+        aria-label={`Decrease ${productName} quantity in cart`}
         className="inline-flex h-9 w-9 items-center justify-center text-cf-espresso transition-colors hover:bg-cf-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta disabled:cursor-not-allowed disabled:opacity-40"
         disabled={quantity <= 1}
       >
@@ -342,7 +342,7 @@ function QuantityStepper({
       <button
         type="button"
         onClick={() => onChange(quantity + 1)}
-        aria-label={`Increase quantity of ${productName}`}
+        aria-label={`Increase ${productName} quantity in cart`}
         className="inline-flex h-9 w-9 items-center justify-center text-cf-espresso transition-colors hover:bg-cf-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta"
       >
         <Plus className="size-4" aria-hidden="true" />

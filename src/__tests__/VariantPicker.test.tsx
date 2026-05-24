@@ -194,7 +194,7 @@ describe("VariantPicker (cf-3qt.2.1)", () => {
     expect(screen.getByTestId("variant-price")).toHaveTextContent("$499");
   });
 
-  it("gives each option group a distinct selected label in the legend", () => {
+  it("gives each option group a distinct selected label in the option-label div", () => {
     render(
       <VariantPicker
         productOptions={productOptions}
@@ -202,9 +202,10 @@ describe("VariantPicker (cf-3qt.2.1)", () => {
         fallbackPrice="$0"
       />,
     );
-    expect(screen.getByText(/size/i).closest("legend")).toHaveTextContent(/full/i);
+    const sizeLabel = screen.getByText(/^size$/i).closest('[data-slot="variant-option-label"]');
+    expect(sizeLabel).toHaveTextContent(/full/i);
     fireEvent.click(screen.getByRole("radio", { name: /size: queen/i }));
-    expect(screen.getByText(/size/i).closest("legend")).toHaveTextContent(/queen/i);
+    expect(sizeLabel).toHaveTextContent(/queen/i);
   });
 
   it("cf-0jm fix1: OOS badge has no implicit aria-live (role=status removed to prevent double announcement)", () => {
