@@ -116,7 +116,7 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
       />,
     );
     expect(
-      screen.getByRole("button", { name: /add to cart/i }),
+      screen.getByRole("button", { name: /add .+ to cart/i }),
     ).toBeInTheDocument();
   });
 
@@ -221,7 +221,7 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
       expect(region).toBeInTheDocument();
       // Both the primary and sticky bar render an AddToCartButton — the sticky
       // uses the same prop bundle so the cart action is identical.
-      expect(screen.getAllByRole("button", { name: /add to cart/i })).toHaveLength(2);
+      expect(screen.getAllByRole("button", { name: /add .+ to cart/i })).toHaveLength(2);
     });
 
     it("hides the sticky bar again when the primary CTA scrolls back into view", () => {
@@ -259,7 +259,7 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
         />,
       );
       // Primary CTA renders, sticky stays hidden (primaryInView seeds true).
-      expect(screen.getByRole("button", { name: /add to cart/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /add .+ to cart/i })).toBeInTheDocument();
       expect(
         screen.queryByRole("region", { name: /quick add to cart/i }),
       ).toBeNull();
@@ -297,7 +297,7 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
         />,
       );
       act(() => observer.fire(false));
-      const buttons = screen.getAllByRole("button", { name: /add to cart/i });
+      const buttons = screen.getAllByRole("button", { name: /add .+ to cart/i });
       expect(buttons).toHaveLength(2);
       // Second button is the one inside the sticky region.
       const stickyButton = buttons[1];
@@ -342,7 +342,7 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
       expect(screen.getByTestId("qty-stepper-input")).toHaveValue(3);
 
       // Primary CTA click should forward quantity=3 to the server action.
-      const buttons = screen.getAllByRole("button", { name: /add to cart/i });
+      const buttons = screen.getAllByRole("button", { name: /add .+ to cart/i });
       fireEvent.click(buttons[0]);
       // Wait a tick for the addLine optimistic path to fire the action.
       await Promise.resolve();
@@ -375,7 +375,7 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
           fallbackPriceCents={0}
         />,
       );
-      const button = screen.getByRole("button", { name: /add to cart/i });
+      const button = screen.getByRole("button", { name: /add .+ to cart/i });
       expect(button).toBeDisabled();
     });
 
@@ -409,7 +409,7 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
           fallbackPriceCents={79900}
         />,
       );
-      const button = screen.getByRole("button", { name: /add to cart/i });
+      const button = screen.getByRole("button", { name: /add .+ to cart/i });
       expect(button).not.toBeDisabled();
       expect(screen.queryByText(/call for current pricing/i)).toBeNull();
     });
@@ -427,7 +427,7 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
           fallbackPriceCents={100}
         />,
       );
-      expect(screen.getByRole("button", { name: /add to cart/i })).toBeDisabled();
+      expect(screen.getByRole("button", { name: /add .+ to cart/i })).toBeDisabled();
       expect(screen.getByText(/call for current pricing/i)).toBeInTheDocument();
     });
   });
@@ -524,7 +524,7 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
           stock={{ inStock: true }}
         />,
       );
-      const btn = screen.getByRole("button", { name: /add to cart/i });
+      const btn = screen.getByRole("button", { name: /add .+ to cart/i });
       expect(btn).not.toBeDisabled();
       expect(screen.queryByText(/out of stock/i)).toBeNull();
     });
@@ -550,7 +550,7 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
           stock={{ inStock: false }}
         />,
       );
-      const btn = screen.getByRole("button", { name: /add to cart/i });
+      const btn = screen.getByRole("button", { name: /add .+ to cart/i });
       expect(btn).toBeDisabled();
       expect(screen.getByRole("status")).toHaveTextContent(/out of stock/i);
     });
@@ -569,7 +569,7 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
           stock={null}
         />,
       );
-      const btn = screen.getByRole("button", { name: /add to cart/i });
+      const btn = screen.getByRole("button", { name: /add .+ to cart/i });
       expect(btn).not.toBeDisabled();
     });
   });
@@ -1077,7 +1077,7 @@ describe("cf-devt — in-store-only slug override", () => {
           fallbackPriceCents={79900}
         />,
       );
-      expect(screen.queryByRole("button", { name: /add to cart/i })).toBeNull();
+      expect(screen.queryByRole("button", { name: /add .+ to cart/i })).toBeNull();
       expect(screen.getByTestId("pdp-in-store-only")).toBeInTheDocument();
     },
   );
@@ -1095,7 +1095,7 @@ describe("cf-devt — in-store-only slug override", () => {
         fallbackPriceCents={79900}
       />,
     );
-    expect(screen.getByRole("button", { name: /add to cart/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /add .+ to cart/i })).toBeInTheDocument();
     expect(screen.queryByTestId("pdp-in-store-only")).toBeNull();
   });
 });

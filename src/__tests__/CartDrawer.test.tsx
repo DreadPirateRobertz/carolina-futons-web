@@ -141,7 +141,7 @@ describe("CartDrawer (cf-3qt.2.3)", () => {
     fireEvent.click(screen.getByTestId("cart-trigger"));
     fireEvent.click(
       screen.getByRole("button", {
-        name: /increase quantity of carolina classic futon/i,
+        name: /increase carolina classic futon quantity in cart/i,
       }),
     );
     expect(screen.getByTestId("cart-qty-value")).toHaveTextContent("2");
@@ -152,7 +152,7 @@ describe("CartDrawer (cf-3qt.2.3)", () => {
     renderWith([lineA]);
     fireEvent.click(screen.getByTestId("cart-trigger"));
     const decrement = screen.getByRole("button", {
-      name: /decrease quantity of carolina classic futon/i,
+      name: /decrease carolina classic futon quantity in cart/i,
     });
     expect(decrement).toBeDisabled();
   });
