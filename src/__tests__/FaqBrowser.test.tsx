@@ -198,3 +198,42 @@ describe("FaqBrowser — render edge cases", () => {
     expect(orderingGroup.getByText(/3-5 business days/i)).toBeInTheDocument();
   });
 });
+
+// Pin each spacing token at the className level so a future "let's tighten
+// the FAQ list" change has to update this matrix in lockstep.
+describe("FaqBrowser — typography rhythm", () => {
+  it("category groups use space-y-12 sm:space-y-10 (mobile breathing room)", () => {
+    const { container } = render(<FaqBrowser groups={GROUPS} />);
+    const wrapper = container.querySelector(".space-y-12.sm\\:space-y-10");
+    expect(wrapper).not.toBeNull();
+  });
+
+  it("each category section uses space-y-4 between its h2 and the list (heading reads as section header)", () => {
+    const { container } = render(<FaqBrowser groups={GROUPS} />);
+    const sections = container.querySelectorAll("section");
+    expect(sections.length).toBeGreaterThan(0);
+    for (const section of Array.from(sections)) {
+      expect(section.className).toMatch(/\bspace-y-4\b/);
+    }
+  });
+
+  it("the disclosure list uses space-y-3 (12px between collapsed disclosures)", () => {
+    const { container } = render(<FaqBrowser groups={GROUPS} />);
+    const lists = container.querySelectorAll("section ul");
+    expect(lists.length).toBeGreaterThan(0);
+    for (const list of Array.from(lists)) {
+      expect(list.className).toMatch(/\bspace-y-3\b/);
+      expect(list.className).not.toMatch(/\bspace-y-2\b/);
+    }
+  });
+
+  it("the answer paragraph uses mt-4 + leading-relaxed (distinct from the summary line)", () => {
+    const { container } = render(<FaqBrowser groups={GROUPS} />);
+    const answers = container.querySelectorAll("details > p");
+    expect(answers.length).toBeGreaterThan(0);
+    for (const p of Array.from(answers)) {
+      expect(p.className).toMatch(/\bmt-4\b/);
+      expect(p.className).toMatch(/\bleading-relaxed\b/);
+    }
+  });
+});

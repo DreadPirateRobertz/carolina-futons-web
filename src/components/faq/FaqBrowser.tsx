@@ -126,12 +126,13 @@ export function FaqBrowser({ groups }: FaqBrowserProps) {
           No questions match — try a different search or category.
         </p>
       ) : (
-        <div className="space-y-10">
+        // space-y-12 sm:space-y-10: mobile gets extra breathing room between categories.
+        <div className="space-y-12 sm:space-y-10">
           {filtered.map((group) => (
             <section
               key={group.category}
               aria-labelledby={`faq-cat-${slugify(group.category)}`}
-              className="space-y-3"
+              className="space-y-4"
             >
               <h2
                 id={`faq-cat-${slugify(group.category)}`}
@@ -139,7 +140,8 @@ export function FaqBrowser({ groups }: FaqBrowserProps) {
               >
                 {group.category}
               </h2>
-              <ul className="space-y-2">
+              {/* space-y-3: 12px between collapsed disclosures (was 8px). */}
+              <ul className="space-y-3">
                 {group.items.map((item, i) => (
                   <li key={`${group.category}-${i}-${item.question}`} role="group">
                     <details className="group rounded-md border border-cf-divider bg-white dark:bg-cf-cream dark:border-cf-ink/30 px-4 py-3 transition-colors open:border-cf-cta/40 open:bg-cf-cream">
@@ -154,7 +156,8 @@ export function FaqBrowser({ groups }: FaqBrowserProps) {
                           </span>
                         </span>
                       </summary>
-                      <p className="mt-3 text-base leading-relaxed text-cf-charcoal/85">
+                      {/* mt-4 separates the answer from the summary line. */}
+                      <p className="mt-4 text-base leading-relaxed text-cf-charcoal/85">
                         {item.answer}
                       </p>
                     </details>
