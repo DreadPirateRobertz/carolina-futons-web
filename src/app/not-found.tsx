@@ -1,6 +1,17 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 
 import { NotFoundIllustration } from "@/components/illustrations/NotFoundIllustration";
+
+export const metadata: Metadata = {
+  title: "Page not found — Carolina Futons",
+  description: "That URL did not match anything in our catalog.",
+  robots: { index: false, follow: false },
+  openGraph: {
+    title: "Page not found — Carolina Futons",
+    description: "That URL did not match anything in our catalog.",
+  },
+};
 
 export default function NotFound() {
   return (
