@@ -86,6 +86,7 @@ export function CompareTable({ products, slugs }: CompareTableProps) {
                     <Link
                       href={buildRemoveSlugUrl(slugs, slug)}
                       data-slot="compare-remove"
+                      aria-label={`Remove ${p.name ?? "product"} from comparison`}
                       className="mt-2 inline-block text-xs text-cf-muted underline-offset-2 hover:text-cf-ink hover:underline"
                     >
                       Remove
