@@ -14,6 +14,7 @@
 import "server-only";
 
 import { makeLineId, type AppliedCoupon, type CartLineItem } from "@/lib/cart/cart-state";
+import { resolveWixMediaUrl } from "@/lib/wix/media";
 import {
   getExistingVisitorCartClient,
   getVisitorCartClient,
@@ -220,10 +221,15 @@ export function wixCartToLines(cart: WixCart): CartLineItem[] {
     // it as a string). The prior `(li.image as { url?: string })?.url`
     // cast silently returned `undefined`, so every hydrated cart line
     // shipped to /cart without a thumbnail.
-    const imageUrl =
-      typeof li.image === "string" && li.image.length > 0
-        ? li.image
-        : undefined;
+    //
+    // cf-cart-image-scheme: a raw `wix:image://v1/<hash>/<filename>` URI
+    // cannot be used as an `<img src>` — browsers raise
+    // `net::ERR_UNKNOWN_URL_SCHEME` and render a broken placeholder on
+    // every cart line. Pipe through `resolveWixMediaUrl` so the URI is
+    // normalised to a `static.wixstatic.com` CDN URL (already-resolved
+    // CDN strings pass through unchanged).
+    const rawImage = typeof li.image === "string" && li.image.length > 0 ? li.image : null;
+    const imageUrl = resolveWixMediaUrl(rawImage) ?? undefined;
     lines.push({
       id: makeLineId(productId, variantId),
       productId,
