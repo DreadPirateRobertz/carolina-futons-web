@@ -57,9 +57,16 @@ export function MegaMenuItem({ label, href }: MegaMenuItemProps) {
     return (
       <Link
         href={href}
-        className="text-sm font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)] transition-colors hover:text-[#F5C97A] focus:outline-none focus-visible:outline-none focus-visible:text-[#F5C97A]"
+        className="group/navitem text-sm font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)] transition-colors hover:text-[#F5C97A] focus:outline-none focus-visible:outline-none focus-visible:text-[#F5C97A]"
       >
-        {label}
+        {/* cf-1cmb: underline sweep — scaleX 0→1 on hover/focus-visible */}
+        <span className="relative">
+          {label}
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-current transition-transform duration-200 ease-out group-hover/navitem:scale-x-100 group-focus-visible/navitem:scale-x-100 motion-reduce:scale-x-100 motion-reduce:transition-none"
+          />
+        </span>
       </Link>
     );
   }
@@ -80,9 +87,16 @@ export function MegaMenuItem({ label, href }: MegaMenuItemProps) {
         // cf-t19r: see note in Header.tsx sub-nav. Mouse-click focus on a
         // mega-menu trigger should not leave the universal cf-blue outline
         // ring; keyboard focus still gets the focus-visible:text colour cue.
-        className="inline-flex items-center gap-1 text-sm font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)] transition-colors hover:text-[#F5C97A] focus:outline-none focus-visible:outline-none focus-visible:text-[#F5C97A]"
+        className="group/navitem inline-flex items-center gap-1 text-sm font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)] transition-colors hover:text-[#F5C97A] focus:outline-none focus-visible:outline-none focus-visible:text-[#F5C97A]"
       >
-        {label}
+        {/* cf-1cmb: underline sweep on label text only — excludes the chevron */}
+        <span className="relative">
+          {label}
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-current transition-transform duration-200 ease-out group-hover/navitem:scale-x-100 group-focus-visible/navitem:scale-x-100 motion-reduce:scale-x-100 motion-reduce:transition-none"
+          />
+        </span>
         <svg
           aria-hidden="true"
           className={`size-3 transition-transform duration-150 ${open ? "rotate-180" : ""}`}
@@ -125,9 +139,16 @@ export function MegaMenuItem({ label, href }: MegaMenuItemProps) {
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="block rounded px-2 py-1.5 text-sm text-cf-charcoal transition-colors hover:bg-cf-sand/60 hover:text-cf-cta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="group/subitem block rounded px-2 py-1.5 text-sm text-cf-charcoal transition-colors hover:bg-cf-sand/60 hover:text-cf-cta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  {link.label}
+                  {/* cf-1cmb: underline sweep on sub-nav labels */}
+                  <span className="relative">
+                    {link.label}
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-current transition-transform duration-200 ease-out group-hover/subitem:scale-x-100 group-focus-visible/subitem:scale-x-100 motion-reduce:scale-x-100 motion-reduce:transition-none"
+                    />
+                  </span>
                 </Link>
               </li>
             ))}

@@ -373,9 +373,17 @@ export function Header({ announcementBar }: HeaderProps = {}) {
                 // focus:outline-none suppresses the outline regardless of
                 // focus-visible state; keyboard users still get the
                 // focus-visible:text-[#F5C97A] color change as the focus cue.
-                className="text-xs font-medium uppercase tracking-wider text-cf-blue drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:text-[#F5C97A] focus:outline-none focus-visible:outline-none focus-visible:text-[#F5C97A]"
+                // cf-1cmb: group/subnavitem drives the underline sweep span.
+                className="group/subnavitem text-xs font-medium uppercase tracking-wider text-cf-blue drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:text-[#F5C97A] focus:outline-none focus-visible:outline-none focus-visible:text-[#F5C97A]"
               >
-                {item.label}
+                {/* cf-1cmb: underline sweep on sub-nav labels */}
+                <span className="relative">
+                  {item.label}
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 bottom-0 h-px origin-left scale-x-0 bg-current transition-transform duration-200 ease-out group-hover/subnavitem:scale-x-100 group-focus-visible/subnavitem:scale-x-100 motion-reduce:scale-x-100 motion-reduce:transition-none"
+                  />
+                </span>
               </Link>
             ))}
           </div>
