@@ -148,11 +148,24 @@ describe("CompareBar", () => {
     expect(screen.queryByTestId("compare-bar")).toBeNull();
   });
 
-  it("bar has role='region' and aria-label for screen-reader landmark (cf-r8z1)", () => {
-    compareState.setCompareSlugs(["kingston-futon-frame"]);
-    render(<CompareBar />);
-    const bar = screen.getByRole("region", { name: /product comparison/i });
-    expect(bar).toBeInTheDocument();
-    expect(bar).toHaveAttribute("data-testid", "compare-bar");
+  describe("cf-r8z1: landmark role + aria-label (a11y)", () => {
+    it("has role=region so screen readers can navigate to it", () => {
+      compareState.setCompareSlugs(["kingston-futon-frame", "sedona-futon-frame"]);
+      render(<CompareBar />);
+      expect(screen.getByRole("region", { name: /product comparison/i })).toBeInTheDocument();
+    });
+
+    it("has aria-label='Product comparison'", () => {
+      compareState.setCompareSlugs(["kingston-futon-frame"]);
+      render(<CompareBar />);
+      const bar = screen.getByTestId("compare-bar");
+      expect(bar.getAttribute("aria-label")).toBe("Product comparison");
+    });
+
+    it("has data-slot='compare-bar'", () => {
+      compareState.setCompareSlugs(["kingston-futon-frame"]);
+      render(<CompareBar />);
+      expect(screen.getByTestId("compare-bar").getAttribute("data-slot")).toBe("compare-bar");
+    });
   });
 });
