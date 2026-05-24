@@ -934,13 +934,9 @@ describe("generateMetadata — category description via getSiteContent (cfw-66o.
   });
 });
 
-// ── cf-o6fr: og:type=website contract sweep ───────────────────────────────
-// Next.js replaces (not deep-merges) child-page openGraph objects, so any
-// page that defines its own openGraph without type loses the root layout's
-// type:"website" default. These tests pin the contract so a future edit
-// can't silently drop the field.
+// og:type contract — Next.js replaces (not merges) child openGraph objects, so each page must declare type explicitly.
 
-describe("cf-o6fr — og:type sweep", () => {
+describe("og:type sweep", () => {
   it("home page has openGraph.type = 'website'", async () => {
     const { metadata } = await import("@/app/page");
     expect((metadata.openGraph as { type?: string })?.type).toBe("website");
@@ -950,7 +946,7 @@ describe("cf-o6fr — og:type sweep", () => {
     expect((shopMetadata.openGraph as { type?: string })?.type).toBe("website");
   });
 
-  it("/shop/[category] generateMetadata has openGraph.type = 'website'", async () => {
+  it("/shop/[category] generateMetadata has openGraph.type = 'product'", async () => {
     mockFindCategory.mockReturnValue({
       slug: "futon-frames",
       name: "Futon Frames",
@@ -961,10 +957,10 @@ describe("cf-o6fr — og:type sweep", () => {
     const meta = await categoryGenerateMeta({
       params: Promise.resolve({ category: "futon-frames" }),
     });
-    expect((meta.openGraph as { type?: string })?.type).toBe("website");
+    expect((meta.openGraph as { type?: string })?.type).toBe("product");
   });
 
-  it("/products/[slug] generateMetadata has openGraph.type = 'website'", async () => {
+  it("/products/[slug] generateMetadata has openGraph.type = 'product'", async () => {
     mockGetProductBySlug.mockResolvedValue({
       _id: "p1",
       name: "Monterey Futon",
@@ -974,7 +970,7 @@ describe("cf-o6fr — og:type sweep", () => {
     const meta = await pdpGenerateMeta({
       params: Promise.resolve({ slug: "monterey-futon" }),
     });
-    expect((meta.openGraph as { type?: string })?.type).toBe("website");
+    expect((meta.openGraph as { type?: string })?.type).toBe("product");
   });
 
   it("/referral/share/[code] generateMetadata has openGraph.type = 'website'", async () => {
@@ -1000,7 +996,7 @@ describe("cf-o6fr — og:type sweep", () => {
   });
 });
 
-describe("cf-o6fr — referral/share catch path", () => {
+describe("referral/share catch path", () => {
   it("returns fallback title + noindex when getReferralByCodeAction throws", async () => {
     mockGetReferralByCode.mockRejectedValue(new Error("Wix SDK timeout"));
     const meta = await referralShareGenerateMeta({
