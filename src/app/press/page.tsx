@@ -22,7 +22,7 @@ const OG = {
   title: TITLE,
   description: DESCRIPTION,
   url: "/press",
-  url: "/press",
+
   images: [DEFAULT_OG_IMAGE],
 };
 
