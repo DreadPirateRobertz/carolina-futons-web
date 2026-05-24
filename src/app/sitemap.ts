@@ -35,6 +35,23 @@ const STATIC_PATHS = [
   "/getting-it-home",
   "/videos",
   "/sustainability",
+  // cf-ataj: customer-visible 200 routes — must be indexable (no robots:
+  // noindex) AND linkable to be added here. Pages marked noindex
+  // (/referral, /search, /survey, /track-order, /winback, /warranty/*,
+  // /returns/start, /swatch-request, /community-gallery/submit, /compare,
+  // /wishlist, /account, /signup, /cart, /order-confirmation) stay out —
+  // Google explicitly warns against listing noindex URLs in sitemaps.
+  "/bundle",
+  "/community-gallery",
+  "/compare/popular-futons",
+  "/futon-sommelier",
+  "/gift-cards",
+  "/gift-registry",
+  "/our-story",
+  "/refund-policy",
+  "/registry",
+  "/spring-sale",
+  "/style-quiz",
 ] as const;
 
 // cfw-upa: Wix queryProducts() caps .limit() at 100 per call. The previous
