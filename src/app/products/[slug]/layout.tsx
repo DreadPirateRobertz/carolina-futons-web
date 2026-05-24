@@ -54,6 +54,13 @@ export default async function PdpLayout({
       ? mainImageUrl
       : undefined;
 
+  // cf-qv8v: sku falls back to the URL slug when Wix product.sku is unset.
+  // The slug is stable, unique, and indexable, and satisfies Google
+  // Shopping's "non-empty sku" requirement. brand defaults to the house
+  // name; resold lines (e.g. Otis Bed mattresses) override via the Wix
+  // brand field.
+  const productSku = product.sku?.trim() || slug;
+  const productBrand = product.brand?.trim() || "Carolina Futons";
   const productSchema = buildProductSchema({
     name: product.name ?? "",
     description: stripHtml(product.description ?? ""),
@@ -61,6 +68,8 @@ export default async function PdpLayout({
     priceUSD: product.priceData?.price ?? 0,
     inStock: product.stock?.inStock !== false,
     canonicalUrl,
+    sku: productSku,
+    brand: productBrand,
   });
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", url: `${siteUrl}/` },
