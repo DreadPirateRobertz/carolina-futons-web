@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 
 import {
   FUTON_OPTIONS,
@@ -62,6 +62,9 @@ export function RoomPlannerCanvas() {
   const canvasRef = useRef<HTMLDivElement>(null);
   const dragPayload = useRef<DragPayload | null>(null);
   const dragOffsetInRoom = useRef({ xIn: 0, yIn: 0 });
+  const shareMsgTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => { if (shareMsgTimer.current) clearTimeout(shareMsgTimer.current); }, []);
 
   const roomW = parseRoomFt(roomWStr, ROOM_DEFAULT_W);
   const roomD = parseRoomFt(roomDStr, ROOM_DEFAULT_D);
@@ -145,15 +148,19 @@ export function RoomPlannerCanvas() {
   }
 
   async function handleShare() {
+    if (shareMsgTimer.current) clearTimeout(shareMsgTimer.current);
     const state: LayoutState = { roomWFt: roomW, roomDFt: roomD, items };
     const url = buildShareUrl(window.location.href, state);
     try {
       await navigator.clipboard.writeText(url);
       setShareMsg({ text: "Link copied!", isSuccess: true });
-    } catch {
+    } catch (err) {
+      if (!(err instanceof DOMException)) {
+        console.error("[share] unexpected clipboard error:", err);
+      }
       setShareMsg({ text: url, isSuccess: false });
     }
-    setTimeout(() => setShareMsg(null), 5000);
+    shareMsgTimer.current = setTimeout(() => setShareMsg(null), 5000);
   }
 
   return (

@@ -63,7 +63,7 @@ describe("RoomPlannerCanvas", () => {
   it("falls back to default when non-numeric value is entered and blurred", () => {
     render(<RoomPlannerCanvas />);
     const w = screen.getByLabelText(/room width/i) as HTMLInputElement;
-    fireEvent.change(w, { target: "abc" });
+    fireEvent.change(w, { target: { value: "abc" } });
     fireEvent.blur(w);
     expect(Number.isFinite(Number(w.value))).toBe(true);
   });
@@ -73,7 +73,7 @@ describe("RoomPlannerCanvas", () => {
     const seededLayout = encodeLayout({
       roomWFt: 12,
       roomDFt: 10,
-      items: [{ optIdx: 0, xIn: 24, yIn: 24, rotation: 0 }],
+      items: [{ id: "seed-1", futonIdx: 0, xIn: 24, yIn: 24, rotated: false }],
     });
 
     beforeEach(() => {
@@ -91,6 +91,7 @@ describe("RoomPlannerCanvas", () => {
         writable: true,
       });
       vi.restoreAllMocks();
+      vi.unstubAllGlobals();
     });
 
     it("shows 'Link copied!' with role=status after clipboard success", async () => {
