@@ -44,6 +44,8 @@ export function CompareBar() {
 
   return (
     <div
+      role="region"
+      aria-label="Product comparison"
       data-testid="compare-bar"
       data-enough-to-compare={enoughToCompare ? "true" : "false"}
       className="fixed bottom-0 left-0 right-0 z-50 border-t border-zinc-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/95"

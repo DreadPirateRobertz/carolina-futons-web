@@ -147,4 +147,12 @@ describe("CompareBar", () => {
     });
     expect(screen.queryByTestId("compare-bar")).toBeNull();
   });
+
+  it("bar has role='region' and aria-label for screen-reader landmark (cf-r8z1)", () => {
+    compareState.setCompareSlugs(["kingston-futon-frame"]);
+    render(<CompareBar />);
+    const bar = screen.getByRole("region", { name: /product comparison/i });
+    expect(bar).toBeInTheDocument();
+    expect(bar).toHaveAttribute("data-testid", "compare-bar");
+  });
 });
