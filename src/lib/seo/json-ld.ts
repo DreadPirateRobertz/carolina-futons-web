@@ -568,6 +568,9 @@ export type VideoObjectInput = {
   title: string;
   description: string;
   embedUrl?: string;
+  // videoUrl maps to schema contentUrl — use for direct-file sources (wix, mp4).
+  // YouTube sources should supply embedUrl instead.
+  videoUrl?: string;
   posterUrl?: string;
 };
 
@@ -576,8 +579,8 @@ type VideoObjectNode = {
   name: string;
   description: string;
   embedUrl?: string;
+  contentUrl?: string;
   thumbnailUrl?: string;
-  uploadDate?: string;
 };
 
 export type VideoListingSchema = {
@@ -610,6 +613,7 @@ export function buildVideoListingSchema(
         description: video.description,
       };
       if (video.embedUrl) item.embedUrl = video.embedUrl;
+      if (video.videoUrl) item.contentUrl = video.videoUrl;
       if (video.posterUrl) item.thumbnailUrl = video.posterUrl;
       return { "@type": "ListItem", position: i + 1, item };
     }),

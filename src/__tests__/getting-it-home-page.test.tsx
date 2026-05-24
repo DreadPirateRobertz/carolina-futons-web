@@ -80,4 +80,13 @@ describe("GettingItHomePage — structure", () => {
     render(<GettingItHomePage />);
     expect(screen.getByTestId("address-check-form")).toBeTruthy();
   });
+
+  it("renders Service JSON-LD schema (cf-jgo7)", () => {
+    const { container } = render(<GettingItHomePage />);
+    const script = container.querySelector('script[type="application/ld+json"]');
+    expect(script).not.toBeNull();
+    const parsed = JSON.parse(script!.textContent ?? "{}");
+    expect(parsed["@type"]).toBe("Service");
+    expect(parsed.url).toContain("/getting-it-home");
+  });
 });

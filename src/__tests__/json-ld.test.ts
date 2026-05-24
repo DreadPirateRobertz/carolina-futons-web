@@ -663,15 +663,24 @@ describe("buildBlogListingSchema (cf-jgo7)", () => {
 });
 
 describe("buildVideoListingSchema (cf-jgo7)", () => {
+  // YouTube-style: has embedUrl, no direct-file videoUrl
   const v1 = {
     id: "v1",
     title: "Futon Assembly Guide",
     description: "Step-by-step futon frame assembly.",
-    embedUrl: "https://video.wixstatic.com/v1/files/abc.mp4",
+    embedUrl: "https://www.youtube.com/embed/abc123",
     posterUrl: "https://static.wixstatic.com/media/v1-thumb.jpg",
   };
-  const v2 = {
+  // mp4/wix-style: has videoUrl (direct file), no embedUrl
+  const v2mp4 = {
     id: "v2",
+    title: "Dillon Wall Hugger",
+    description: "Wall hugger conversion demo.",
+    videoUrl: "https://store.stratafurniture.com/wp-content/uploads/Dillon.mp4",
+  };
+  // Neither embedUrl nor videoUrl
+  const v3bare = {
+    id: "v3",
     title: "Murphy Bed Overview",
     description: "Cabinet bed overview.",
   };
@@ -684,19 +693,36 @@ describe("buildVideoListingSchema (cf-jgo7)", () => {
     expect(buildVideoListingSchema([], SITE).url).toBe(`${SITE}/videos`);
   });
 
+  it("empty array produces numberOfItems=0 and empty itemListElement", () => {
+    const s = buildVideoListingSchema([], SITE);
+    expect(s.numberOfItems).toBe(0);
+    expect(s.itemListElement).toEqual([]);
+  });
+
   it("item @type is VideoObject", () => {
     const s = buildVideoListingSchema([v1], SITE);
     expect(s.itemListElement[0].item["@type"]).toBe("VideoObject");
   });
 
-  it("includes embedUrl when provided", () => {
+  it("includes embedUrl when provided (YouTube)", () => {
     const s = buildVideoListingSchema([v1], SITE);
     expect(s.itemListElement[0].item.embedUrl).toBe(v1.embedUrl);
   });
 
   it("omits embedUrl when not provided", () => {
-    const s = buildVideoListingSchema([v2], SITE);
+    const s = buildVideoListingSchema([v2mp4], SITE);
     expect(s.itemListElement[0].item.embedUrl).toBeUndefined();
+  });
+
+  it("maps videoUrl to contentUrl for direct-file sources (wix/mp4)", () => {
+    const s = buildVideoListingSchema([v2mp4], SITE);
+    expect(s.itemListElement[0].item.contentUrl).toBe(v2mp4.videoUrl);
+  });
+
+  it("omits contentUrl when videoUrl not provided", () => {
+    const s = buildVideoListingSchema([v1], SITE);
+    // YouTube entry has embedUrl but no videoUrl
+    expect(s.itemListElement[0].item.contentUrl).toBeUndefined();
   });
 
   it("includes thumbnailUrl from posterUrl", () => {
@@ -704,8 +730,13 @@ describe("buildVideoListingSchema (cf-jgo7)", () => {
     expect(s.itemListElement[0].item.thumbnailUrl).toBe(v1.posterUrl);
   });
 
+  it("omits thumbnailUrl when posterUrl not provided", () => {
+    const s = buildVideoListingSchema([v2mp4], SITE);
+    expect(s.itemListElement[0].item.thumbnailUrl).toBeUndefined();
+  });
+
   it("numberOfItems matches input", () => {
-    expect(buildVideoListingSchema([v1, v2], SITE).numberOfItems).toBe(2);
+    expect(buildVideoListingSchema([v1, v2mp4, v3bare], SITE).numberOfItems).toBe(3);
   });
 });
 

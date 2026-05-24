@@ -121,6 +121,18 @@ describe("DesignARoomPage — CMS override (cfw-gpa)", () => {
   });
 });
 
+describe("DesignARoomPage — HowTo JSON-LD (cf-jgo7)", () => {
+  it("renders HowTo JSON-LD schema with DESIGN_STEPS", async () => {
+    const { container } = await renderPage();
+    const script = container.querySelector('script[type="application/ld+json"]');
+    expect(script).not.toBeNull();
+    const parsed = JSON.parse(script!.textContent ?? "{}");
+    expect(parsed["@type"]).toBe("HowTo");
+    expect(parsed.url).toContain("/design-a-room");
+    expect(Array.isArray(parsed.step) && parsed.step.length).toBeGreaterThan(0);
+  });
+});
+
 describe("DesignARoomPage — SiteContent key contract (cfw-gpa)", () => {
   it("queries all 12 design-a-room.* keys", async () => {
     await renderPage();
