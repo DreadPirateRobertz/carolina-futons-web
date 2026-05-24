@@ -181,7 +181,7 @@ export default async function OrderConfirmationPage(props: {
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={li.image}
-                  alt={li.productName?.original ?? ""}
+                  alt={(typeof li.productName === "string" ? li.productName : li.productName?.original) ?? ""}
                   className="h-20 w-20 rounded object-cover"
                 />
               ) : (
@@ -189,7 +189,7 @@ export default async function OrderConfirmationPage(props: {
               )}
               <div className="flex-1">
                 <p className="font-medium text-cf-ink">
-                  {li.productName?.original ?? ""}
+                  {(typeof li.productName === "string" ? li.productName : li.productName?.original) ?? ""}
                 </p>
                 <p className="mt-1 text-sm text-cf-muted">
                   Qty {li.quantity ?? 1}
