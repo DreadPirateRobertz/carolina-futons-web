@@ -218,13 +218,17 @@ export default async function PdpPage(props: {
     );
   }
   const mattresses = isFutonFrame(slug) ? await getMesaMattresses() : [];
+  // cf-n495: only mattress PDPs show the fabric swatch widget. Platform beds and
+  // futon frames do not ship with fabric options, so skip the fetch entirely.
   let fabricSwatches: SwatchItem[] = [];
   let fabricSwatchError = false;
-  try {
-    fabricSwatches = await listFabricSwatches();
-  } catch (err) {
-    fabricSwatchError = true;
-    await logWixFailure("pdp-fabricSwatches", "listFabricSwatches", err);
+  if (isMattressProduct) {
+    try {
+      fabricSwatches = await listFabricSwatches();
+    } catch (err) {
+      fabricSwatchError = true;
+      await logWixFailure("pdp-fabricSwatches", "listFabricSwatches", err);
+    }
   }
 
   const productVideo = getVideoByProductSlug(slug);
