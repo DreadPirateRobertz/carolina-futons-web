@@ -461,3 +461,43 @@ export function buildItemListSchema(
   if (input.description) schema.description = input.description;
   return schema;
 }
+
+// cf-xvif: CollectionPage JSON-LD for PLPs — lets Google understand category
+// pages as enumerations of products (rich-result eligibility for Sitelinks
+// searchbox + Top-results carousel). Wraps buildItemListSchema so any
+// ItemList changes propagate automatically.
+
+export type CollectionPageSchemaInput = {
+  name: string;
+  description?: string;
+  canonicalUrl: string;
+  items: ReadonlyArray<ProductSchemaInput>;
+};
+
+export type CollectionPageSchema = {
+  "@context": "https://schema.org";
+  "@type": "CollectionPage";
+  name: string;
+  description?: string;
+  url: string;
+  mainEntity: ItemListSchema;
+};
+
+export function buildCollectionPageSchema(
+  input: CollectionPageSchemaInput,
+): CollectionPageSchema {
+  const schema: CollectionPageSchema = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: input.name,
+    url: input.canonicalUrl,
+    mainEntity: buildItemListSchema({
+      name: input.name,
+      description: input.description,
+      canonicalUrl: input.canonicalUrl,
+      items: input.items,
+    }),
+  };
+  if (input.description) schema.description = input.description;
+  return schema;
+}

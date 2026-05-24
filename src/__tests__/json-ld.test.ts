@@ -4,6 +4,7 @@ import {
   buildAboutPageSchema,
   buildArticleSchema,
   buildBreadcrumbSchema,
+  buildCollectionPageSchema,
   buildItemListSchema,
   buildLocalBusinessSchema,
   buildOrganizationSchema,
@@ -505,5 +506,71 @@ describe("buildItemListSchema", () => {
     });
     expect(schema.numberOfItems).toBe(0);
     expect(schema.itemListElement).toEqual([]);
+  });
+});
+
+describe("buildCollectionPageSchema (cf-xvif)", () => {
+  const ITEM: Parameters<typeof buildCollectionPageSchema>[0]["items"][0] = {
+    name: "Kingston Futon Frame",
+    description: "A classic A-frame design",
+    imageUrl: undefined,
+    priceUSD: 499,
+    inStock: true,
+    canonicalUrl: "https://carolinafutons.com/products/kingston-futon-frame",
+    sku: "kingston-futon-frame",
+    brand: "Carolina Futons",
+  };
+
+  it("emits @context schema.org, @type CollectionPage, name, and url", () => {
+    const schema = buildCollectionPageSchema({
+      name: "Futon Frames — Carolina Futons",
+      canonicalUrl: "https://carolinafutons.com/shop/futon-frames",
+      items: [ITEM],
+    });
+    expect(schema["@context"]).toBe("https://schema.org");
+    expect(schema["@type"]).toBe("CollectionPage");
+    expect(schema.name).toBe("Futon Frames — Carolina Futons");
+    expect(schema.url).toBe("https://carolinafutons.com/shop/futon-frames");
+  });
+
+  it("mainEntity is an ItemList wrapping the supplied items", () => {
+    const schema = buildCollectionPageSchema({
+      name: "Futon Frames — Carolina Futons",
+      canonicalUrl: "https://carolinafutons.com/shop/futon-frames",
+      items: [ITEM],
+    });
+    expect(schema.mainEntity["@type"]).toBe("ItemList");
+    expect(schema.mainEntity.numberOfItems).toBe(1);
+    expect(schema.mainEntity.itemListElement[0]["@type"]).toBe("ListItem");
+  });
+
+  it("includes description on both CollectionPage and mainEntity when provided", () => {
+    const schema = buildCollectionPageSchema({
+      name: "Futon Frames — Carolina Futons",
+      description: "Shop our full collection of futon frames.",
+      canonicalUrl: "https://carolinafutons.com/shop/futon-frames",
+      items: [ITEM],
+    });
+    expect(schema.description).toBe("Shop our full collection of futon frames.");
+    expect(schema.mainEntity.description).toBe("Shop our full collection of futon frames.");
+  });
+
+  it("omits description field when not provided", () => {
+    const schema = buildCollectionPageSchema({
+      name: "Futon Frames — Carolina Futons",
+      canonicalUrl: "https://carolinafutons.com/shop/futon-frames",
+      items: [],
+    });
+    expect(schema.description).toBeUndefined();
+  });
+
+  it("emits CollectionPage with numberOfItems=0 for an empty PLP (graceful empty state)", () => {
+    const schema = buildCollectionPageSchema({
+      name: "Murphy Cabinet Beds — Carolina Futons",
+      canonicalUrl: "https://carolinafutons.com/shop/murphy-cabinet-beds",
+      items: [],
+    });
+    expect(schema.mainEntity.numberOfItems).toBe(0);
+    expect(schema.mainEntity.itemListElement).toEqual([]);
   });
 });

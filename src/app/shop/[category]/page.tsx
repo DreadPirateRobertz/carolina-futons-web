@@ -26,7 +26,12 @@ import { PLPControls } from "@/components/plp/PLPControls";
 import { PLPPagination, buildPageUrl } from "@/components/plp/PLPPagination";
 import { CategoryPills } from "@/components/shop/CategoryPills";
 import { JsonLd } from "@/components/seo/JsonLd";
-import { buildBreadcrumbSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
+import {
+  buildBreadcrumbSchema,
+  buildCollectionPageSchema,
+  resolveSiteUrl,
+} from "@/lib/seo/json-ld";
+import { stripHtml } from "@/lib/text/strip-html";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import {
@@ -278,10 +283,32 @@ export default async function PlpPage(props: {
     { name: "Shop", url: `${siteUrl}/shop` },
     { name: category.name, url: `${siteUrl}${basePath}` },
   ]);
+  const collectionPageSchema = buildCollectionPageSchema({
+    name: `${category.name} — Carolina Futons`,
+    description: categoryDescription,
+    canonicalUrl: `${siteUrl}${basePath}`,
+    items: displayItems.map((p) => {
+      const mainImageUrl = p.media?.mainMedia?.image?.url;
+      return {
+        name: p.name ?? "",
+        description: stripHtml(p.description ?? ""),
+        imageUrl:
+          mainImageUrl && mainImageUrl.startsWith("https://")
+            ? mainImageUrl
+            : undefined,
+        priceUSD: p.priceData?.price ?? 0,
+        inStock: p.stock?.inStock !== false,
+        canonicalUrl: `${siteUrl}/products/${p.slug}`,
+        sku: p.sku ?? p.slug ?? "",
+        brand: "Carolina Futons",
+      };
+    }),
+  });
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-10">
       <JsonLd id="jsonld-breadcrumb" schema={breadcrumbSchema} />
+      <JsonLd id="jsonld-collection" schema={collectionPageSchema} />
       <Breadcrumbs
         items={[
           { label: "Home", href: "/" },
