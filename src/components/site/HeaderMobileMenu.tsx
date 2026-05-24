@@ -127,7 +127,7 @@ export function HeaderMobileMenu() {
         aria-expanded={open}
         aria-controls="mobile-nav-drawer"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white md:hidden"
+        className="inline-flex h-11 w-11 items-center justify-center rounded-md text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white lg:hidden"
       >
         {open ? (
           <X className="size-5" aria-hidden="true" />
@@ -188,7 +188,7 @@ function DrawerTree({
       {open && (
         <div
           aria-hidden="true"
-          className="fixed inset-0 z-[55] bg-cf-charcoal/70 backdrop-blur-sm md:hidden"
+          className="fixed inset-0 z-[55] bg-cf-charcoal/70 backdrop-blur-sm lg:hidden"
         />
       )}
 
@@ -203,7 +203,7 @@ function DrawerTree({
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         className={[
-          "fixed inset-y-0 left-0 z-[56] flex w-80 flex-col bg-gradient-to-b from-cf-header-start to-cf-header-end shadow-xl transition-transform duration-200 sm:w-72 md:hidden",
+          "fixed inset-y-0 left-0 z-[56] flex w-80 flex-col bg-gradient-to-b from-cf-header-start to-cf-header-end shadow-xl transition-transform duration-200 sm:w-72 lg:hidden",
           open ? "translate-x-0" : "-translate-x-full",
         ].join(" ")}
       >

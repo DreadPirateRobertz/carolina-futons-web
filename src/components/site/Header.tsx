@@ -258,7 +258,7 @@ export function Header({ announcementBar }: HeaderProps = {}) {
 
             <nav
               aria-label="Primary"
-              className="hidden flex-1 items-center justify-center gap-6 md:flex"
+              className="hidden flex-1 items-center justify-center gap-6 lg:flex"
             >
               {PRIMARY_NAV.map((item) => (
                 <MegaMenuItem key={item.href} label={item.label} href={item.href} />
@@ -297,9 +297,9 @@ export function Header({ announcementBar }: HeaderProps = {}) {
               <Link
                 href="/shop"
                 className={[
-                  // cf-0gjo: coral (#E8845C) on white was 2.66:1 — fails WCAG AA.
-                  // Switched to cf-cta (#3e6b7e, 5.26:1 on white) to pass AA.
-                  "ml-2 hidden items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-widest transition-colors md:inline-flex",
+                  // cfw-tablet: lg:inline-flex (not md:) — Browse pill overflows
+                  // header on 768-1023px tablets; only show on desktop+.
+                  "ml-2 hidden items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-widest transition-colors lg:inline-flex",
                   scrolled
                     ? "border-cf-cta bg-cf-cta text-white hover:bg-cf-cta-hover hover:border-cf-cta-hover"
                     : "border-white bg-white/10 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] hover:bg-cf-cta hover:border-cf-cta",
@@ -375,7 +375,7 @@ export function Header({ announcementBar }: HeaderProps = {}) {
         <nav
           aria-label="Secondary"
           data-slot="site-header-sub"
-          className="hidden h-cf-header-sub items-center md:flex"
+          className="hidden h-cf-header-sub items-center lg:flex"
         >
           <div className="mx-auto flex w-full max-w-7xl items-center gap-6 px-4 sm:px-6 lg:px-8">
             {SUB_NAV.map((item) => (
