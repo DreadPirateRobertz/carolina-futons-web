@@ -16,9 +16,13 @@ export type LivingSkyProps = {
   // <title>; consumers normally don't need to override it.
   className?: string;
   /**
-   * cf-96m8 — pin to midnight regardless of wall clock or theme. The
-   * footer renders the always-night backdrop while the header keeps
-   * cycling through day/dusk/night.
+   * Pin to midnight regardless of wall clock or theme. Originally
+   * (cf-96m8) used by the footer to render an always-night backdrop
+   * while the header cycled day/dusk/night; cf-12by reversed that
+   * choice and the footer now cycles too, so no production caller
+   * currently passes this. Kept for future scoped overrides (e.g. a
+   * Halloween / late-night campaign surface that wants forced-night
+   * regardless of the visitor's wall clock).
    */
   forceNight?: boolean;
 };

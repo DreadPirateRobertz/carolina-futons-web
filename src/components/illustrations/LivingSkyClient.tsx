@@ -159,8 +159,11 @@ export function LivingSkyClient({
   // cf-wzl3: watch <html> classList changes so toggling the theme
   // toggle in the header re-runs the sky effect immediately.
   useEffect(() => {
-    // cf-96m8: forceNight ignores the theme toggle — footer is always-night
-    // even when the user is on a light theme.
+    // forceNight short-circuit: when pinned to midnight, theme-toggle
+    // changes don't re-run the engine. Originally cf-96m8 (footer
+    // always-night while header cycled); cf-12by reversed that — no
+    // production caller currently passes forceNight, but the guard
+    // stays for future scoped overrides.
     if (forceNight) return;
     if (typeof MutationObserver === "undefined") return;
     const observer = new MutationObserver(() => {
@@ -192,12 +195,14 @@ export function LivingSkyClient({
       return;
     }
 
-    if (dark) {
-      // Dark mode: freeze on midnight — full stars, fireflies, owl, moon.
-      applyState(root, computeLivingSky(MIDNIGHT_MINUTES));
-      svg?.pauseAnimations?.();
-      return;
-    }
+    // cf-12by.fu (supersedes cf-wzl3): dark theme used to freeze the
+    // LivingSky on midnight ("always show night sky when dark theme is
+    // active"). Stilgar 2026-05-24 wants wall-clock cycling regardless of
+    // theme — dark theme already affects the surrounding color palette
+    // via design tokens; the LivingSky is an independent surface and
+    // should reflect actual time-of-day. The `dark` state + listener stay
+    // so a future per-phase dim-under-dark-theme tweak is cheap to add.
+    void dark;
 
     svg?.unpauseAnimations?.();
     const tick = () => applyState(root, computeLivingSky(totalMinutesNow()));
