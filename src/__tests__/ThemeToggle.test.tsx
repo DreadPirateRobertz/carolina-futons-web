@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import {
   STORAGE_KEY,
@@ -88,6 +90,76 @@ describe("ThemeToggle", () => {
     expect(screen.getByRole("button")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button"));
     expect(screen.getByRole("button")).toBeInTheDocument();
+  });
+
+  // -------------------------------------------------------------------
+  // cfw-0enn — regression lock against the cf-t78j setState-in-effect
+  // pattern that stalled the merge queue. Belt-and-suspenders for the
+  // `react-hooks/set-state-in-effect` lint rule: a structural source
+  // scan plus a behavior test for useSyncExternalStore.
+  // -------------------------------------------------------------------
+  describe("source integrity (cfw-0enn — no setState-in-effect)", () => {
+    function readToggleSource(): string {
+      return readFileSync(
+        resolve(process.cwd(), "src/components/site/ThemeToggle.tsx"),
+        "utf-8",
+      );
+    }
+
+    // Strip line-comments + block-comments so prose mentions of the old
+    // hook in code comments don't trip the structural locks below.
+    function readToggleCode(): string {
+      const raw = readToggleSource();
+      return raw
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/\/\/.*$/gm, "");
+    }
+
+    it("does not call useEffect (no setState-in-effect surface)", () => {
+      // cf-t78j (26ecf9d2) introduced useEffect+setState that triggers
+      // react-hooks/set-state-in-effect on every PR's lint job. Pin
+      // the file off the call site so the rule can never fire here.
+      const code = readToggleCode();
+      expect(code).not.toMatch(/\buseEffect\s*\(/);
+    });
+
+    it("does not import useEffect or useState from react", () => {
+      // Belt-and-suspenders for the call-site check above. The file's
+      // react import should be just useSyncExternalStore now.
+      const code = readToggleCode();
+      const importLine = code.match(
+        /import\s*\{[^}]*\}\s*from\s*['"]react['"]/,
+      )?.[0];
+      expect(importLine).toBeTruthy();
+      expect(importLine).not.toMatch(/\buseEffect\b/);
+      expect(importLine).not.toMatch(/\buseState\b/);
+    });
+
+    it("does not call setDark or similar in-effect setters", () => {
+      // Even if useEffect sneaks back via alias, the prior call shape
+      // is blocked.
+      const code = readToggleCode();
+      expect(code).not.toMatch(/setDark\s*\(/);
+    });
+
+    it("uses useSyncExternalStore — the purpose-built hook for this shape", () => {
+      const source = readToggleSource();
+      expect(source).toMatch(/\buseSyncExternalStore\b/);
+    });
+  });
+
+  it("aria-label tracks external .dark class changes (useSyncExternalStore)", async () => {
+    // Header surface, OS-theme-change listener, themeInitScript — any of
+    // these can mutate <html> outside of the button click path. The hook
+    // has to observe that change so the aria-label stays accurate.
+    render(<ThemeToggle />);
+    const btn = screen.getByRole("button");
+    expect(btn.getAttribute("aria-label")).toBe("Switch to dark mode");
+
+    document.documentElement.classList.add("dark");
+    await waitFor(() => {
+      expect(btn.getAttribute("aria-label")).toBe("Switch to light mode");
+    });
   });
 });
 
