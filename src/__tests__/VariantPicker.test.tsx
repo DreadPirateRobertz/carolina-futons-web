@@ -316,3 +316,104 @@ describe("VariantPicker (cf-3qt.2.1)", () => {
     expect(screen.getByTestId("variant-price")).toHaveTextContent("$799");
   });
 });
+
+// cf-h37b: 5-finish PDPs (Kingston/Albany/Sunrise) had "Dark Chocolate"
+// orphaned alone on row 2 under flex-wrap. Fix: switch to grid-cols-3
+// for option groups with ≥4 choices so 5 chips lay out as 3+2 (symmetric).
+// Groups with ≤3 choices keep flex-wrap (no change to size pickers).
+describe("VariantPicker — chip grid layout for ≥4 choices (cf-h37b)", () => {
+  const fiveFinishes: ProductOptionInput[] = [
+    {
+      name: "Finish",
+      choices: [
+        { value: "Cherry", description: "Cherry" },
+        { value: "Chocolate", description: "Chocolate" },
+        { value: "Natural", description: "Natural" },
+        { value: "Black Walnut", description: "Black Walnut" },
+        { value: "Dark Chocolate", description: "Dark Chocolate" },
+      ],
+    },
+  ];
+
+  const fiveFinishVariants: VariantInput[] = [
+    { _id: "v1", choices: { Finish: "Cherry" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
+    { _id: "v2", choices: { Finish: "Chocolate" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
+    { _id: "v3", choices: { Finish: "Natural" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
+    { _id: "v4", choices: { Finish: "Black Walnut" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
+    { _id: "v5", choices: { Finish: "Dark Chocolate" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
+  ];
+
+  it("radiogroup with 5 choices uses grid grid-cols-3", () => {
+    const { container } = render(
+      <VariantPicker
+        productOptions={fiveFinishes}
+        variants={fiveFinishVariants}
+        fallbackPrice="$619"
+      />,
+    );
+    const radiogroup = container.querySelector("[role='radiogroup']");
+    expect(radiogroup).not.toBeNull();
+    expect(radiogroup!.className).toMatch(/grid/);
+    expect(radiogroup!.className).toMatch(/grid-cols-3/);
+    expect(radiogroup!.className).not.toMatch(/flex-wrap/);
+  });
+
+  it("radiogroup with 4 choices uses grid grid-cols-3", () => {
+    const fourFinishes: ProductOptionInput[] = [
+      {
+        name: "Finish",
+        choices: [
+          { value: "Cherry", description: "Cherry" },
+          { value: "Chocolate", description: "Chocolate" },
+          { value: "Natural", description: "Natural" },
+          { value: "Black Walnut", description: "Black Walnut" },
+        ],
+      },
+    ];
+    const fourVariants: VariantInput[] = [
+      { _id: "v1", choices: { Finish: "Cherry" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
+      { _id: "v2", choices: { Finish: "Chocolate" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
+      { _id: "v3", choices: { Finish: "Natural" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
+      { _id: "v4", choices: { Finish: "Black Walnut" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
+    ];
+    const { container } = render(
+      <VariantPicker
+        productOptions={fourFinishes}
+        variants={fourVariants}
+        fallbackPrice="$619"
+      />,
+    );
+    const radiogroup = container.querySelector("[role='radiogroup']");
+    expect(radiogroup!.className).toMatch(/grid-cols-3/);
+  });
+
+  it("radiogroup with 3 choices keeps flex flex-wrap (size pickers unaffected)", () => {
+    const { container } = render(
+      <VariantPicker
+        productOptions={productOptions}
+        variants={variants}
+        fallbackPrice="$799"
+      />,
+    );
+    const radiogroups = container.querySelectorAll("[role='radiogroup']");
+    for (const rg of radiogroups) {
+      expect(rg.className).toMatch(/flex/);
+      expect(rg.className).toMatch(/flex-wrap/);
+      expect(rg.className).not.toMatch(/grid-cols-3/);
+    }
+  });
+
+  it("all 5 finish chip buttons are still rendered inside the grid container", () => {
+    render(
+      <VariantPicker
+        productOptions={fiveFinishes}
+        variants={fiveFinishVariants}
+        fallbackPrice="$619"
+      />,
+    );
+    const buttons = screen.getAllByRole("radio");
+    expect(buttons).toHaveLength(5);
+    const labels = buttons.map((b) => b.getAttribute("aria-label") ?? "");
+    expect(labels.some((l) => l.includes("Dark Chocolate"))).toBe(true);
+  });
+});
