@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { HeroReveal } from "@/components/motion/HeroReveal";
 import { listGuides } from "@/lib/discovery/guides";
 import { GuideReadingProgress } from "./ReadingProgress";
-import { DEFAULT_OG_IMAGE } from "@/lib/og";
+import { DEFAULT_OG_IMAGE, SOCIAL_CARD_DIMENSIONS } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 import { buildBreadcrumbSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -36,7 +36,14 @@ export async function generateMetadata({
     description: guide.hook,
     url: `/guides/${guide.slug}`,
     type: "article" as const,
-    images: [guide.coverImageUrl ? { url: guide.coverImageUrl } : DEFAULT_OG_IMAGE],
+    // cfw-uc7l: declare 1200×630 on the per-guide cover path so social
+    // unfurls pre-size without a HEAD fetch. Editor uploads vary; these
+    // are a declared hint, not a contract (see SOCIAL_CARD_DIMENSIONS).
+    images: [
+      guide.coverImageUrl
+        ? { url: guide.coverImageUrl, ...SOCIAL_CARD_DIMENSIONS }
+        : DEFAULT_OG_IMAGE,
+    ],
   };
   return {
     title,
