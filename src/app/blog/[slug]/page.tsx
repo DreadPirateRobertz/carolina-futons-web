@@ -60,8 +60,15 @@ export async function generateMetadata(props: {
     }),
     images: [heroImage],
   };
+  // cf-huie: SERP titles truncate at ~60 chars. When the post title is short
+  // enough, append " — Carolina Futons" for brand reinforcement; otherwise use
+  // the title alone so the keyword survives untruncated.
+  const BRAND_SUFFIX = " — Carolina Futons";
+  const serpsTitle = post.title.length + BRAND_SUFFIX.length <= 60
+    ? `${post.title}${BRAND_SUFFIX}`
+    : post.title;
   return {
-    title: `${post.title} — Carolina Futons`,
+    title: serpsTitle,
     description,
     // cfw-pb1j: explicit canonical so ?utm_source=… share links don't split
     // link equity — without it Google self-canonicalizes each query-string
