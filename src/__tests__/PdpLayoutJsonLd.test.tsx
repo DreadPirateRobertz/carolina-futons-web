@@ -112,4 +112,47 @@ describe("PdpLayout JSON-LD", () => {
     expect(h1).not.toBeNull();
     expect(h1?.textContent).toBe("Solstice Futon Frame");
   });
+
+  // cf-1dcn: sku + brand fallback chain — || guard must not be replaced by ??
+  // (empty string would pass through and Google Shopping rejects empty sku).
+  describe("sku fallback chain (cf-qv8v)", () => {
+    it("uses product.sku when present and non-empty", async () => {
+      wixMocks.getProductBySlug.mockResolvedValue({ ...PRODUCT, sku: "SOL-FRM-001" });
+      const { container } = await renderLayout("solstice-futon-frame");
+      const product = parseJsonLd(container, "jsonld-product");
+      expect(product.sku).toBe("SOL-FRM-001");
+    });
+
+    it("falls back to slug when product.sku is undefined", async () => {
+      wixMocks.getProductBySlug.mockResolvedValue({ ...PRODUCT, sku: undefined });
+      const { container } = await renderLayout("solstice-futon-frame");
+      const product = parseJsonLd(container, "jsonld-product");
+      expect(product.sku).toBe("solstice-futon-frame");
+    });
+
+    it("falls back to slug when product.sku is whitespace-only", async () => {
+      wixMocks.getProductBySlug.mockResolvedValue({ ...PRODUCT, sku: "   " });
+      const { container } = await renderLayout("solstice-futon-frame");
+      const product = parseJsonLd(container, "jsonld-product");
+      expect(product.sku).toBe("solstice-futon-frame");
+    });
+  });
+
+  describe("brand fallback chain (cf-qv8v)", () => {
+    it("uses product.brand when present", async () => {
+      wixMocks.getProductBySlug.mockResolvedValue({ ...PRODUCT, brand: "Otis Bed" });
+      const { container } = await renderLayout("solstice-futon-frame");
+      const product = parseJsonLd(container, "jsonld-product");
+      const brand = product.brand as Record<string, unknown>;
+      expect(brand.name).toBe("Otis Bed");
+    });
+
+    it("falls back to 'Carolina Futons' when product.brand is undefined", async () => {
+      wixMocks.getProductBySlug.mockResolvedValue({ ...PRODUCT, brand: undefined });
+      const { container } = await renderLayout("solstice-futon-frame");
+      const product = parseJsonLd(container, "jsonld-product");
+      const brand = product.brand as Record<string, unknown>;
+      expect(brand.name).toBe("Carolina Futons");
+    });
+  });
 });
