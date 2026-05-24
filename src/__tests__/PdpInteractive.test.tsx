@@ -1052,13 +1052,14 @@ describe("PdpInteractive — gallery layout (cfw-o1g)", () => {
   });
 });
 
-// cf-devt: slug-based in-store-only guard — Asheville/Sedona frames + Mesa 1000/3000
+// cf-devt: slug-based in-store-only guard — Asheville/Sedona frames + Mesa 1000/3000/5000
 describe("cf-devt — in-store-only slug override", () => {
   const inStoreOnlySlugs = [
     "asheville-futon-frame",
     "sedona-futon-frame",
     "mesa-1000-mattress",
     "mesa-3000-mattress",
+    "mesa-5000-mattress",
   ];
 
   it.each(inStoreOnlySlugs)(

@@ -88,6 +88,7 @@ const IN_STORE_ONLY_SLUGS = new Set([
   "sedona-futon-frame",
   "mesa-1000-mattress",
   "mesa-3000-mattress",
+  "mesa-5000-mattress",
 ]);
 
 export function isInStoreOnlySlug(slug: string): boolean {
