@@ -55,34 +55,38 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe("LivingSkyClient — dark mode (cf-wzl3)", () => {
+describe("LivingSkyClient — dark mode (cf-12by.fu, supersedes cf-wzl3)", () => {
+  // cf-12by.fu: dark theme no longer freezes the LivingSky on midnight.
+  // The cycle always reflects wall-clock time-of-day regardless of theme;
+  // dark theme affects surrounding color palette via design tokens only.
   it("uses clock time (not MIDNIGHT_MINUTES) when dark mode is off", async () => {
     await act(async () => { render(<LivingSkyClient />); });
     const callArgs = mockComputeLivingSky.mock.calls.map((c) => c[0]);
-    // In light mode, should NOT be called with MIDNIGHT_MINUTES
     expect(callArgs.every((a) => a !== MIDNIGHT_MINUTES)).toBe(true);
   });
 
-  it("calls computeLivingSky with MIDNIGHT_MINUTES when dark mode is active on mount", async () => {
+  it("ALSO uses clock time (not MIDNIGHT_MINUTES) when dark mode is on (cf-12by.fu)", async () => {
     document.documentElement.classList.add("dark");
     await act(async () => { render(<LivingSkyClient />); });
-    expect(mockComputeLivingSky).toHaveBeenCalledWith(MIDNIGHT_MINUTES);
+    const callArgs = mockComputeLivingSky.mock.calls.map((c) => c[0]);
+    // Stilgar 2026-05-24 reversal: dark theme no longer pins to midnight.
+    expect(callArgs.every((a) => a !== MIDNIGHT_MINUTES)).toBe(true);
   });
 
-  it("switches to MIDNIGHT_MINUTES when dark class is added after mount", async () => {
+  it("dark class toggled after mount does NOT switch to MIDNIGHT_MINUTES (cf-12by.fu)", async () => {
     await act(async () => { render(<LivingSkyClient />); });
     mockComputeLivingSky.mockClear();
 
     await act(async () => {
       document.documentElement.classList.add("dark");
-      // Allow MutationObserver callback + React state update to settle
       await Promise.resolve();
     });
 
-    expect(mockComputeLivingSky).toHaveBeenCalledWith(MIDNIGHT_MINUTES);
+    const callArgs = mockComputeLivingSky.mock.calls.map((c) => c[0]);
+    expect(callArgs.every((a) => a !== MIDNIGHT_MINUTES)).toBe(true);
   });
 
-  it("switches away from MIDNIGHT_MINUTES when dark class is removed", async () => {
+  it("removing the dark class still keeps the cycle on clock time", async () => {
     document.documentElement.classList.add("dark");
     await act(async () => { render(<LivingSkyClient />); });
     mockComputeLivingSky.mockClear();
@@ -92,7 +96,6 @@ describe("LivingSkyClient — dark mode (cf-wzl3)", () => {
       await Promise.resolve();
     });
 
-    // After removing dark, should NOT call with MIDNIGHT_MINUTES
     const callArgs = mockComputeLivingSky.mock.calls.map((c) => c[0]);
     expect(callArgs.every((a) => a !== MIDNIGHT_MINUTES)).toBe(true);
   });
