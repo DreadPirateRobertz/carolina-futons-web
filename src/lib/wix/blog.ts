@@ -1,7 +1,10 @@
-// Thin typed accessors for the Wix Blog module. Mirrors src/lib/wix/products.ts:
-// each helper is a 1-call wrapper that catches SDK failures and returns
-// null/[] so a transient Wix outage renders as "Coming soon" or 404 instead
-// of a raw 500. Sentry is wired via logWixFailure.
+// Thin typed accessors for the Wix Blog module.
+// List helpers (listPosts, listAllPostSlugs) fall back to STATIC_BLOG_POSTS on
+// SDK failure so a Wix outage serves real content instead of an empty page.
+// Single-item helpers (getPostBySlug) return null on miss so unknown slugs 404.
+// searchPosts returns an empty envelope on error — static scan is not attempted
+// because search is a query-scoped operation, not a full-list render.
+// Sentry is wired via logWixFailure.
 //
 // SDK shape (per @wix/blog 1.0.x):
 //   client.posts.queryPosts()  → builder; .limit(n).find() returns { items }
@@ -100,7 +103,7 @@ export async function listPosts(limit = 12): Promise<BlogPostSummary[]> {
     return posts.length > 0 ? posts : STATIC_BLOG_POSTS.map(staticToSummary);
   } catch (err) {
     await logWixFailure("wix", "listPosts", err);
-    return [];
+    return STATIC_BLOG_POSTS.map(staticToSummary);
   }
 }
 
@@ -109,12 +112,13 @@ export async function listAllPostSlugs(limit = 100): Promise<string[]> {
     const client = getWixClient();
     const result = await client.posts.queryPosts().limit(limit).find();
     const items = (result.items ?? []) as RawPost[];
-    return items
+    const slugs = items
       .map((p) => (typeof p.slug === "string" ? p.slug.trim() : ""))
       .filter((s) => s.length > 0);
+    return slugs.length > 0 ? slugs : STATIC_BLOG_POSTS.map((p) => p.slug);
   } catch (err) {
     await logWixFailure("wix", "listAllPostSlugs", err);
-    return [];
+    return STATIC_BLOG_POSTS.map((p) => p.slug);
   }
 }
 
