@@ -34,6 +34,7 @@ const DESCRIPTION =
   "Side-by-side comparison of the kingston, sedona, and alpine futon frames — solid hardwood, American-made, 15-year warranty.";
 
 const OPEN_GRAPH = {
+  type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

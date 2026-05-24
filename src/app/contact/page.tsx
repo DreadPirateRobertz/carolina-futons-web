@@ -15,6 +15,7 @@ const DESCRIPTION =
   "Reach the Carolina Futons team with questions about frames, mattresses, delivery, or warranty. Family-owned in Hendersonville, NC since 1991.";
 
 const OG = {
+  type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

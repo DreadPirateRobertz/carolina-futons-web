@@ -16,6 +16,7 @@ const DESCRIPTION =
   "Real Carolina Futons in real homes. Photos submitted by customers across the Carolinas and beyond.";
 
 const OG = {
+  type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

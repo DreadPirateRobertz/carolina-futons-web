@@ -13,6 +13,7 @@ const DESCRIPTION =
   "Share your referral link and earn store credit when friends place their first order.";
 
 const OG = {
+  type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

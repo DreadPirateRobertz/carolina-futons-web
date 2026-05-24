@@ -13,6 +13,7 @@ export const metadata: Metadata = {
   // links with ?utm_source=… don't fragment link equity.
   alternates: { canonical: "/videos" },
   openGraph: {
+    type: "website" as const,
     title: "Product Videos — Carolina Futons",
     description:
       "Demos and assembly guides for our American-made futon frames, platform beds, and Murphy mechanisms.",

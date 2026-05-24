@@ -9,6 +9,7 @@ const DESCRIPTION =
   "Create a Carolina Futons account to save your wishlist, track orders, and manage preferences.";
 
 const OG = {
+  type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

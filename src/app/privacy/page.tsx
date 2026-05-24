@@ -14,6 +14,7 @@ const DESCRIPTION =
   "How Carolina Futons collects, uses, and protects the information you share with us online and in-store.";
 
 const OG = {
+  type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

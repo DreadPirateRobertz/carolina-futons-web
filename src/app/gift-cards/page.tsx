@@ -9,6 +9,7 @@ const DESCRIPTION =
   "Give the gift of a great night's sleep. Carolina Futons gift cards are redeemable on any purchase in-store or online.";
 
 const OG = {
+  type: "website" as const,
   title: "Gift Cards — Carolina Futons",
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

@@ -19,6 +19,7 @@ const DESCRIPTION =
   "Press resources, story angles, and a direct line to Carolina Futons — family-owned futon retailer in Hendersonville, NC, since 1991.";
 
 const OG = {
+  type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
   url: "/press",

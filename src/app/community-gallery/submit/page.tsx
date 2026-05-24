@@ -9,6 +9,7 @@ const DESCRIPTION =
   "Show us your Carolina Futons setup. Submit a photo and we may feature it in our community gallery.";
 
 const OG = {
+  type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

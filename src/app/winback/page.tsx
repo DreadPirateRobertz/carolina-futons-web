@@ -11,6 +11,7 @@ export const metadata: Metadata = {
     "A note from Hendersonville: new arrivals, fresh fabrics, and a thank-you offer for our long-time customers. Welcome back.",
   robots: { index: false, follow: true },
   openGraph: {
+    type: "website" as const,
     title: "We miss you — Carolina Futons",
     description:
       "American-made comfort from Hendersonville, NC. Come see what's new.",

@@ -30,6 +30,7 @@ const DESCRIPTION =
   "Handcrafted futon frames, Murphy cabinet beds, platform beds, and mattresses — made in Hendersonville NC since 1991. Free white-glove delivery in-area.";
 
 const OPEN_GRAPH = {
+  type: "website" as const,
   title: "Shop — Carolina Futons",
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

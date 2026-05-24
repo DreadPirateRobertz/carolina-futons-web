@@ -19,6 +19,7 @@ const ABOUT_DESCRIPTION =
   "Family-owned since 1991, Carolina Futons has helped Hendersonville, NC customers find American-made frames and mattresses that last.";
 
 const OG = {
+  type: "website" as const,
   title: "About — Carolina Futons",
   description: ABOUT_DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

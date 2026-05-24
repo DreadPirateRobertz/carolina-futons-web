@@ -49,6 +49,7 @@ const HOME_DESCRIPTION =
   "Family-owned since 1991. Solid hardwood futon frames, natural mattresses, Murphy beds, and platform beds. Visit our Hendersonville, NC showroom or shop online.";
 
 const OG = {
+  type: "website" as const,
   title: HOME_TITLE,
   description: HOME_DESCRIPTION,
   url: "/",
