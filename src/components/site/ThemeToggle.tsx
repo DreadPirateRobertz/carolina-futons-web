@@ -1,25 +1,52 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Sun, Moon } from "lucide-react";
 import { STORAGE_KEY } from "@/lib/themeInitScript";
 
-export function ThemeToggle() {
-  // Track dark state in JS so aria-label reflects current mode.
-  // Seeds false (light) on SSR; useEffect corrects to DOM truth after hydration.
-  const [dark, setDark] = useState(false);
+// cfw-0enn: Refactored off `useState + useEffect` to `useSyncExternalStore`.
+// The DOM's `<html class="dark">` toggle is an external store — driven by
+// THEME_INIT_SCRIPT (pre-hydration), localStorage, this button, and
+// potentially other tabs. `useSyncExternalStore` is React's purpose-built
+// primitive for exactly this. The previous implementation seeded local
+// state with `setDark(...)` inside a `useEffect` body, which fails the
+// cfw `react-hooks/set-state-in-effect` lint rule and blocked every PR's
+// `lint-typecheck-test` CI job until this landed.
 
-  useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
-    const observer = new MutationObserver(() => {
-      setDark(document.documentElement.classList.contains("dark"));
-    });
-    observer.observe(document.documentElement, {
-      attributes: true,
-      attributeFilter: ["class"],
-    });
-    return () => observer.disconnect();
-  }, []);
+// Subscribe to <html class> changes via MutationObserver. Returns a
+// teardown function React calls on unmount.
+function subscribeDarkClass(onStoreChange: () => void): () => void {
+  // SSR-safe no-op. useSyncExternalStore only calls subscribe in the
+  // browser, but guarding here keeps the file import-safe from any
+  // server-side caller.
+  if (typeof document === "undefined") return () => {};
+  const observer = new MutationObserver(onStoreChange);
+  observer.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["class"],
+  });
+  return () => observer.disconnect();
+}
+
+function getDarkSnapshot(): boolean {
+  if (typeof document === "undefined") return false;
+  return document.documentElement.classList.contains("dark");
+}
+
+// SSR default: light. THEME_INIT_SCRIPT runs blocking pre-hydration and
+// flips `<html class="dark">` to the user's true preference before paint;
+// the first client-side `getDarkSnapshot()` read picks that up without
+// any setState round-trip.
+function getServerDarkSnapshot(): boolean {
+  return false;
+}
+
+export function ThemeToggle() {
+  const dark = useSyncExternalStore(
+    subscribeDarkClass,
+    getDarkSnapshot,
+    getServerDarkSnapshot,
+  );
 
   function toggle() {
     const next = !document.documentElement.classList.contains("dark");
