@@ -115,7 +115,7 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
     name: "Platform Beds",
     description: "Low-profile solid-wood platform beds in twin, full, queen, and king — American-made and built to last.",
     collectionSlug: "platform-beds",
-    image: "https://static.wixstatic.com/media/e04e89_8cd0de059f244e8485a600d4783caa92~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
+    image: "https://static.wixstatic.com/media/e04e89_b9d4cf76a1a84bf5bb4821edc53f6df2~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
   },
   {
     slug: "mattresses",

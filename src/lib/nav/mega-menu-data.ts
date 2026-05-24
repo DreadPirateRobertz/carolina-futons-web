@@ -32,7 +32,7 @@ export const MEGA_MENU_DATA: Readonly<Record<string, MegaMenuPanel>> = {
   },
   "/shop/platform-beds": {
     image:
-      "https://static.wixstatic.com/media/e04e89_8cd0de059f244e8485a600d4783caa92~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
+      "https://static.wixstatic.com/media/e04e89_b9d4cf76a1a84bf5bb4821edc53f6df2~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
     imageAlt: "Solid-wood platform beds",
     subLinks: [
       { label: "All Platform Beds", href: "/shop/platform-beds" },

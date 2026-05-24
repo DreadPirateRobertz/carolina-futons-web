@@ -125,8 +125,8 @@ export const HOME_HOTSPOT_CONFIGS: ReadonlyArray<HotspotConfig> = [
 ];
 
 export const ABOUT_HERO_PHOTO: HeroPhoto = {
-  src: "https://static.wixstatic.com/media/e04e89_8cd0de059f244e8485a600d4783caa92~mv2.jpg/v1/fill/w_1920,h_1080,q_90/file.jpg",
-  alt: "Hardwood platform bed in a calm bedroom with natural light",
+  src: "https://static.wixstatic.com/media/e04e89_b9d4cf76a1a84bf5bb4821edc53f6df2~mv2.jpg/v1/fill/w_1920,h_1080,q_90/file.jpg",
+  alt: "Natural hardwood platform bed in a coastal bedroom",
   width: 1920,
   height: 1080,
 } as const;

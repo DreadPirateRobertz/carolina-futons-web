@@ -38,8 +38,8 @@ export const BEAUTY_SHOTS: readonly Shot[] = [
     label: "Futon Frames",
   },
   {
-    id: "e04e89_8cd0de059f244e8485a600d4783caa92~mv2.jpg",
-    alt: "Low-profile solid wood platform bed in light oak",
+    id: "e04e89_f010f958f7844c9c83a051312637d02f~mv2.jpg",
+    alt: "Charleston solid-wood platform bed in natural finish",
     label: "Platform Beds",
   },
   {
