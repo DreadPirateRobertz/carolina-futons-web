@@ -1,9 +1,10 @@
 // Client-side discount check for per-product price-strikethrough UI.
 //
-// cf-ogzg: /shop/sale and /shop/mattresses-sale PLPs now use Wix collection
-// membership as the source of truth (Brenda-managed), so this function is no
-// longer the PLP gate. It remains for individual product cards that show a
-// strikethrough when a discount is active.
+// cf-ogzg: /shop/sale and /shop/mattresses-sale PLPs now resolve via Wix
+// collection membership (Brenda-managed) rather than this filter. This function
+// remains as the PLP gate for any future derived on-sale category (FILTER_READERS
+// in derived-products.ts still dispatches to listProductsOnSale which calls it)
+// and for individual product cards that show a strikethrough when discounted.
 //
 // Limitation: variant-priced products (manageVariants: true) have
 // priceData.price === 0 at the product level — their real per-variant prices

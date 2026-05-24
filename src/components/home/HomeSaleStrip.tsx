@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { ProductCard } from "@/components/product/ProductCard";
 import { getCollectionBySlug, listProductsByCollectionId } from "@/lib/wix/products";
+import { SALE_COLLECTION_SLUGS } from "@/lib/sale/config";
 
-const SALE_COLLECTION_SLUGS = ["sale", "mattresses-sale"] as const;
 const MAX_PRODUCTS = 8;
 
 async function fetchSaleProducts() {
