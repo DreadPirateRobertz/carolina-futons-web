@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     title: "Product Videos — Carolina Futons",
     description:
       "Demos and assembly guides for our American-made futon frames, platform beds, and Murphy mechanisms.",
+    url: "/videos",
     // cf-0yhu: /videos was missing og:image (same audit as blog posts).
     images: [DEFAULT_OG_IMAGE],
   },

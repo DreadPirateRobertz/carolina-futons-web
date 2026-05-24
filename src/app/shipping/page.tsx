@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   // cfw-24ph: self-canonical for the shipping policy. PDP/checkout flow links
   // here with ?from=… params; keep one canonical for indexing.
   alternates: { canonical: "/shipping" },
+  openGraph: { url: "/shipping" },
 };
 
 const SHIPPING_FAQS = [

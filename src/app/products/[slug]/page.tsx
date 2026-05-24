@@ -130,6 +130,7 @@ export async function generateMetadata(props: {
       type: "website" as const,
       title: `${product.name} — Carolina Futons`,
       description,
+      url: `${siteUrl}/products/${slug}`,
       images: [ogImage],
     };
     return {

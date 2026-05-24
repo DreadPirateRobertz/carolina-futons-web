@@ -18,6 +18,7 @@ const OG = {
   type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
+  url: "/contact",
   images: [DEFAULT_OG_IMAGE],
 };
 

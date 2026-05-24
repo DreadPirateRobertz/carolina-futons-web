@@ -13,6 +13,7 @@ const OPEN_GRAPH = {
   type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
+  url: "/blog",
   images: [DEFAULT_OG_IMAGE],
 };
 

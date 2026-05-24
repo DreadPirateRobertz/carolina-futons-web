@@ -12,6 +12,7 @@ export const metadata: Metadata = {
   // cfw-24ph: self-canonical for the sustainability story page so press +
   // partner inbound links with ?utm_source=… don't fragment link equity.
   alternates: { canonical: "/sustainability" },
+  openGraph: { url: "/sustainability" },
 };
 
 // ── CMS types ──────────────────────────────────────────────────────
