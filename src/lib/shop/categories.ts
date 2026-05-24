@@ -145,24 +145,33 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
     // featured: { eyebrow, heading, body, productSlugs: [s1, s2, s3] },
   },
   {
+    slug: "sofa-beds",
+    name: "Sofa Beds",
+    description: "Convertible sofa beds — seat by day, guest bed by night.",
+    collectionSlug: "sofa-beds",
+    image: "https://static.wixstatic.com/media/e04e89_4bea49a709a3470a8315b5acd7309b0f~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
+  },
+  {
+    // cf-ogzg: collection-based (Wix 'sale' collection, Brenda-managed).
+    // HomeSaleStrip reads the same collection — one source of truth.
+    // Previously sourced from all-products + discount filter; variant-priced
+    // products (Kingston, Sedona) were excluded because priceData.price===0.
     slug: "sale",
     name: "Sale",
     description:
       "Discounted futons, Murphy beds, platform beds, and mattresses from Carolina Futons — handcrafted in NC. Limited-time pricing while supplies last.",
     collectionSlug: "sale",
-    sourceSlug: "all-products",
-    filter: "on-sale",
     emptyStateCopy: "No items are on sale right now. Check back soon.",
     image: "https://static.wixstatic.com/media/e04e89_9a21133f83c3412ebe88d2f232c56cf9~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
   },
   {
+    // cf-ogzg: collection-based (Wix 'mattresses-sale' collection, Brenda-managed).
+    // HomeSaleStrip falls back to this same collection slug.
     slug: "mattresses-sale",
     name: "Mattresses on Sale",
     description:
       "Current mattress promotions on twin, full, queen, and king sleep surfaces. Discounted futon mattresses, foam, and innerspring — while supplies last.",
     collectionSlug: "mattresses-sale",
-    sourceSlug: "mattresses",
-    filter: "on-sale",
     emptyStateCopy: "No mattresses are on sale right now. Check back soon.",
     image: "https://static.wixstatic.com/media/e04e89_9a21133f83c3412ebe88d2f232c56cf9~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
   },

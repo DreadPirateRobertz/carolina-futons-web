@@ -1,14 +1,15 @@
-// Client-side discount filter for the "on sale" PLP variant.
+// Client-side discount check for per-product price-strikethrough UI.
 //
-// Rather than maintain a hand-curated Wix "mattresses-sale" collection,
-// the PLP fetches the full mattresses collection and filters to products
-// whose Wix Stores discount drops priceData.discountedPrice below
-// priceData.price. Sales auto-appear/disappear as merchants toggle
-// discounts in Wix admin.
+// cf-ogzg: /shop/sale and /shop/mattresses-sale PLPs now use Wix collection
+// membership as the source of truth (Brenda-managed), so this function is no
+// longer the PLP gate. It remains for individual product cards that show a
+// strikethrough when a discount is active.
 //
-// Variant-priced products (manageVariants: true) have priceData.price === 0
-// at the product level and are excluded here — their real per-variant prices
-// live on variant.priceData, not the product envelope.
+// Limitation: variant-priced products (manageVariants: true) have
+// priceData.price === 0 at the product level — their real per-variant prices
+// live on variant.priceData, not the product envelope. isProductOnSale()
+// correctly returns false for them; callers that need per-variant sale status
+// must walk variants directly.
 
 export type OnSaleCheckable = {
   priceData?: {

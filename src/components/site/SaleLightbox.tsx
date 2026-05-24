@@ -20,6 +20,12 @@ import {
 // time and unmockable per JS module-binding semantics. See the flag module
 // for the on/off criteria.
 import { SHOW_SALE_LIGHTBOX } from "@/lib/feature-flags/sale-lightbox";
+import {
+  FEATURED_SALE_PRODUCTS,
+  SALE_CTA_HREF,
+  SALE_END_DATE,
+  SALE_PROMO_CODE,
+} from "@/lib/sale/config";
 
 const STORAGE_KEY = "cf-promo-dismissed";
 const DELAY_MS = 3_000;
@@ -43,15 +49,6 @@ const AUTO_OPEN_ROUTES: ReadonlyArray<string> = ["/"] as const;
 // feel responsive on a second-click but long enough to absorb a stale
 // click already mid-frame.
 const BACKDROP_GRACE_MS = 200;
-const SALE_END_DATE = new Date("2026-12-31T00:00:00");
-const CTA_HREF = "/spring-sale";
-const PROMO_CODE = "SPRING25";
-
-const FEATURED_SALE_PRODUCTS = [
-  { name: "Kingston Futon Frame", href: "/products/kingston-futon-frame", price: "$299", badge: "25% off" },
-  { name: "Mesa Foam Mattress", href: "/products/mesa-foam-mattress", price: "$89", badge: "20% off" },
-  { name: "Sedona Futon Frame", href: "/products/sedona-futon-frame", price: "$339", badge: "15% off" },
-] as const;
 
 function useFocusTrap(ref: React.RefObject<HTMLElement | null>, active: boolean) {
   useEffect(() => {
@@ -245,7 +242,7 @@ export function SaleLightbox() {
   }, [visible]);
 
   function handleCopyPromoCode() {
-    copyToClipboard(PROMO_CODE).then(
+    copyToClipboard(SALE_PROMO_CODE).then(
       () => {
         if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
         setCopied(true);
@@ -338,7 +335,7 @@ export function SaleLightbox() {
                 data-testid="promo-code"
                 className="font-mono text-lg font-bold tracking-widest text-cf-cream"
               >
-                {PROMO_CODE}
+                {SALE_PROMO_CODE}
               </p>
             </div>
             <div aria-live="polite" aria-atomic="true" className="shrink-0">
@@ -405,7 +402,7 @@ export function SaleLightbox() {
           </div>
 
           <a
-            href={CTA_HREF}
+            href={SALE_CTA_HREF}
             onClick={dismiss}
             className="mt-5 block w-full rounded-xl bg-cf-cta py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-cf-cta/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
