@@ -64,7 +64,7 @@ export default function CartPage() {
         <h1 className="font-heading text-3xl font-semibold tracking-tight text-cf-espresso">
           Your cart
           <span className="ml-3 text-base font-normal text-cf-espresso/60">
-            {itemCount} {itemCount === 1 ? "item" : "items"}
+            {" "}{itemCount} {itemCount === 1 ? "item" : "items"}
           </span>
         </h1>
         {/* Companion illustration — keeps mascot world cohesion on the

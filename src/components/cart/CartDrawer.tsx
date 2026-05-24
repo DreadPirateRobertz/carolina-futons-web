@@ -59,7 +59,7 @@ export function CartDrawer() {
               Your cart
               {itemCount > 0 ? (
                 <span className="ml-2 text-sm font-normal text-cf-espresso/60">
-                  ({itemCount} {itemCount === 1 ? "item" : "items"})
+                  {" "}({itemCount} {itemCount === 1 ? "item" : "items"})
                 </span>
               ) : null}
             </Dialog.Title>
