@@ -52,7 +52,9 @@ export async function listAllProductBadges(): Promise<
   Map<string, ProductBadgeType[]>
 > {
   try {
-    const rows = await listCollectionItems<BadgeRow>(COLLECTION, 500);
+    // cfw-q2l-paging-cap: Wix Headless SDK rejects limit > 100. See
+    // product-swatches.ts for the same fix; collection is empty on staging.
+    const rows = await listCollectionItems<BadgeRow>(COLLECTION, 100);
     const map = new Map<string, ProductBadgeType[]>();
     for (const row of rows) {
       if (row.productSlug) {

@@ -109,6 +109,8 @@ test.describe("/about page — v3 illustrations", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible({
       timeout: PAGE_TIMEOUT,
     });
-    await expect(page.getByText(/1991/)).toBeVisible({ timeout: PAGE_TIMEOUT });
+    // cfw-q2l: page may render "1991" in multiple places (mascot timeline,
+    // body copy, footer) — first() to avoid strict-mode violation.
+    await expect(page.getByText(/1991/).first()).toBeVisible({ timeout: PAGE_TIMEOUT });
   });
 });
