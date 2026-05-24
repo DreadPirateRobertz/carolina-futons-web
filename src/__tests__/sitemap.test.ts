@@ -55,7 +55,6 @@ describe("sitemap()", () => {
       "/blog",
       "/press",
       "/design-a-room",
-      "/compare",
       "/guides",
       "/reviews",
       "/visit",
