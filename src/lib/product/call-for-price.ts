@@ -78,3 +78,18 @@ export function isInStoreOnly(
   }
   return true;
 }
+
+// cf-devt: belt-and-suspenders slug guard for products whose Wix catalog price
+// may not encode $0 consistently (Asheville/Sedona frames, Mesa 1000/3000
+// mattresses). isInStoreOnly() handles the price path; this handles the slug
+// path so the showroom CTA fires regardless of how Wix stores the price.
+const IN_STORE_ONLY_SLUGS = new Set([
+  "asheville-futon-frame",
+  "sedona-futon-frame",
+  "mesa-1000-mattress",
+  "mesa-3000-mattress",
+]);
+
+export function isInStoreOnlySlug(slug: string): boolean {
+  return IN_STORE_ONLY_SLUGS.has(slug);
+}

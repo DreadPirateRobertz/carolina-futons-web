@@ -69,6 +69,7 @@ import {
   CALL_FOR_PRICE_TEXT,
   isCallForPriceCents,
   isInStoreOnly,
+  isInStoreOnlySlug,
 } from "@/lib/product/call-for-price";
 import { wixImageUrl } from "@/lib/wix/wix-image";
 
@@ -196,7 +197,7 @@ export function PdpInteractive({
   // still in-store-only and we swap the buy-box CTA. Compute from
   // SSR-time fallbackPriceCents so the first paint is correct without a
   // flash of the cart UX while VariantPicker hydrates.
-  const inStoreOnly = isInStoreOnly(fallbackPriceCents, variants);
+  const inStoreOnly = isInStoreOnly(fallbackPriceCents, variants) || isInStoreOnlySlug(productSlug);
   const selectionComplete =
     productOptions.length === 0 || isSelectionComplete(productOptions, selection);
   const inStock = resolveInStock(selectedVariant, productOptions, stock);

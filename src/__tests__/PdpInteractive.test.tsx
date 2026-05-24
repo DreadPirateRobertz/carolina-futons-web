@@ -1049,3 +1049,50 @@ describe("PdpInteractive — gallery layout (cfw-o1g)", () => {
     expect(pos & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
+
+// cf-devt: slug-based in-store-only guard — Asheville/Sedona frames + Mesa 1000/3000
+describe("cf-devt — in-store-only slug override", () => {
+  const inStoreOnlySlugs = [
+    "asheville-futon-frame",
+    "sedona-futon-frame",
+    "mesa-1000-mattress",
+    "mesa-3000-mattress",
+  ];
+
+  it.each(inStoreOnlySlugs)(
+    "slug=%s: shows showroom CTA and hides ATC button regardless of price",
+    (slug) => {
+      render(
+        <PdpInteractive
+          productId="prod-iso"
+          productSlug={slug}
+          productName="Test Product"
+          productOptions={[]}
+          variants={[]}
+          fallbackImageUrl={undefined}
+          fallbackPrice="$799"
+          fallbackPriceCents={79900}
+        />,
+      );
+      expect(screen.queryByRole("button", { name: /add to cart/i })).toBeNull();
+      expect(screen.getByTestId("pdp-in-store-only")).toBeInTheDocument();
+    },
+  );
+
+  it("non-in-store-only slug at real price keeps ATC visible", () => {
+    render(
+      <PdpInteractive
+        productId="prod-real"
+        productSlug="kingston-futon-frame"
+        productName="Kingston Futon Frame"
+        productOptions={[]}
+        variants={[]}
+        fallbackImageUrl={undefined}
+        fallbackPrice="$799"
+        fallbackPriceCents={79900}
+      />,
+    );
+    expect(screen.getByRole("button", { name: /add to cart/i })).toBeInTheDocument();
+    expect(screen.queryByTestId("pdp-in-store-only")).toBeNull();
+  });
+});
