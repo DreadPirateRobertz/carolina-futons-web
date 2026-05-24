@@ -272,10 +272,10 @@ export function PdpInteractive({
             decoding="async"
             // cfw-l0m: contain not cover — match PdpGallery main image and
             // show the whole product at the no-gallery fallback path too.
-            className="aspect-square w-full rounded-lg object-contain"
+            className="aspect-square w-full max-h-[80vw] sm:max-h-none rounded-lg object-contain"
           />
         ) : (
-          <div className="aspect-square w-full rounded-lg bg-cf-sand" />
+          <div className="aspect-square w-full max-h-[80vw] sm:max-h-none rounded-lg bg-cf-sand" />
         )}
       </div>
       <div data-slot="pdp-details" className="lg:col-span-5 space-y-6">
