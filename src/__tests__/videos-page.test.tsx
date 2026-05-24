@@ -26,6 +26,7 @@ vi.mock("@/components/videos/VideoGallery", () => ({
 }));
 
 import VideosPage, { metadata } from "@/app/videos/page";
+import { DEFAULT_OG_IMAGE } from "@/lib/og";
 
 const STUB_VIDEO = {
   _id: "v1",
@@ -52,6 +53,14 @@ describe("VideosPage — metadata", () => {
   it("exports a non-empty metadata description", () => {
     expect(typeof metadata.description).toBe("string");
     expect((metadata.description ?? "").length).toBeGreaterThan(0);
+  });
+
+  it("includes DEFAULT_OG_IMAGE in openGraph.images — cf-0yhu", () => {
+    const images = metadata.openGraph?.images;
+    const urls = Array.isArray(images)
+      ? images.map((img) => (typeof img === "string" ? img : (img as { url: string }).url))
+      : [];
+    expect(urls).toContain(DEFAULT_OG_IMAGE.url);
   });
 });
 
