@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 // Stub useReducedMotion so the dot pulse class can be asserted both ways.
@@ -311,6 +311,59 @@ describe("RoomHotspots", () => {
     ).toBeNull();
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
+  });
+
+  // cf-e37o — /about "pieces in this story" figure was rendering as 2 floating
+  // dots over an empty white background because ABOUT_HERO_PHOTO's Wix CDN URL
+  // (e04e89_ prefix) returns 403, same systemic issue as cf-k2zm on PLP cards.
+  // RoomHotspots now catches onError and swaps the <img> for a styled
+  // placeholder <div role="img"> that preserves the figure's bounding box so
+  // (a) the hotspots stay positioned correctly and (b) screen readers still
+  // get the alt text via aria-label.
+  describe("background-image fallback (cf-e37o)", () => {
+    it("renders the next/image happy-path on mount (no fallback marker)", () => {
+      renderRoom();
+      const img = screen.getByRole("img", { name: /loft living room/i });
+      expect(img).not.toHaveAttribute("data-image-fallback");
+    });
+
+    it("swaps to a styled placeholder div when the upstream image errors", () => {
+      renderRoom();
+      fireEvent.error(screen.getByRole("img", { name: /loft living room/i }));
+
+      const placeholder = screen.getByRole("img", {
+        name: /loft living room/i,
+      });
+      expect(placeholder).toHaveAttribute("data-image-fallback", "true");
+      // Placeholder is a div, not an <img>, so the broken-image chrome icon
+      // never shows; the figure's bounding box is preserved by aspect-ratio.
+      expect(placeholder.tagName.toLowerCase()).toBe("div");
+      expect(placeholder.getAttribute("aria-label")).toMatch(
+        /loft living room/i,
+      );
+    });
+
+    it("preserves figure aspect-ratio when fallback renders (hotspots stay positioned)", () => {
+      renderRoom();
+      fireEvent.error(screen.getByRole("img", { name: /loft living room/i }));
+
+      const placeholder = screen.getByRole("img", {
+        name: /loft living room/i,
+      });
+      // aspect-ratio inline style derived from width/height props (1200×800).
+      expect(placeholder.getAttribute("style")).toMatch(
+        /aspect-ratio:\s*1200\s*\/\s*800/,
+      );
+      // Dots remain mounted — they're sibling to the placeholder inside the
+      // figure, so the broken-image case still surfaces the hotspots; user
+      // can still navigate to the PDPs even when the photo doesn't load.
+      expect(
+        screen.getByRole("button", { name: /shop kingston/i }),
+      ).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: /shop ranchero/i }),
+      ).toBeInTheDocument();
+    });
   });
 
   it("drops duplicate-id hotspots so the only-one-open invariant holds", () => {

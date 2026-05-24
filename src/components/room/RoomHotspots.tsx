@@ -105,6 +105,15 @@ export function RoomHotspots({
   className,
 }: RoomHotspotsProps) {
   const [openId, setOpenId] = useState<string | null>(null);
+  // cf-e37o — Wix's openresty CDN 403s on a chunk of `e04e89_*`-prefixed
+  // photos (ABOUT_HERO_PHOTO is one of them; same systemic issue cf-k2zm
+  // covers on PLP product cards). When the upstream image errors, we
+  // swap the <Image> for a styled placeholder <div role="img"> that
+  // preserves the figure's bounding box. Hotspots stay positioned at
+  // their (xPct, yPct) coordinates and a screen reader still gets the
+  // alt text via aria-label — the user can navigate to PDPs even when
+  // the lifestyle photo doesn't load.
+  const [imageFailed, setImageFailed] = useState(false);
   // a11y default: when the prefers-reduced-motion media query hasn't
   // resolved yet (SSR + first paint), assume the user wants reduced
   // motion. Better to drop the pulse for a frame than to flash motion
@@ -125,14 +134,36 @@ export function RoomHotspots({
         }
       }}
     >
-      <Image
-        src={src}
-        alt={alt}
-        width={width}
-        height={height}
-        className="h-auto w-full select-none"
-        priority={false}
-      />
+      {imageFailed ? (
+        // role="img" + aria-label keeps the figure announced to ATs; the
+        // gradient is a brand-appropriate degrade for a 16:9-ish hero slot.
+        // aspect-ratio (not h-auto) preserves the figure's height when the
+        // <img> is gone, so the absolute-positioned hotspots stay anchored
+        // at their (xPct, yPct) offsets instead of collapsing to a 0-height
+        // strip with dots stacked at the top.
+        <div
+          role="img"
+          aria-label={alt}
+          data-image-fallback="true"
+          style={{ aspectRatio: `${width} / ${height}` }}
+          className="w-full bg-gradient-to-br from-cf-sand via-cf-cream to-cf-sand/60 dark:from-cf-navy dark:via-cf-navy/80 dark:to-cf-blue/40"
+        />
+      ) : (
+        <Image
+          src={src}
+          alt={alt}
+          width={width}
+          height={height}
+          className="h-auto w-full select-none"
+          priority={false}
+          onError={() => {
+            // Idempotent — once we've swapped, we stay on the placeholder.
+            // The setState-in-event-handler path keeps the cfw lint rule
+            // (no setState in useEffect body) happy.
+            if (!imageFailed) setImageFailed(true);
+          }}
+        />
+      )}
       {valid.map((spot) => (
         <Hotspot
           key={spot.id}
