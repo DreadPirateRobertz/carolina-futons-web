@@ -55,18 +55,23 @@ export async function listProductQa(productSlug: string): Promise<QaItem[]> {
           throw new Error(`productQA: HTTP ${res.status}: ${body}`);
         }
         const data = (await res.json()) as VeloQaResponse;
-        return (data.questions ?? []).map((q): QaItem => ({
-          _id: q._id ?? "",
-          productSlug,
-          question: q.question ?? "",
-          askedBy: q.memberName ?? "Anonymous",
-          askedAt: q.createdDate ?? new Date().toISOString(),
-          answer: q.answer,
-          answeredBy: q.answeredBy,
-          answeredAt: q.answeredAt,
-          helpfulCount: q.helpfulVotes ?? 0,
-          status: (q.status as QaItem["status"]) ?? "answered",
-        }));
+        // Velo endpoint sorts by helpfulVotes descending; sort here defensively
+        // in case the endpoint contract changes.
+        return (data.questions ?? [])
+          .map((q): QaItem => ({
+            _id: q._id ?? "",
+            productSlug,
+            question: q.question ?? "",
+            askedBy: q.memberName ?? "Anonymous",
+            askedAt: q.createdDate ?? "",
+            answer: q.answer,
+            answeredBy: q.answeredBy,
+            answeredAt: q.answeredAt,
+            helpfulCount: q.helpfulVotes ?? 0,
+            // Velo filters answeredOnly:true; default to "pending" for safety.
+            status: (q.status as QaItem["status"]) ?? "pending",
+          }))
+          .sort((a, b) => b.helpfulCount - a.helpfulCount);
       } catch (err) {
         logError("product-qa", QA_LIST_FAILED, err);
         throw err;

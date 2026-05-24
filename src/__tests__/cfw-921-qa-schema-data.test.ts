@@ -225,6 +225,25 @@ describe("listProductQa (cf-yf2r — Velo endpoint)", () => {
     expect(logError).toHaveBeenCalledWith("product-qa", expect.any(String), expect.any(Error));
   });
 
+  it("sorts results by helpfulCount descending", async () => {
+    global.fetch = makeFetchMock([VELO_PENDING, VELO_ANSWERED]); // PENDING first in response
+    const items = await listProductQa("futon-frames");
+    expect(items[0].helpfulCount).toBeGreaterThanOrEqual(items[1].helpfulCount);
+    expect(items[0]._id).toBe("qa-1"); // ANSWERED (5 votes) should be first
+  });
+
+  it("defaults askedAt to empty string when createdDate is absent", async () => {
+    global.fetch = makeFetchMock([{ ...VELO_PENDING, createdDate: undefined }]);
+    const items = await listProductQa("futon-frames");
+    expect(items[0].askedAt).toBe("");
+  });
+
+  it("defaults status to pending when status field is absent", async () => {
+    global.fetch = makeFetchMock([{ ...VELO_ANSWERED, status: undefined }]);
+    const items = await listProductQa("futon-frames");
+    expect(items[0].status).toBe("pending");
+  });
+
   it("sets productSlug on each returned item", async () => {
     global.fetch = makeFetchMock([VELO_ANSWERED, VELO_PENDING]);
     const items = await listProductQa("wall-huggers");
