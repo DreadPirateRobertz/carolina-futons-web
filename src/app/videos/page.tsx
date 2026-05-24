@@ -7,19 +7,20 @@ import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildVideoListingSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
 export const metadata: Metadata = {
   title: "Product Videos — Carolina Futons",
   description:
     "Watch our futon frames, Murphy beds, and conversion mechanisms in action. Wix-hosted demos plus KD Frames assembly guides and Strata wall-hugger conversions.",
-  // cfw-24ph: self-canonical for the videos index so embedded-video inbound
-  // links with ?utm_source=… don't fragment link equity.
+  // Self-canonical for the videos index so embedded-video inbound links with ?utm_source=… don't fragment link equity.
   alternates: { canonical: "/videos" },
   openGraph: {
     type: "website" as const,
     title: "Product Videos — Carolina Futons",
     description:
       "Demos and assembly guides for our American-made futon frames, platform beds, and Murphy mechanisms.",
-    url: "/videos",
+    url: `${SITE_URL}/videos`,
     // cf-0yhu: /videos was missing og:image (same audit as blog posts).
     images: [DEFAULT_OG_IMAGE],
   },

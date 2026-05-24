@@ -5,6 +5,9 @@ import { getMyReferralCodeAction, getMyReferralStatsAction } from "@/app/actions
 import { ReferralDashboard } from "@/components/referral/ReferralDashboard";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const dynamic = "force-dynamic";
 
@@ -16,19 +19,18 @@ const OG = {
   type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
-  url: "/referral",
+  url: `${SITE_URL}/referral`,
   images: [DEFAULT_OG_IMAGE],
 };
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  // cfw-24ph: noindex this member dashboard — auth-gated (redirects to
-  // /account when signed out), force-dynamic, and per-user. Mirrors the
+  // Noindex this member dashboard — auth-gated (redirects to /account when signed out), force-dynamic, and per-user. Mirrors the
   // existing account/* + (member)/* noindex policy.
   robots: { index: false, follow: false },
   openGraph: OG,
-  // cf-2qxr: per-page twitter card mirror.
+  // Per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),
 };
 

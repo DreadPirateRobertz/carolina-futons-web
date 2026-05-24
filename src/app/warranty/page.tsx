@@ -1,15 +1,17 @@
 import type { Metadata } from "next";
 
 import { BUSINESS } from "@/lib/business/contact-info";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const metadata: Metadata = {
   title: "Warranty — Carolina Futons",
   description: `The Carolina Futons ${BUSINESS.warrantyYears}-year warranty: what it covers, how to file a claim, and what we stand behind.`,
-  // cfw-24ph: self-canonical for the warranty policy. /warranty/claim and
-  // /warranty/register are the noindex transactional flows; this overview is
+  // Self-canonical for the warranty policy. /warranty/claim and /warranty/register are the noindex transactional flows; this overview is
   // the indexable surface.
   alternates: { canonical: "/warranty" },
-  openGraph: { url: "/warranty" },
+  openGraph: { url: `${SITE_URL}/warranty` },
 };
 
 const WARRANTY_FAQS = [

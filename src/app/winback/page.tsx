@@ -4,6 +4,9 @@ import { CtaButton } from "@/components/ui/cta-button";
 
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { trackCustomEvent } from "@/lib/wix/custom-events";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const metadata: Metadata = {
   title: "We miss you — come back to Carolina Futons",
@@ -15,7 +18,7 @@ export const metadata: Metadata = {
     title: "We miss you — Carolina Futons",
     description:
       "American-made comfort from Hendersonville, NC. Come see what's new.",
-    url: "/winback",
+    url: `${SITE_URL}/winback`,
   },
 };
 

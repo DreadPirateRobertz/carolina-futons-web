@@ -4,6 +4,9 @@ import { listGiftCards } from "@/lib/wix/products";
 import { GiftCardPicker } from "@/components/gift-cards/GiftCardPicker";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 const DESCRIPTION =
   "Give the gift of a great night's sleep. Carolina Futons gift cards are redeemable on any purchase in-store or online.";
@@ -12,7 +15,7 @@ const OG = {
   type: "website" as const,
   title: "Gift Cards — Carolina Futons",
   description: DESCRIPTION,
-  url: "/gift-cards",
+  url: `${SITE_URL}/gift-cards`,
   images: [DEFAULT_OG_IMAGE],
 };
 
@@ -21,7 +24,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: "/gift-cards" },
   openGraph: OG,
-  // cf-e55k: mirror OG into twitter so Twitter unfurls match other crawlers.
+  // Mirror OG into twitter so Twitter unfurls match other crawlers.
   twitter: twitterFromOpenGraph(OG),
 };
 

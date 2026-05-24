@@ -1,5 +1,4 @@
-// cfw-1ud: /warranty/register — server-rendered shell that gates on
-// member auth and hydrates the client form with `?orderId&productId&
+// /warranty/register — server-rendered shell that gates on member auth and hydrates the client form with `?orderId&productId&
 // productName` pre-fill values.
 //
 // WHY a server-rendered shell + client form (rather than a single client
@@ -16,6 +15,9 @@ import { getMemberSession } from "@/lib/auth/member";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 
 import { WarrantyRegisterForm } from "./WarrantyRegisterForm";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 const TITLE = "Register your warranty — Carolina Futons";
 const DESCRIPTION =
@@ -31,7 +33,7 @@ export const metadata: Metadata = {
     type: "website" as const,
     title: TITLE,
     description: DESCRIPTION,
-    url: "/warranty/register",
+    url: `${SITE_URL}/warranty/register`,
     images: [DEFAULT_OG_IMAGE],
   },
 };

@@ -4,15 +4,17 @@ import Link from "next/link";
 import { listCollectionItems, type WixDataItem } from "@/lib/wix/data";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSiteContent } from "@/lib/cms/site-content";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const metadata: Metadata = {
   title: "Sustainability — Carolina Futons",
   description:
     "How Carolina Futons builds furniture that lasts decades — responsibly sourced wood, low-VOC finishes, durable construction, and a trade-in program.",
-  // cfw-24ph: self-canonical for the sustainability story page so press +
-  // partner inbound links with ?utm_source=… don't fragment link equity.
+  // Self-canonical for the sustainability story page so press + partner inbound links with ?utm_source=… don't fragment link equity.
   alternates: { canonical: "/sustainability" },
-  openGraph: { url: "/sustainability" },
+  openGraph: { url: `${SITE_URL}/sustainability` },
 };
 
 // ── CMS types ──────────────────────────────────────────────────────
@@ -139,8 +141,7 @@ const TRADE_IN_STEPS = [
   },
 ] as const;
 
-// cfw-p3j: owner-editable marketing copy. Wix-CMS-backed repeaters
-// (story rows, materials, certifications) and structural step content
+// Owner-editable marketing copy. Wix-CMS-backed repeaters (story rows, materials, certifications) and structural step content
 // (TRADE_IN_STEPS) are excluded per §3 — structural/dynamic content.
 const SUSTAINABILITY_COPY_FALLBACKS = {
   eyebrow: "Our promise",

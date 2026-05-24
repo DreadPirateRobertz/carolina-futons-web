@@ -15,6 +15,8 @@ import { buildAboutPageSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
 const ABOUT_DESCRIPTION =
   "Family-owned since 1991, Carolina Futons has helped Hendersonville, NC customers find American-made frames and mattresses that last.";
 
@@ -22,7 +24,7 @@ const OG = {
   type: "website" as const,
   title: "About — Carolina Futons",
   description: ABOUT_DESCRIPTION,
-  url: "/about",
+  url: `${SITE_URL}/about`,
   images: [DEFAULT_OG_IMAGE],
 };
 
@@ -56,7 +58,7 @@ export const metadata: Metadata = {
   description: ABOUT_DESCRIPTION,
   alternates: { canonical: "/about" },
   openGraph: OG,
-  // cf-e55k: per-page twitter card.
+  // Per-page twitter card.
   twitter: twitterFromOpenGraph(OG),
 };
 

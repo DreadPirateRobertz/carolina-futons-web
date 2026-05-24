@@ -1,5 +1,4 @@
-// cfw-80n1: /warranty/claim — server-rendered shell, member-gated.
-// Companion to cfw-1ud /warranty/register: where register captures the
+// /warranty/claim — server-rendered shell, member-gated. Companion to cfw-1ud /warranty/register: where register captures the
 // purchase, claim captures the issue that triggered support. Reads
 // optional pre-fill from PdpWarrantyInfo or WarrantyInfoWidget CTAs.
 
@@ -10,6 +9,9 @@ import { getMemberSession } from "@/lib/auth/member";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 
 import { WarrantyClaimForm } from "./WarrantyClaimForm";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 const TITLE = "File a warranty claim — Carolina Futons";
 const DESCRIPTION =
@@ -23,7 +25,7 @@ export const metadata: Metadata = {
     type: "website" as const,
     title: TITLE,
     description: DESCRIPTION,
-    url: "/warranty/claim",
+    url: `${SITE_URL}/warranty/claim`,
     images: [DEFAULT_OG_IMAGE],
   },
 };

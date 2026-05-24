@@ -3,6 +3,9 @@ import Link from "next/link";
 import { PhotoSubmitForm } from "@/components/gallery/PhotoSubmitForm";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 const TITLE = "Share Your Photo — Community Gallery | Carolina Futons";
 const DESCRIPTION =
@@ -12,19 +15,18 @@ const OG = {
   type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
-  url: "/community-gallery/submit",
+  url: `${SITE_URL}/community-gallery/submit`,
   images: [DEFAULT_OG_IMAGE],
 };
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  // cfw-24ph: noindex this submission form (thin utility surface, no
-  // standalone informational value). Keep follow=true so the back-link to
+  // Noindex this submission form (thin utility surface, no standalone informational value). Keep follow=true so the back-link to
   // the indexable /community-gallery gets crawled.
   robots: { index: false, follow: true },
   openGraph: OG,
-  // cf-2qxr: per-page twitter card mirror.
+  // Per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),
 };
 

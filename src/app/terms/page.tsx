@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 const TITLE = "Terms of Service — Carolina Futons";
 const DESCRIPTION =
@@ -11,18 +14,17 @@ const OG = {
   type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
-  url: "/terms",
+  url: `${SITE_URL}/terms`,
   images: [DEFAULT_OG_IMAGE],
 };
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  // cfw-24ph: self-canonical for the terms-of-service page. Legal pages get
-  // linked from footers/checkout flows with assorted query params.
+  // Self-canonical for the terms-of-service page. Legal pages get linked from footers/checkout flows with assorted query params.
   alternates: { canonical: "/terms" },
   openGraph: OG,
-  // cf-2qxr: per-page twitter card mirror.
+  // Per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),
 };
 

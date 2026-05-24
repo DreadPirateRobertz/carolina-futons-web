@@ -10,6 +10,9 @@ import {
 } from "@/lib/wix/community-gallery";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 const TITLE = "Community Gallery — Carolina Futons";
 const DESCRIPTION =
@@ -19,18 +22,17 @@ const OG = {
   type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
-  url: "/community-gallery",
+  url: `${SITE_URL}/community-gallery`,
   images: [DEFAULT_OG_IMAGE],
 };
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  // cfw-24ph: self-canonical for the gallery index so ?page=…/?utm_source=…
-  // variants don't split link equity.
+  // Self-canonical for the gallery index so ?page=…/?utm_source=… variants don't split link equity.
   alternates: { canonical: "/community-gallery" },
   openGraph: OG,
-  // cf-2qxr: per-page twitter card mirror.
+  // Per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),
 };
 

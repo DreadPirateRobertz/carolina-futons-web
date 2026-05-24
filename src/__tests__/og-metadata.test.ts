@@ -315,6 +315,17 @@ describe("cf-ceex per-page OG sweep", () => {
     );
   });
 
+  it("/about openGraph.url is absolute (cf-djsh)", async () => {
+    const { metadata } = await import("@/app/about/page");
+    expect(String(metadata.openGraph?.url)).toMatch(/^https?:\/\//);
+    expect(String(metadata.openGraph?.url)).toContain("/about");
+  });
+
+  it("/blog openGraph.url is absolute (cf-djsh)", () => {
+    expect(String(blogIndexMetadata.openGraph?.url)).toMatch(/^https?:\/\//);
+    expect(String(blogIndexMetadata.openGraph?.url)).toContain("/blog");
+  });
+
   it("/visit has openGraph with distinct description", async () => {
     const { metadata } = await import("@/app/visit/page");
     expect(metadata.openGraph?.description).toContain("showroom");
