@@ -23,6 +23,10 @@ export default defineConfig({
         "src/**/__mocks__/**",
         "e2e/**",
       ],
+      // cf-bhhq: emit coverage summary even when assertions fail so a
+      // coverage regression is visible in CI output alongside test rot —
+      // not hidden behind the non-zero exit code from the assertion failures.
+      reportOnFailure: true,
       thresholds: {
         statements: 83,
         branches: 76,
