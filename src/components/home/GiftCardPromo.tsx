@@ -8,7 +8,13 @@ export function GiftCardPromo() {
       className="border-t border-cf-divider bg-cf-navy dark:bg-cf-sand dark:text-cf-ink"
     >
       <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-6 px-4 py-14 text-center sm:px-6 lg:px-8">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/50">
+        {/* cfw-y1j9: eyebrow was text-white/50 (#8f9caf on cf-navy = 4.13:1,
+            fails WCAG AA 1.4.3 for small text). Bumped to /70 (#b8c1ce →
+            ~6.5:1) — same brand intent (low-emphasis eyebrow), comfortably
+            clears AA. Other a11y issues in this section (dark-mode color
+            overrides for the white-utilities, button border contrast) are
+            out of scope here; track separately. */}
+        <p className="text-xs font-medium uppercase tracking-[0.2em] text-white/70">
           Give the gift of sleep
         </p>
         <h2
