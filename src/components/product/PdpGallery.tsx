@@ -333,44 +333,48 @@ export function PdpGallery({ images, productName, activeUrl, activeAlt, spinImag
         productName={productName}
       />
       {images.length > 1 ? (
-        <div
-          role="tablist"
-          aria-label={`${productName} image gallery`}
-          onKeyDown={handleKey}
-          className="flex items-center gap-2 overflow-x-auto"
-          tabIndex={0}
-        >
-          {images.map((img, i) => {
-            const selected = i === index;
-            const isVTSource = vtSourceIndex === i;
-            return (
-              <button
-                key={`${img.url}-${i}`}
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                aria-label={`Image ${i + 1} of ${images.length}${img.alt ? `: ${img.alt}` : ""}`}
-                onClick={() => swap(i)}
-                style={isVTSource ? { viewTransitionName: VT_NAME } : undefined}
-                className={
-                  "h-16 w-16 shrink-0 overflow-hidden rounded border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-espresso focus-visible:ring-offset-2 " +
-                  (selected
-                    ? "border-cf-espresso ring-1 ring-cf-espresso"
-                    : "border-cf-sand hover:border-cf-espresso/40")
-                }
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={wixImageUrl(resolvedSrc(img.url), 64, 64)}
-                  alt=""
-                  aria-hidden="true"
-                  className="h-full w-full object-cover"
-                  onError={() => markBroken(img.url, `thumb ${i}`)}
-                />
-              </button>
-            );
-          })}
-          {images.length > 1 ? (
+        <>
+          {/* cf-07e3: tablist scrolls horizontally on mobile. Compare/360° buttons
+              live OUTSIDE the scroll container so they're always in-viewport. */}
+          <div
+            role="tablist"
+            aria-label={`${productName} image gallery`}
+            onKeyDown={handleKey}
+            className="flex items-center gap-2 overflow-x-auto"
+            tabIndex={0}
+          >
+            {images.map((img, i) => {
+              const selected = i === index;
+              const isVTSource = vtSourceIndex === i;
+              return (
+                <button
+                  key={`${img.url}-${i}`}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  aria-label={`Image ${i + 1} of ${images.length}${img.alt ? `: ${img.alt}` : ""}`}
+                  onClick={() => swap(i)}
+                  style={isVTSource ? { viewTransitionName: VT_NAME } : undefined}
+                  className={
+                    "h-16 w-16 shrink-0 overflow-hidden rounded border transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-espresso focus-visible:ring-offset-2 " +
+                    (selected
+                      ? "border-cf-espresso ring-1 ring-cf-espresso"
+                      : "border-cf-sand hover:border-cf-espresso/40")
+                  }
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={wixImageUrl(resolvedSrc(img.url), 64, 64)}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-full w-full object-cover"
+                    onError={() => markBroken(img.url, `thumb ${i}`)}
+                  />
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex items-center justify-end gap-2">
             <button
               type="button"
               aria-pressed={compareOpen}
@@ -378,7 +382,7 @@ export function PdpGallery({ images, productName, activeUrl, activeAlt, spinImag
               data-testid="pdp-compare-toggle"
               onClick={() => setCompareOpen((v) => !v)}
               className={
-                "ml-auto shrink-0 rounded border px-2 py-1 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-espresso focus-visible:ring-offset-2 " +
+                "shrink-0 rounded border px-2 py-1 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-espresso focus-visible:ring-offset-2 " +
                 (compareOpen
                   ? "border-cf-espresso bg-cf-espresso text-white"
                   : "border-cf-sand text-cf-muted hover:border-cf-espresso/40")
@@ -386,29 +390,29 @@ export function PdpGallery({ images, productName, activeUrl, activeAlt, spinImag
             >
               Compare
             </button>
-          ) : null}
-          {hasSpinFrames ? (
-            <button
-              type="button"
-              aria-pressed={spinOpen}
-              aria-label={spinOpen ? "Show photo gallery" : "View 360° spin"}
-              data-testid="pdp-spin-toggle"
-              onClick={() => {
-                setSpinOpen((v) => !v);
-                // Mutually exclusive with compare; opening one closes the other.
-                if (!spinOpen) setCompareOpen(false);
-              }}
-              className={
-                "shrink-0 rounded border px-2 py-1 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-espresso focus-visible:ring-offset-2 " +
-                (spinOpen
-                  ? "border-cf-espresso bg-cf-espresso text-white"
-                  : "border-cf-sand text-cf-muted hover:border-cf-espresso/40")
-              }
-            >
-              {spinOpen ? "Photos" : "360°"}
-            </button>
-          ) : null}
-        </div>
+            {hasSpinFrames ? (
+              <button
+                type="button"
+                aria-pressed={spinOpen}
+                aria-label={spinOpen ? "Show photo gallery" : "View 360° spin"}
+                data-testid="pdp-spin-toggle"
+                onClick={() => {
+                  setSpinOpen((v) => !v);
+                  // Mutually exclusive with compare; opening one closes the other.
+                  if (!spinOpen) setCompareOpen(false);
+                }}
+                className={
+                  "shrink-0 rounded border px-2 py-1 text-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-espresso focus-visible:ring-offset-2 " +
+                  (spinOpen
+                    ? "border-cf-espresso bg-cf-espresso text-white"
+                    : "border-cf-sand text-cf-muted hover:border-cf-espresso/40")
+                }
+              >
+                {spinOpen ? "Photos" : "360°"}
+              </button>
+            ) : null}
+          </div>
+        </>
       ) : hasSpinFrames ? (
         // Single-image gallery still gets the spin toggle when frames exist.
         <div className="flex">
