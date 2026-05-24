@@ -58,7 +58,7 @@ export function RoomPlannerCanvas() {
     return l ? String(l.roomDFt) : String(ROOM_DEFAULT_D);
   });
   const [items, setItems] = useState<PlacedItem[]>(() => readUrlLayout()?.items ?? []);
-  const [shareMsg, setShareMsg] = useState("");
+  const [shareMsg, setShareMsg] = useState<{ text: string; isSuccess: boolean } | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const dragPayload = useRef<DragPayload | null>(null);
   const dragOffsetInRoom = useRef({ xIn: 0, yIn: 0 });
@@ -149,11 +149,11 @@ export function RoomPlannerCanvas() {
     const url = buildShareUrl(window.location.href, state);
     try {
       await navigator.clipboard.writeText(url);
-      setShareMsg("Link copied!");
+      setShareMsg({ text: "Link copied!", isSuccess: true });
     } catch {
-      setShareMsg(url);
+      setShareMsg({ text: url, isSuccess: false });
     }
-    setTimeout(() => setShareMsg(""), 5000);
+    setTimeout(() => setShareMsg(null), 5000);
   }
 
   return (
@@ -313,7 +313,18 @@ export function RoomPlannerCanvas() {
           Share layout
         </button>
         {shareMsg && (
-          <span className="break-all text-xs text-cf-muted">{shareMsg}</span>
+          <span
+            role="status"
+            aria-live="polite"
+            data-testid="share-feedback"
+            className={
+              shareMsg.isSuccess
+                ? "text-sm font-medium text-emerald-600"
+                : "break-all text-xs text-cf-muted"
+            }
+          >
+            {shareMsg.text}
+          </span>
         )}
       </div>
 
