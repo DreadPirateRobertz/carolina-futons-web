@@ -33,6 +33,11 @@ beforeEach(() => {
 });
 
 const removeLine = vi.fn();
+// cf-ei7c: /cart page calls the persisting variant so server removes
+// survive a reload. Mock returns ok so unit tests don't have to await.
+const removeLineAndPersist = vi
+  .fn()
+  .mockResolvedValue({ ok: true });
 const setQuantity = vi.fn();
 
 beforeEach(() => {
@@ -61,6 +66,7 @@ function mockCart(lines: CartLineItem[]) {
     itemCount: lines.reduce((a, l) => a + l.quantity, 0),
     subtotalCents,
     removeLine,
+    removeLineAndPersist,
     setQuantity,
   });
 }
@@ -121,11 +127,15 @@ describe("CartPage", () => {
     expect(screen.getByText(/2 items/i)).toBeInTheDocument();
   });
 
-  it("calls removeLine when trash button is clicked", () => {
+  it("calls removeLineAndPersist when trash button is clicked (cf-ei7c)", () => {
+    // cf-ei7c: trash MUST call the persisting variant — the plain
+    // removeLine() mutates local state only and the Wix server cart
+    // resurrects the line on the next reload via CartHydrator.
     mockCart([LINE]);
     render(<CartPage />);
     fireEvent.click(screen.getByRole("button", { name: /remove kingston/i }));
-    expect(removeLine).toHaveBeenCalledWith("line-1");
+    expect(removeLineAndPersist).toHaveBeenCalledWith("line-1");
+    expect(removeLine).not.toHaveBeenCalled();
   });
 
   it("calls setQuantity with decremented value on minus click", () => {
