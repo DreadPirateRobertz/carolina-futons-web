@@ -25,6 +25,8 @@ const PRIMARY_NAV = [
 
 const SUB_NAV = [
   { label: "Design a Room", href: "/design-a-room" },
+  { label: "Style Quiz", href: "/style-quiz" },
+  { label: "Getting It Home", href: "/getting-it-home" },
   { label: "Guides", href: "/guides" },
   { label: "Reviews", href: "/reviews" },
   { label: "Blog", href: "/blog" },

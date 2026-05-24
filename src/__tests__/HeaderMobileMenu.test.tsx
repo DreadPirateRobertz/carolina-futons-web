@@ -181,6 +181,8 @@ describe("HeaderMobileMenu", () => {
     renderMenu();
     const expected = [
       ["Design a Room", "/design-a-room"],
+      ["Style Quiz", "/style-quiz"],
+      ["Getting It Home", "/getting-it-home"],
       ["Guides", "/guides"],
       ["Reviews", "/reviews"],
       ["Blog", "/blog"],
@@ -197,6 +199,18 @@ describe("HeaderMobileMenu", () => {
         href,
       );
     });
+  });
+
+  it("surfaces Style Quiz and Getting It Home in the drawer (cf-r3yg)", () => {
+    renderMenu();
+    expect(screen.getByRole("link", { name: "Style Quiz" })).toHaveAttribute(
+      "href",
+      "/style-quiz",
+    );
+    expect(screen.getByRole("link", { name: "Getting It Home" })).toHaveAttribute(
+      "href",
+      "/getting-it-home",
+    );
   });
 
   it("surfaces Phase-2 content routes (/about, /blog, /contact) in the drawer", () => {
