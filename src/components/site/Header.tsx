@@ -267,22 +267,32 @@ export function Header({ announcementBar }: HeaderProps = {}) {
 
             <div className="ml-auto flex items-center gap-1">
               <HeaderMobileMenu />
-              <ThemeToggle />
-              <Link
-                href="/search"
-                aria-label="Search"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <Search className="size-5" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/account"
-                aria-label="Account"
-                className="inline-flex h-11 w-11 items-center justify-center rounded-md text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-              >
-                <User className="size-5" aria-hidden="true" />
-              </Link>
-              <HeaderWishlistLink />
+              {/* cfw-pqt7: the icon cluster used to pack 6 × 44px buttons
+                  unconditionally, forcing body.scrollWidth=432 at every mobile
+                  viewport (overflow on 320/375/390/414). Theme, search,
+                  account, and wishlist are all reachable on mobile — primary
+                  nav lives in the hamburger drawer, account/search/wishlist
+                  routes are direct URLs — so they collapse below md and the
+                  on-screen cluster is just hamburger + cart, which fits any
+                  mobile viewport. */}
+              <div className="hidden items-center gap-1 md:flex">
+                <ThemeToggle />
+                <Link
+                  href="/search"
+                  aria-label="Search"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-md text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  <Search className="size-5" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/account"
+                  aria-label="Account"
+                  className="inline-flex h-11 w-11 items-center justify-center rounded-md text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  <User className="size-5" aria-hidden="true" />
+                </Link>
+                <HeaderWishlistLink />
+              </div>
               <CartTrigger />
               <Link
                 href="/shop"
@@ -331,22 +341,30 @@ export function Header({ announcementBar }: HeaderProps = {}) {
               motionTransition,
               scrolled
                 ? "max-h-0 px-4 py-0 opacity-0 sm:px-6 lg:px-8"
-                : "px-4 pt-32 pb-12 min-h-[440px] sm:min-h-[560px] sm:px-6 sm:pt-40 sm:pb-14 lg:px-8 lg:min-h-[80vh] lg:pt-48 lg:pb-16",
+                // cfw-pqt7: hero band used to floor at min-h-[440px] with
+                // pt-32 pb-12 on every viewport, which made the header eat
+                // 65–110% of mobile folds (110% at 320×568). Mobile gets
+                // tight padding, no min-h, and shrunk h1/CTA so the band
+                // clears the ≤60% fold-consumption target at all four tour
+                // viewports while keeping brand voice + CTA intact. From
+                // sm+ we restore the full hero scale (560px floor + 80vh
+                // at lg) where viewport height is generous enough.
+                : "px-4 py-4 sm:min-h-[560px] sm:px-6 sm:pt-40 sm:pb-14 lg:px-8 lg:min-h-[80vh] lg:pt-48 lg:pb-16",
             ].join(" ")}
           >
             <div className="max-w-xl text-left">
-              <h1 className="font-heading text-4xl font-bold leading-[1.05] tracking-tight text-[#E8845C] drop-shadow-[0_3px_14px_rgba(0,0,0,0.65)] sm:text-5xl lg:text-[56px]">
+              <h1 className="font-heading text-2xl font-bold leading-[1.05] tracking-tight text-[#E8845C] drop-shadow-[0_3px_14px_rgba(0,0,0,0.65)] sm:text-5xl lg:text-[56px]">
                 Handcrafted Comfort,
                 <br />
                 Mountain Inspired.
               </h1>
-              <p className="mt-6 max-w-lg text-base text-[#F0A882] drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)] sm:text-lg lg:text-xl">
+              <p className="mt-3 hidden max-w-lg text-base text-[#F0A882] drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)] sm:mt-6 sm:block sm:text-lg lg:text-xl">
                 Premium futons and furniture from the Blue Ridge Mountains of
                 North Carolina.
               </p>
               <Link
                 href="/shop/futon-frames"
-                className="mt-8 inline-flex items-center gap-1.5 rounded-full bg-cf-cta px-10 py-4 text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-cf-cta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-[#E8845C] px-6 py-2.5 text-xs font-semibold uppercase tracking-widest text-white transition-colors hover:bg-[#B8523A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent sm:mt-8 sm:px-10 sm:py-4 sm:text-sm"
               >
                 Shop Collection <span aria-hidden="true">→</span>
               </Link>
