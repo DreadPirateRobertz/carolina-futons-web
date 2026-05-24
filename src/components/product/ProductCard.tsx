@@ -183,18 +183,30 @@ export function ProductCard({
         ) : null}
       </Link>
       {product.slug ? (
-        // Sibling of Link inside m.div so hover-lift carries the button with
-        // the card. bottom-12/right-2 stays within overflow-hidden bounds.
+        // cf-7ofg + Stilgar 2026-05-24: Compare button at BOTTOM-right of
+        // image area (not card root). The prior `bottom-12 right-2` anchor
+        // measured from card bottom and got pushed UP into the <h2> title by
+        // cards with extra rows (badges, strikethrough price, swatch row).
+        // The interim `top-12` (under QuickView) fix worked but Stilgar
+        // wanted bottom-right specifically.
         //
-        // cf-id20: hide on fine-pointer (mouse) devices until the card is
-        // hovered or focus-within. Stilgar reported the corner buttons
-        // floating on top of page content during PLP scroll. On touch
-        // devices (pointer: coarse) the buttons stay always-visible because
-        // there is no hover affordance to discover them otherwise.
-        // focus-within keeps keyboard navigation usable: tabbing into the
-        // card surfaces both buttons.
-        <div className="absolute bottom-12 right-2 z-10 pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-150 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100">
-          <AddToCompareButton slug={product.slug} />
+        // Trick: an invisible aspect-square overlay sized to match the
+        // image area (image is aspect-square; this overlay matches its
+        // bounding box). Compare sits bottom-2/right-2 INSIDE that overlay,
+        // so it always anchors to image-bottom regardless of how tall the
+        // text section grows. pointer-events-none on the overlay; pointer-
+        // events-auto restored on the button itself so clicks reach it.
+        //
+        // cf-id20: hide on fine-pointer (mouse) devices until card is
+        // hovered or focus-within. Touch devices keep buttons visible
+        // (no hover affordance). focus-within preserves keyboard nav.
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 aspect-square w-full"
+        >
+          <div className="pointer-events-auto absolute bottom-2 right-2 z-10 pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-150 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100">
+            <AddToCompareButton slug={product.slug} />
+          </div>
         </div>
       ) : null}
       {product.slug ? (
