@@ -175,12 +175,15 @@ describe("wixCartToLines", () => {
     expect(wixCartToLines({ lineItems: [] })).toHaveLength(0);
   });
 
-  // cf-csxt regression-pin: a Wix LineItem with `image` as a wix:image:// URI
-  // string must propagate to CartLineItem.imageUrl. Before the fix this was
-  // silently undefined (cast to `{ url?: string }`) and /cart shipped without
-  // thumbnails. Sister assertion to e2e/cf-csxt-cart-line-fields.spec.ts
-  // (godfrey's PR #975) which checks the rendered <img src> on the page.
-  it("extracts imageUrl from a wix:image:// URI string (cf-csxt regression)", () => {
+  // cf-csxt + cart-image-scheme regression-pin: a Wix LineItem with `image`
+  // as a wix:image:// URI must reach CartLineItem.imageUrl as a usable
+  // browser URL. cf-csxt fixed the upstream `(li.image as { url?: string })?.url`
+  // cast that returned undefined; cart-image-scheme then pipes through
+  // resolveWixMediaUrl so the URI normalises to a static.wixstatic.com CDN
+  // URL instead of a raw wix:image://… scheme the browser can't render
+  // (net::ERR_UNKNOWN_URL_SCHEME). Sister assertion to
+  // e2e/cf-csxt-cart-line-fields.spec.ts which checks the rendered <img src>.
+  it("normalises a wix:image:// URI to a CDN URL (cf-csxt + cart-image-scheme)", () => {
     const lines = wixCartToLines({
       lineItems: [
         {
@@ -194,7 +197,7 @@ describe("wixCartToLines", () => {
       ],
     });
     expect(lines[0].imageUrl).toBe(
-      "wix:image://v1/abc123~mv2.jpg/solstice.jpg#originWidth=1920&originHeight=1080",
+      "https://static.wixstatic.com/media/abc123~mv2.jpg/v1/fill/w_1920,h_1080/solstice.jpg",
     );
   });
 
