@@ -222,7 +222,16 @@ function applySecurityHeaders(res: NextResponse): NextResponse {
       "base-uri 'self'",
       "form-action 'self' https://users.wix.com",
       "frame-ancestors 'none'",
-      "upgrade-insecure-requests",
+      // NOTE: `upgrade-insecure-requests` is intentionally omitted from the
+      // Report-Only policy. Browsers ignore that directive in report-only
+      // mode per the CSP spec, and emit a console error on every page load:
+      // "The Content Security Policy directive 'upgrade-insecure-requests'
+      // is ignored when delivered in a report-only policy." That cascade
+      // tripped every "no console errors" e2e assertion (about-page,
+      // contact-page, sustainability, guides, returns, visit, design-a-room…)
+      // once #999 lifted the 25min timeout and the suite ran to completion.
+      // Re-add it when CSP flips from Report-Only to enforced — it's only
+      // effective there.
       "report-uri /api/csp-report",
     ].join("; "),
   );
