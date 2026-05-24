@@ -147,24 +147,15 @@ export function Footer({
       data-slot="site-footer"
       className="relative mt-auto overflow-hidden bg-cf-footer-bg text-cf-cream"
     >
-      {/* cf-96m8: always-night LivingSky as the footer backdrop. Header
-          continues to cycle through day/dusk/night via its own LivingSky
-          instance — only this footer instance pins to midnight.
-          LivingFooterBg sits behind as the gradient atmosphere layer so
-          the day/dusk/dawn ambient glow still shows through edges of the
-          moon/star scene without contradicting the always-night intent —
-          the veil between the two muted enough that the color-shift is
-          subtle, not a phase swap. */}
+      {/* cf-iozz: footer top uses gradient atmosphere only — no sky overlay.
+          LivingSky moves to the bottom copyright strip so it cycles with
+          wall-clock time of day rather than always pinning to midnight. */}
       <div
         aria-hidden="true"
         data-slot="footer-living-sky"
         className="pointer-events-none absolute inset-0 overflow-hidden"
       >
         <LivingFooterBg />
-        <LivingSky forceNight className="absolute inset-0 h-full" />
-        {/* Subtle veil keeps cf-cream text/links readable against the
-            night-sky illustration without washing out the moon/stars. */}
-        <div className="absolute inset-0 bg-cf-footer-bg/55" />
       </div>
       {/* Animated mascot divider — sky → ridges → sleeping bear, floats gently */}
       <motion.div
@@ -278,9 +269,19 @@ export function Footer({
 
       <div
         data-slot="site-footer-bottom"
-        className="relative z-10 border-t border-cf-cream/10 text-xs text-cf-cream/70"
+        className="relative z-10 overflow-hidden border-t border-cf-cream/10 text-xs text-cf-cream/70"
       >
-        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+        {/* cf-iozz: LivingSky cycles dawn/day/dusk/night in the copyright
+            strip. forceNight removed — time-of-day follows the wall clock
+            per cf-12by. Veil keeps copyright text readable. */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+        >
+          <LivingSky className="absolute inset-0 h-full" />
+          <div className="absolute inset-0 bg-cf-footer-bg/75" />
+        </div>
+        <div className="relative mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
           <span>{copyrightLine.replace("{year}", String(new Date().getFullYear()))}</span>
           <div className="flex items-center gap-4">
             <Link
