@@ -1,15 +1,3 @@
-/**
- * cf-wihs: leading-zero ZIP delivery-zone regression — 7 Northeast states
- *
- * Tests /api/delivery-zone with the godfrey ZIP matrix. Before the fix,
- * Number(zip.slice(0,3)) stripped the leading zero ("021" → 21), causing
- * every Northeast ZIP to fall through all CONUS bands and resolve as "other"
- * instead of "mid". Fix: compare the zip-3 prefix as a string.
- *
- * Run against a live deployment:
- *   BASE_URL=https://carolina-futons-web.vercel.app npx playwright test e2e/cf-wihs-ne-zip-delivery-zone.spec.ts
- */
-
 import { test, expect } from "@playwright/test";
 
 const BASE = process.env.BASE_URL ?? "https://carolina-futons-web.vercel.app";
@@ -46,7 +34,7 @@ const TERRITORY_BOUNDARY = [
   { zip: "00902", desc: "San Juan, PR" },
 ] as const;
 
-test.describe("cf-wihs: NE leading-zero ZIP → 'mid' zone (not 'other')", () => {
+test.describe("NE leading-zero ZIP → 'mid' zone (not 'other')", () => {
   for (const { state, zip, city } of NE_ZIPS) {
     test(`${state} ${zip} (${city}) → zone=mid, service=ltl, eligible`, async ({ request }) => {
       const res = await request.get(`${BASE}/api/delivery-zone?zip=${zip}`);
