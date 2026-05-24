@@ -317,11 +317,7 @@ describe("VariantPicker (cf-3qt.2.1)", () => {
   });
 });
 
-// cf-h37b: 5-finish PDPs (Kingston/Albany/Sunrise on the live catalog) had
-// "Dark Chocolate" orphaned alone on row 2 under flex-wrap. Fix: per-count
-// grid layout — 5+ choices: grid-cols-3 (3+2 or 3+3 symmetric); 4 choices:
-// grid-cols-2 (2+2 symmetric, avoids 3+1 orphan); ≤3 choices: flex-wrap.
-describe("VariantPicker — chip grid layout (cf-h37b)", () => {
+describe("VariantPicker — chip grid layout (finish chips ≥4)", () => {
   const fiveFinishChoices = [
     { value: "Cherry", description: "Cherry" },
     { value: "Chocolate", description: "Chocolate" },
