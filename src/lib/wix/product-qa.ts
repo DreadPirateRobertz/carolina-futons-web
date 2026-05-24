@@ -5,8 +5,8 @@ import { unstable_cache } from "next/cache";
 import { logError } from "@/lib/observability/log";
 import { QA_INSERT_FAILED, QA_LIST_FAILED } from "@/lib/observability/errorIds";
 import { getWixClient } from "@/lib/wix-client";
-import { queryCollectionWhere, type WixDataItem } from "@/lib/wix/data";
 import type { QaItem } from "@/lib/qa/qa-schema";
+import { optionalEnv } from "@/lib/env";
 
 export const PRODUCT_QA_CACHE_TAG = "product-qa";
 
@@ -17,57 +17,71 @@ export function getQaCacheTags(productSlug: string): [string, string] {
   return [`product-qa:${productSlug}`, PRODUCT_QA_CACHE_TAG];
 }
 
-const COLLECTION = "ProductQandA";
+// cf-yf2r: ProductQandA collection does not exist in Wix CMS.
+// Route reads through the Velo /_functions/productQA HTTP endpoint which
+// reads from ProductQuestions (the live collection). productSlug is passed
+// as productId — the Velo collection stores whatever the caller passes, so
+// slug-keyed queries work as long as submissions also use slug as the key.
+const VELO_QA_PATH = "/_functions/productQA";
 
-type RawQaItem = WixDataItem & {
-  productSlug: string;
-  question: string;
-  askedBy: string;
-  askedAt: string;
+type VeloQuestion = {
+  _id?: string;
+  question?: string;
   answer?: string;
+  memberName?: string;
   answeredBy?: string;
   answeredAt?: string;
-  helpfulCount?: number;
+  helpfulVotes?: number;
   status?: string;
+  createdDate?: string;
 };
 
-function toQaItem(raw: RawQaItem): QaItem {
-  return {
-    _id: raw._id ?? "",
-    productSlug: raw.productSlug,
-    question: raw.question,
-    askedBy: raw.askedBy,
-    askedAt: raw.askedAt,
-    answer: raw.answer,
-    answeredBy: raw.answeredBy,
-    answeredAt: raw.answeredAt,
-    helpfulCount: raw.helpfulCount ?? 0,
-    status: (raw.status as QaItem["status"]) ?? "pending",
-  };
+type VeloQaResponse = {
+  questions?: VeloQuestion[];
+};
+
+function veloBase(): string {
+  return optionalEnv("WIX_VELO_SITE_URL").replace(/\/$/, "");
 }
 
 export async function listProductQa(productSlug: string): Promise<QaItem[]> {
   const cached = unstable_cache(
     async () => {
       try {
-        const rows = await queryCollectionWhere<RawQaItem>(
-          COLLECTION,
-          "productSlug",
+        const url = `${veloBase()}${VELO_QA_PATH}?productId=${encodeURIComponent(productSlug)}&pageSize=50`;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) {
+          const body = await res.text().catch(() => "");
+          throw new Error(`productQA: HTTP ${res.status}: ${body}`);
+        }
+        const data = (await res.json()) as VeloQaResponse;
+        return (data.questions ?? []).map((q): QaItem => ({
+          _id: q._id ?? "",
           productSlug,
-          50,
-        );
-        return rows.map(toQaItem).sort((a, b) => b.helpfulCount - a.helpfulCount);
+          question: q.question ?? "",
+          askedBy: q.memberName ?? "Anonymous",
+          askedAt: q.createdDate ?? new Date().toISOString(),
+          answer: q.answer,
+          answeredBy: q.answeredBy,
+          answeredAt: q.answeredAt,
+          helpfulCount: q.helpfulVotes ?? 0,
+          status: (q.status as QaItem["status"]) ?? "answered",
+        }));
       } catch (err) {
         logError("product-qa", QA_LIST_FAILED, err);
         throw err;
       }
     },
-    [`product-qa:${productSlug}-v1`], // -v1 suffix: cache busting if QaItem shape changes
+    [`product-qa:${productSlug}-v2`], // -v2: rewired from ProductQandA → Velo endpoint
     { revalidate: 300, tags: getQaCacheTags(productSlug) },
   );
   return cached();
 }
 
+// cf-yf2r: insertProductQuestion still targets the legacy ProductQandA path.
+// This is a separate tracked defect — the write path does not cause visible
+// PDP errors (failures are caught in qa-actions.ts and shown as a form
+// transport error). Fix tracked in the cf-yf2r follow-up or a dedicated bead.
 export async function insertProductQuestion(args: {
   productSlug: string;
   question: string;
@@ -76,7 +90,7 @@ export async function insertProductQuestion(args: {
 }): Promise<void> {
   const client = getWixClient();
   try {
-    await client.items.save(COLLECTION, {
+    await client.items.save("ProductQandA", {
       productSlug: args.productSlug,
       question: args.question,
       askedBy: args.askedBy,
