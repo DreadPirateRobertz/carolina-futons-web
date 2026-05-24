@@ -84,6 +84,17 @@ export default function GlobalError({
             >
               Try again
             </button>
+            {/* cfw-iumu: `<a>` not `<Link>` is intentional here.
+                global-error.tsx is the LAST-RESORT boundary that catches
+                errors thrown during root-layout rendering. Per the file
+                header, it cannot rely on app chunks because the root
+                layout itself may have failed. `next/link` pulls in the
+                Next router runtime — exactly the kind of dependency we
+                cannot count on at this point. A bare anchor is a full
+                navigation (no client routing) which is correct fallback
+                semantics here. The lint rule's standard fix is wrong
+                for this file. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
               style={{
