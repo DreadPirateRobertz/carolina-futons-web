@@ -4,11 +4,15 @@ import {
   buildAboutPageSchema,
   buildArticleSchema,
   buildBreadcrumbSchema,
+  buildBlogListingSchema,
   buildCollectionPageSchema,
+  buildDeliveryServiceSchema,
+  buildHowToSchema,
   buildItemListSchema,
   buildLocalBusinessSchema,
   buildOrganizationSchema,
   buildProductSchema,
+  buildVideoListingSchema,
   resolveSiteUrl,
 } from "@/lib/seo/json-ld";
 import { BUSINESS, SOCIALS } from "@/lib/business/contact-info";
@@ -572,5 +576,195 @@ describe("buildCollectionPageSchema (cf-xvif)", () => {
     });
     expect(schema.mainEntity.numberOfItems).toBe(0);
     expect(schema.mainEntity.itemListElement).toEqual([]);
+  });
+});
+
+// ── cf-jgo7: new builders ─────────────────────────────────────────────────
+
+const SITE = "https://carolinafutons.com";
+
+describe("buildBlogListingSchema (cf-jgo7)", () => {
+  const post1 = {
+    slug: "how-to-pick-a-futon",
+    title: "How to Pick a Futon",
+    excerpt: "A guide to choosing the right futon.",
+    heroImageUrl: "https://static.wixstatic.com/media/blog-hero.jpg",
+    firstPublishedDate: new Date("2026-03-01T12:00:00Z"),
+  };
+  const post2 = {
+    slug: "futon-vs-sofa",
+    title: "Futon vs Sofa",
+    excerpt: "Which is right for your space?",
+    heroImageUrl: null,
+    firstPublishedDate: null,
+  };
+
+  it("emits ItemList @type and @context", () => {
+    const s = buildBlogListingSchema([post1], SITE);
+    expect(s["@type"]).toBe("ItemList");
+    expect(s["@context"]).toBe("https://schema.org");
+  });
+
+  it("url = siteUrl/blog", () => {
+    expect(buildBlogListingSchema([], SITE).url).toBe(`${SITE}/blog`);
+  });
+
+  it("numberOfItems matches input length", () => {
+    expect(buildBlogListingSchema([post1, post2], SITE).numberOfItems).toBe(2);
+  });
+
+  it("position is 1-based", () => {
+    const s = buildBlogListingSchema([post1, post2], SITE);
+    expect(s.itemListElement[0].position).toBe(1);
+    expect(s.itemListElement[1].position).toBe(2);
+  });
+
+  it("item @type is BlogPosting", () => {
+    const s = buildBlogListingSchema([post1], SITE);
+    expect(s.itemListElement[0].item["@type"]).toBe("BlogPosting");
+  });
+
+  it("item url = siteUrl/blog/slug", () => {
+    const s = buildBlogListingSchema([post1], SITE);
+    expect(s.itemListElement[0].item.url).toBe(`${SITE}/blog/how-to-pick-a-futon`);
+  });
+
+  it("includes datePublished when firstPublishedDate is set", () => {
+    const s = buildBlogListingSchema([post1], SITE);
+    expect(s.itemListElement[0].item.datePublished).toBe("2026-03-01T12:00:00.000Z");
+  });
+
+  it("omits datePublished when firstPublishedDate is null", () => {
+    const s = buildBlogListingSchema([post2], SITE);
+    expect(s.itemListElement[0].item.datePublished).toBeUndefined();
+  });
+
+  it("includes image when heroImageUrl is set", () => {
+    const s = buildBlogListingSchema([post1], SITE);
+    expect(s.itemListElement[0].item.image).toBe(post1.heroImageUrl);
+  });
+
+  it("omits image when heroImageUrl is null", () => {
+    const s = buildBlogListingSchema([post2], SITE);
+    expect(s.itemListElement[0].item.image).toBeUndefined();
+  });
+
+  it("caps headline at 110 chars", () => {
+    const longTitle = "A".repeat(120);
+    const s = buildBlogListingSchema([{ ...post1, title: longTitle }], SITE);
+    expect(s.itemListElement[0].item.headline.length).toBeLessThanOrEqual(110);
+  });
+
+  it("empty posts array produces numberOfItems=0 and empty itemListElement", () => {
+    const s = buildBlogListingSchema([], SITE);
+    expect(s.numberOfItems).toBe(0);
+    expect(s.itemListElement).toEqual([]);
+  });
+});
+
+describe("buildVideoListingSchema (cf-jgo7)", () => {
+  const v1 = {
+    id: "v1",
+    title: "Futon Assembly Guide",
+    description: "Step-by-step futon frame assembly.",
+    embedUrl: "https://video.wixstatic.com/v1/files/abc.mp4",
+    posterUrl: "https://static.wixstatic.com/media/v1-thumb.jpg",
+  };
+  const v2 = {
+    id: "v2",
+    title: "Murphy Bed Overview",
+    description: "Cabinet bed overview.",
+  };
+
+  it("emits ItemList @type", () => {
+    expect(buildVideoListingSchema([v1], SITE)["@type"]).toBe("ItemList");
+  });
+
+  it("url = siteUrl/videos", () => {
+    expect(buildVideoListingSchema([], SITE).url).toBe(`${SITE}/videos`);
+  });
+
+  it("item @type is VideoObject", () => {
+    const s = buildVideoListingSchema([v1], SITE);
+    expect(s.itemListElement[0].item["@type"]).toBe("VideoObject");
+  });
+
+  it("includes embedUrl when provided", () => {
+    const s = buildVideoListingSchema([v1], SITE);
+    expect(s.itemListElement[0].item.embedUrl).toBe(v1.embedUrl);
+  });
+
+  it("omits embedUrl when not provided", () => {
+    const s = buildVideoListingSchema([v2], SITE);
+    expect(s.itemListElement[0].item.embedUrl).toBeUndefined();
+  });
+
+  it("includes thumbnailUrl from posterUrl", () => {
+    const s = buildVideoListingSchema([v1], SITE);
+    expect(s.itemListElement[0].item.thumbnailUrl).toBe(v1.posterUrl);
+  });
+
+  it("numberOfItems matches input", () => {
+    expect(buildVideoListingSchema([v1, v2], SITE).numberOfItems).toBe(2);
+  });
+});
+
+describe("buildDeliveryServiceSchema (cf-jgo7)", () => {
+  it("emits Service @type", () => {
+    expect(buildDeliveryServiceSchema(SITE)["@type"]).toBe("Service");
+  });
+
+  it("url = siteUrl/getting-it-home", () => {
+    expect(buildDeliveryServiceSchema(SITE).url).toBe(`${SITE}/getting-it-home`);
+  });
+
+  it("provider @id pins to the Organization anchor", () => {
+    expect(buildDeliveryServiceSchema(SITE).provider["@id"]).toBe(`${SITE}#organization`);
+  });
+
+  it("areaServed is a State with name North Carolina", () => {
+    const schema = buildDeliveryServiceSchema(SITE);
+    expect(schema.areaServed["@type"]).toBe("State");
+    expect(schema.areaServed.name).toBe("North Carolina");
+  });
+});
+
+describe("buildHowToSchema (cf-jgo7)", () => {
+  const steps = [
+    { title: "Step 1", body: "Do thing one." },
+    { title: "Step 2", body: "Do thing two." },
+  ];
+
+  it("emits HowTo @type", () => {
+    expect(buildHowToSchema(steps, SITE)["@type"]).toBe("HowTo");
+  });
+
+  it("url = siteUrl/design-a-room", () => {
+    expect(buildHowToSchema(steps, SITE).url).toBe(`${SITE}/design-a-room`);
+  });
+
+  it("step count matches input", () => {
+    expect(buildHowToSchema(steps, SITE).step.length).toBe(2);
+  });
+
+  it("step position is 1-based", () => {
+    const s = buildHowToSchema(steps, SITE);
+    expect(s.step[0].position).toBe(1);
+    expect(s.step[1].position).toBe(2);
+  });
+
+  it("step @type is HowToStep", () => {
+    expect(buildHowToSchema(steps, SITE).step[0]["@type"]).toBe("HowToStep");
+  });
+
+  it("step name and text from input", () => {
+    const s = buildHowToSchema(steps, SITE);
+    expect(s.step[0].name).toBe("Step 1");
+    expect(s.step[0].text).toBe("Do thing one.");
+  });
+
+  it("empty steps array is allowed (graceful edge case)", () => {
+    const s = buildHowToSchema([], SITE);
+    expect(s.step).toEqual([]);
   });
 });

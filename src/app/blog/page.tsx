@@ -4,6 +4,8 @@ import Link from "next/link";
 import { listPosts, type BlogPostSummary } from "@/lib/wix/blog";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildBlogListingSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 
 const TITLE = "Journal — Carolina Futons";
 const DESCRIPTION =
@@ -36,9 +38,16 @@ const POSTS_PER_PAGE = 12;
 
 export default async function BlogPage() {
   const posts = await listPosts(POSTS_PER_PAGE);
+  const siteUrl = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
   return (
     <main className="mx-auto w-full px-4 py-12 sm:px-6 sm:py-16">
+      {posts.length > 0 && (
+        <JsonLd
+          id="jsonld-blog-listing"
+          schema={buildBlogListingSchema(posts, siteUrl)}
+        />
+      )}
       <article className="mx-auto max-w-[65ch] space-y-8 font-source-sans text-cf-ink">
         <header className="space-y-3">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-cf-cta">

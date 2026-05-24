@@ -497,3 +497,204 @@ export function buildCollectionPageSchema(
   if (input.description) schema.description = input.description;
   return schema;
 }
+
+// cf-jgo7: Blog listing — ItemList of BlogPosting for /blog index.
+// Google's rich-result eligibility for article lists requires BlogPosting
+// items wrapped in an ItemList so the carousel can show title + date.
+// hero image is optional; omit the image field rather than emitting null.
+export type BlogPostSummaryInput = {
+  slug: string;
+  title: string;
+  excerpt: string;
+  heroImageUrl: string | null;
+  firstPublishedDate: Date | null;
+};
+
+type BlogPostingNode = {
+  "@type": "BlogPosting";
+  headline: string;
+  description: string;
+  url: string;
+  datePublished?: string;
+  image?: string;
+};
+
+export type BlogListingSchema = {
+  "@context": "https://schema.org";
+  "@type": "ItemList";
+  name: string;
+  url: string;
+  numberOfItems: number;
+  itemListElement: ReadonlyArray<{
+    "@type": "ListItem";
+    position: number;
+    item: BlogPostingNode;
+  }>;
+};
+
+export function buildBlogListingSchema(
+  posts: ReadonlyArray<BlogPostSummaryInput>,
+  siteUrl: string,
+): BlogListingSchema {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Carolina Futons Journal",
+    url: `${siteUrl}/blog`,
+    numberOfItems: posts.length,
+    itemListElement: posts.map((post, i) => {
+      const item: BlogPostingNode = {
+        "@type": "BlogPosting",
+        headline: post.title.slice(0, 110),
+        description: post.excerpt,
+        url: `${siteUrl}/blog/${post.slug}`,
+      };
+      if (post.firstPublishedDate) {
+        item.datePublished = post.firstPublishedDate.toISOString();
+      }
+      if (post.heroImageUrl) {
+        item.image = post.heroImageUrl;
+      }
+      return { "@type": "ListItem", position: i + 1, item };
+    }),
+  };
+}
+
+// cf-jgo7: Video listing — ItemList of VideoObject for /videos.
+// Allows Google to show a video carousel for the page.
+// embedUrl is the watch/embed URL required by Google's video rich results.
+export type VideoObjectInput = {
+  id: string;
+  title: string;
+  description: string;
+  embedUrl?: string;
+  posterUrl?: string;
+};
+
+type VideoObjectNode = {
+  "@type": "VideoObject";
+  name: string;
+  description: string;
+  embedUrl?: string;
+  thumbnailUrl?: string;
+  uploadDate?: string;
+};
+
+export type VideoListingSchema = {
+  "@context": "https://schema.org";
+  "@type": "ItemList";
+  name: string;
+  url: string;
+  numberOfItems: number;
+  itemListElement: ReadonlyArray<{
+    "@type": "ListItem";
+    position: number;
+    item: VideoObjectNode;
+  }>;
+};
+
+export function buildVideoListingSchema(
+  videos: ReadonlyArray<VideoObjectInput>,
+  siteUrl: string,
+): VideoListingSchema {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "Carolina Futons Product Videos",
+    url: `${siteUrl}/videos`,
+    numberOfItems: videos.length,
+    itemListElement: videos.map((video, i) => {
+      const item: VideoObjectNode = {
+        "@type": "VideoObject",
+        name: video.title,
+        description: video.description,
+      };
+      if (video.embedUrl) item.embedUrl = video.embedUrl;
+      if (video.posterUrl) item.thumbnailUrl = video.posterUrl;
+      return { "@type": "ListItem", position: i + 1, item };
+    }),
+  };
+}
+
+// cf-jgo7: Delivery service — Service schema for /getting-it-home.
+// Communicates that Carolina Futons offers in-home delivery as a service
+// to search engines, improving local-service rich-result eligibility.
+export type DeliveryServiceSchema = {
+  "@context": "https://schema.org";
+  "@type": "Service";
+  name: string;
+  description: string;
+  url: string;
+  provider: {
+    "@type": "LocalBusiness";
+    "@id": string;
+    name: string;
+  };
+  areaServed: {
+    "@type": "State";
+    name: string;
+  };
+  serviceType: string;
+};
+
+export function buildDeliveryServiceSchema(siteUrl: string): DeliveryServiceSchema {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    name: "Futon & Furniture Delivery",
+    description:
+      "Curbside and white-glove in-home delivery for futons, Murphy beds, and platform beds. ZIP-code-based zone lookup with four delivery tiers.",
+    url: `${siteUrl}/getting-it-home`,
+    provider: {
+      "@type": "LocalBusiness",
+      "@id": `${siteUrl}#organization`,
+      name: BUSINESS.name,
+    },
+    areaServed: {
+      "@type": "State",
+      name: "North Carolina",
+    },
+    serviceType: "Home Delivery",
+  };
+}
+
+// cf-jgo7: Room design HowTo — HowTo schema for /design-a-room.
+// Structured steps unlock the HowTo rich result in Google Search.
+export type HowToStepInput = {
+  title: string;
+  body: string;
+};
+
+export type HowToSchema = {
+  "@context": "https://schema.org";
+  "@type": "HowTo";
+  name: string;
+  description: string;
+  url: string;
+  step: ReadonlyArray<{
+    "@type": "HowToStep";
+    name: string;
+    text: string;
+    position: number;
+  }>;
+};
+
+export function buildHowToSchema(
+  steps: ReadonlyArray<HowToStepInput>,
+  siteUrl: string,
+): HowToSchema {
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "How to Design a Futon Room at Carolina Futons",
+    description:
+      "Work with our showroom team to plan a room around a futon frame, Murphy bed, or platform bed that fits your space and daily routine.",
+    url: `${siteUrl}/design-a-room`,
+    step: steps.map((s, i) => ({
+      "@type": "HowToStep",
+      position: i + 1,
+      name: s.title,
+      text: s.body,
+    })),
+  };
+}

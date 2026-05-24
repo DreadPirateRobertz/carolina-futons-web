@@ -4,6 +4,8 @@ import { AddressCheckForm } from "./AddressCheckForm";
 import { LOCAL_ZONES } from "@/lib/delivery/local-zones";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildDeliveryServiceSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 
 const GETTING_IT_HOME_TITLE = "Getting It Home — Carolina Futons";
 const GETTING_IT_HOME_DESCRIPTION =
@@ -31,8 +33,10 @@ export const metadata: Metadata = {
 // the AddressCheckForm child is a client component that hits the
 // resolveDeliveryZone Server Action and renders the result.
 export default function GettingItHomePage() {
+  const siteUrl = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
   return (
     <main className="mx-auto w-full px-4 py-12 sm:px-6 sm:py-16">
+      <JsonLd id="jsonld-delivery-service" schema={buildDeliveryServiceSchema(siteUrl)} />
       <article className="mx-auto max-w-3xl space-y-10 font-source-sans text-cf-ink">
         <header className="space-y-3">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-cf-cta">
