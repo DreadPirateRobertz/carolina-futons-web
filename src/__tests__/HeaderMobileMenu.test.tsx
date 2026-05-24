@@ -260,4 +260,50 @@ describe("HeaderMobileMenu", () => {
       screen.getByRole("button", { name: /open navigation menu/i }),
     ).toBeInTheDocument();
   });
+
+  // ── Swipe-to-close (cf-gkb3) ──────────────────────────────────────────────
+
+  it("swipe left ≥60px horizontally closes the drawer", async () => {
+    renderMenu();
+    await userEvent.click(
+      screen.getByRole("button", { name: /open navigation menu/i }),
+    );
+    const drawer = document.getElementById("mobile-nav-drawer")!;
+    fireEvent.touchStart(drawer, { touches: [{ clientX: 200, clientY: 100 }] });
+    fireEvent.touchEnd(drawer, { changedTouches: [{ clientX: 130, clientY: 105 }] });
+    expect(drawer).toHaveAttribute("data-state", "closed");
+  });
+
+  it("swipe right does NOT close the drawer", async () => {
+    renderMenu();
+    await userEvent.click(
+      screen.getByRole("button", { name: /open navigation menu/i }),
+    );
+    const drawer = document.getElementById("mobile-nav-drawer")!;
+    fireEvent.touchStart(drawer, { touches: [{ clientX: 130, clientY: 100 }] });
+    fireEvent.touchEnd(drawer, { changedTouches: [{ clientX: 200, clientY: 105 }] });
+    expect(drawer).toHaveAttribute("data-state", "open");
+  });
+
+  it("short left swipe (<60px) does NOT close the drawer", async () => {
+    renderMenu();
+    await userEvent.click(
+      screen.getByRole("button", { name: /open navigation menu/i }),
+    );
+    const drawer = document.getElementById("mobile-nav-drawer")!;
+    fireEvent.touchStart(drawer, { touches: [{ clientX: 200, clientY: 100 }] });
+    fireEvent.touchEnd(drawer, { changedTouches: [{ clientX: 160, clientY: 100 }] });
+    expect(drawer).toHaveAttribute("data-state", "open");
+  });
+
+  it("predominantly-vertical swipe does NOT close the drawer", async () => {
+    renderMenu();
+    await userEvent.click(
+      screen.getByRole("button", { name: /open navigation menu/i }),
+    );
+    const drawer = document.getElementById("mobile-nav-drawer")!;
+    fireEvent.touchStart(drawer, { touches: [{ clientX: 200, clientY: 100 }] });
+    fireEvent.touchEnd(drawer, { changedTouches: [{ clientX: 130, clientY: 300 }] });
+    expect(drawer).toHaveAttribute("data-state", "open");
+  });
 });

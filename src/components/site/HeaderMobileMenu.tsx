@@ -148,6 +148,9 @@ export function HeaderMobileMenu() {
   );
 }
 
+// Minimum horizontal travel (px) that registers as a swipe-left-to-close.
+const SWIPE_CLOSE_THRESHOLD = 60;
+
 function DrawerTree({
   open,
   drawerRef,
@@ -159,6 +162,24 @@ function DrawerTree({
   triggerRef: React.RefObject<HTMLButtonElement | null>;
   onClose: () => void;
 }) {
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
+
+  function handleTouchStart(e: React.TouchEvent) {
+    const t = e.touches[0];
+    if (t) touchStart.current = { x: t.clientX, y: t.clientY };
+  }
+
+  function handleTouchEnd(e: React.TouchEvent) {
+    if (!touchStart.current) return;
+    const t = e.changedTouches[0];
+    if (!t) return;
+    const dx = touchStart.current.x - t.clientX;
+    const dy = Math.abs(touchStart.current.y - t.clientY);
+    touchStart.current = null;
+    // Fire only when the gesture is clearly horizontal and travels far enough.
+    if (dx > SWIPE_CLOSE_THRESHOLD && dx > dy * 2) onClose();
+  }
+
   return (
     <>
       {/* Backdrop */}
@@ -177,6 +198,8 @@ function DrawerTree({
         aria-modal="true"
         aria-label="Navigation menu"
         data-state={open ? "open" : "closed"}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
         className={[
           "fixed inset-y-0 left-0 z-[56] flex w-80 flex-col bg-gradient-to-b from-cf-header-start to-cf-header-end shadow-xl transition-transform duration-200 sm:w-72 md:hidden",
           open ? "translate-x-0" : "-translate-x-full",
