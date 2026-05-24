@@ -3,6 +3,7 @@ import * as Sentry from "@sentry/nextjs";
 import { HeroReveal } from "@/components/motion/HeroReveal";
 import { RoomHotspots, type RoomHotspot } from "@/components/room/RoomHotspots";
 import { getProductBySlug } from "@/lib/wix/products";
+import { normalizeWixPrice } from "@/lib/format/price";
 
 // cf-delight: configurable "Shop the room" section that wires RoomHotspots
 // into a real surface. Each surface (Home, /about, /shop) supplies its
@@ -46,10 +47,10 @@ function formatProductPrice(
 ): string | null {
   if (!product) return null;
   const formatted = product.priceData?.formatted?.price;
-  if (formatted && typeof formatted === "string") return formatted;
+  if (formatted && typeof formatted === "string") return normalizeWixPrice(formatted);
   const numeric = product.priceData?.price;
   if (typeof numeric === "number" && numeric > 0) {
-    return `$${numeric.toFixed(2)}`;
+    return `$${numeric % 1 === 0 ? numeric : numeric.toFixed(2)}`;
   }
   return null;
 }

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { m, useReducedMotion } from "framer-motion";
 
 import { formatPlpPrice } from "@/lib/product/plp-price";
+import { normalizeWixPrice } from "@/lib/format/price";
 import { getPlpCardImages } from "@/lib/product/plp-card-images";
 import { AddToCompareButton } from "@/components/compare/AddToCompareButton";
 import { PdpProductBadges } from "@/components/product/PdpProductBadges";
@@ -169,10 +170,10 @@ export function ProductCard({
           {showStrikethrough ? (
             <div className="mt-1 flex items-center gap-2 text-sm">
               <span className="line-through text-zinc-400 dark:text-zinc-400">
-                {product.priceData?.formatted?.price}
+                {normalizeWixPrice(product.priceData?.formatted?.price ?? "")}
               </span>
               <span className="font-medium text-red-600 dark:text-red-400">
-                {product.priceData?.formatted?.discountedPrice}
+                {normalizeWixPrice(product.priceData?.formatted?.discountedPrice ?? "")}
               </span>
             </div>
           ) : (
