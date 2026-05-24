@@ -68,9 +68,27 @@ export const PLATFORM_NAMES: Record<SocialPlatform, string> = {
   pinterest: "Pinterest",
 };
 
-/** Platform brand colors (used for placeholder accents) */
+/** Platform brand colors (used for placeholder accents — borders, icon fills,
+ * button backgrounds). NOT safe for small text on cf-cream/sand backgrounds;
+ * use PLATFORM_TEXT_COLORS below for that. */
 export const PLATFORM_COLORS: Record<SocialPlatform, string> = {
   instagram: "#E1306C",
+  tiktok: "#010101",
+  pinterest: "#E60023",
+};
+
+/** cfw-80gx — Accessible text variant of each brand color, AA-compliant on
+ * cf-cream / cf-sand placeholder backgrounds. Use this for the "Visit us on
+ * {Platform}" link copy and any other small-text rendering of the brand color.
+ *
+ * Instagram's brand pink (#E1306C) on bg-cf-sand/40 (~#f8f9f7) measures 4.1:1
+ * — under WCAG 2.1 AA 1.4.3's 4.5:1 floor for small text. #C01757 ("dark pink"
+ * variant referenced in IG's own brand kit) clears 4.5:1 while staying
+ * recognizably Instagram-pink. TikTok's near-black + Pinterest's deep red
+ * already pass at the brand value; included here for one consistent lookup.
+ */
+export const PLATFORM_TEXT_COLORS: Record<SocialPlatform, string> = {
+  instagram: "#C01757",
   tiktok: "#010101",
   pinterest: "#E60023",
 };
