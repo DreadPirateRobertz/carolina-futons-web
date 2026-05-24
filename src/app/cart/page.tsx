@@ -241,8 +241,8 @@ export default function CartPage() {
               }
             }}
             className={cn(
-              "mt-5 flex h-12 w-full items-center justify-center rounded-md bg-cf-cta text-sm font-medium text-white transition-colors hover:bg-cf-cta/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-offset-2",
-              isCartPending && "cursor-not-allowed opacity-60",
+              "mt-5 flex h-12 w-full items-center justify-center rounded-md bg-cf-cta text-sm font-medium text-white transition-colors hover:bg-cf-cta/90 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-offset-2",
+              isCartPending && "cursor-not-allowed opacity-50",
             )}
           >
             {isCartPending ? "Saving…" : "Proceed to checkout"}

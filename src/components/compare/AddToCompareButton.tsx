@@ -56,12 +56,12 @@ export function AddToCompareButton({
             : "Add to compare"
       }
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors",
-        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-offset-1",
+        "inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-medium transition-colors active:translate-y-px",
+        "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-offset-2",
         isComparing
           ? "border-cf-cta bg-cf-cta/10 text-cf-cta hover:bg-cf-cta/20"
           : atMax
-            ? "cursor-not-allowed border-zinc-200 bg-zinc-50 text-zinc-400"
+            ? "cursor-not-allowed border-zinc-200 bg-zinc-50 text-zinc-400 opacity-50"
             : "border-zinc-300 bg-white text-zinc-700 hover:border-cf-cta hover:text-cf-cta",
         className,
       )}

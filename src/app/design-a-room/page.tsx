@@ -181,7 +181,7 @@ export default async function DesignARoomPage() {
             </div>
             <Link
               href="/contact#appointment-form"
-              className="inline-flex h-11 items-center justify-center rounded-md bg-cf-cta px-6 text-sm font-medium text-white shadow-sm transition-colors hover:bg-cf-cta/90"
+              className="inline-flex h-12 items-center justify-center rounded-md bg-cf-cta px-6 text-sm font-medium text-white shadow-sm transition-colors hover:bg-cf-cta/90 active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-offset-2"
             >
               {bookCtaLabel}
             </Link>
