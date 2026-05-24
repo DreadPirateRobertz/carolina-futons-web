@@ -317,103 +317,77 @@ describe("VariantPicker (cf-3qt.2.1)", () => {
   });
 });
 
-// cf-h37b: 5-finish PDPs (Kingston/Albany/Sunrise) had "Dark Chocolate"
-// orphaned alone on row 2 under flex-wrap. Fix: switch to grid-cols-3
-// for option groups with ≥4 choices so 5 chips lay out as 3+2 (symmetric).
-// Groups with ≤3 choices keep flex-wrap (no change to size pickers).
-describe("VariantPicker — chip grid layout for ≥4 choices (cf-h37b)", () => {
-  const fiveFinishes: ProductOptionInput[] = [
-    {
-      name: "Finish",
-      choices: [
-        { value: "Cherry", description: "Cherry" },
-        { value: "Chocolate", description: "Chocolate" },
-        { value: "Natural", description: "Natural" },
-        { value: "Black Walnut", description: "Black Walnut" },
-        { value: "Dark Chocolate", description: "Dark Chocolate" },
-      ],
-    },
+// cf-h37b: 5-finish PDPs (Kingston/Albany/Sunrise on the live catalog) had
+// "Dark Chocolate" orphaned alone on row 2 under flex-wrap. Fix: per-count
+// grid layout — 5+ choices: grid-cols-3 (3+2 or 3+3 symmetric); 4 choices:
+// grid-cols-2 (2+2 symmetric, avoids 3+1 orphan); ≤3 choices: flex-wrap.
+describe("VariantPicker — chip grid layout (cf-h37b)", () => {
+  const fiveFinishChoices = [
+    { value: "Cherry", description: "Cherry" },
+    { value: "Chocolate", description: "Chocolate" },
+    { value: "Natural", description: "Natural" },
+    { value: "Black Walnut", description: "Black Walnut" },
+    { value: "Dark Chocolate", description: "Dark Chocolate" },
+  ] as const;
+
+  const makeOptions = (count: number): ProductOptionInput[] => [
+    { name: "Finish", choices: [...fiveFinishChoices].slice(0, count) },
   ];
 
-  const fiveFinishVariants: VariantInput[] = [
-    { _id: "v1", choices: { Finish: "Cherry" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
-    { _id: "v2", choices: { Finish: "Chocolate" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
-    { _id: "v3", choices: { Finish: "Natural" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
-    { _id: "v4", choices: { Finish: "Black Walnut" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
-    { _id: "v5", choices: { Finish: "Dark Chocolate" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
-  ];
+  const makeVariants = (count: number): VariantInput[] =>
+    [...fiveFinishChoices].slice(0, count).map((c, i) => ({
+      _id: `v${i}`,
+      choices: { Finish: c.value },
+      variant: { priceData: { formatted: { price: "$619" } } },
+      stock: { inStock: true },
+    }));
 
-  it("radiogroup with 5 choices uses grid grid-cols-3", () => {
+  it("5-choice radiogroup: grid-cols-3 (3+2 symmetric)", () => {
     const { container } = render(
-      <VariantPicker
-        productOptions={fiveFinishes}
-        variants={fiveFinishVariants}
-        fallbackPrice="$619"
-      />,
+      <VariantPicker productOptions={makeOptions(5)} variants={makeVariants(5)} fallbackPrice="$619" />,
     );
-    const radiogroup = container.querySelector("[role='radiogroup']");
-    expect(radiogroup).not.toBeNull();
-    expect(radiogroup!.className).toMatch(/grid/);
-    expect(radiogroup!.className).toMatch(/grid-cols-3/);
-    expect(radiogroup!.className).not.toMatch(/flex-wrap/);
+    const rg = container.querySelector("[role='radiogroup']")!;
+    expect(rg.classList.contains("grid-cols-3")).toBe(true);
+    expect(rg.classList.contains("flex-wrap")).toBe(false);
   });
 
-  it("radiogroup with 4 choices uses grid grid-cols-3", () => {
-    const fourFinishes: ProductOptionInput[] = [
-      {
-        name: "Finish",
-        choices: [
-          { value: "Cherry", description: "Cherry" },
-          { value: "Chocolate", description: "Chocolate" },
-          { value: "Natural", description: "Natural" },
-          { value: "Black Walnut", description: "Black Walnut" },
-        ],
-      },
-    ];
-    const fourVariants: VariantInput[] = [
-      { _id: "v1", choices: { Finish: "Cherry" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
-      { _id: "v2", choices: { Finish: "Chocolate" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
-      { _id: "v3", choices: { Finish: "Natural" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
-      { _id: "v4", choices: { Finish: "Black Walnut" }, variant: { priceData: { formatted: { price: "$619" } } }, stock: { inStock: true } },
-    ];
+  it("4-choice radiogroup: grid-cols-2 (2+2 symmetric — not 3+1 orphan)", () => {
     const { container } = render(
-      <VariantPicker
-        productOptions={fourFinishes}
-        variants={fourVariants}
-        fallbackPrice="$619"
-      />,
+      <VariantPicker productOptions={makeOptions(4)} variants={makeVariants(4)} fallbackPrice="$619" />,
     );
-    const radiogroup = container.querySelector("[role='radiogroup']");
-    expect(radiogroup!.className).toMatch(/grid-cols-3/);
+    const rg = container.querySelector("[role='radiogroup']")!;
+    expect(rg.classList.contains("grid-cols-2")).toBe(true);
+    expect(rg.classList.contains("grid-cols-3")).toBe(false);
   });
 
-  it("radiogroup with 3 choices keeps flex flex-wrap (size pickers unaffected)", () => {
+  it("3-choice radiogroup (boundary): flex flex-wrap — grid threshold does not apply", () => {
     const { container } = render(
-      <VariantPicker
-        productOptions={productOptions}
-        variants={variants}
-        fallbackPrice="$799"
-      />,
+      <VariantPicker productOptions={makeOptions(3)} variants={makeVariants(3)} fallbackPrice="$619" />,
     );
-    const radiogroups = container.querySelectorAll("[role='radiogroup']");
-    for (const rg of radiogroups) {
-      expect(rg.className).toMatch(/flex/);
-      expect(rg.className).toMatch(/flex-wrap/);
-      expect(rg.className).not.toMatch(/grid-cols-3/);
+    const rg = container.querySelector("[role='radiogroup']")!;
+    expect(rg.classList.contains("flex")).toBe(true);
+    expect(rg.classList.contains("flex-wrap")).toBe(true);
+    expect(rg.classList.contains("grid-cols-3")).toBe(false);
+    expect(rg.classList.contains("grid-cols-2")).toBe(false);
+  });
+
+  it("2-choice groups (size pickers) keep flex flex-wrap — no regression", () => {
+    const { container } = render(
+      <VariantPicker productOptions={productOptions} variants={variants} fallbackPrice="$799" />,
+    );
+    for (const rg of container.querySelectorAll("[role='radiogroup']")) {
+      expect(rg.classList.contains("flex")).toBe(true);
+      expect(rg.classList.contains("flex-wrap")).toBe(true);
+      expect(rg.classList.contains("grid-cols-3")).toBe(false);
     }
   });
 
-  it("all 5 finish chip buttons are still rendered inside the grid container", () => {
+  it("all 5 finish chip buttons rendered in grid container", () => {
     render(
-      <VariantPicker
-        productOptions={fiveFinishes}
-        variants={fiveFinishVariants}
-        fallbackPrice="$619"
-      />,
+      <VariantPicker productOptions={makeOptions(5)} variants={makeVariants(5)} fallbackPrice="$619" />,
     );
     const buttons = screen.getAllByRole("radio");
     expect(buttons).toHaveLength(5);
-    const labels = buttons.map((b) => b.getAttribute("aria-label") ?? "");
-    expect(labels.some((l) => l.includes("Dark Chocolate"))).toBe(true);
+    expect(buttons.some((b) => (b.getAttribute("aria-label") ?? "").includes("Dark Chocolate"))).toBe(true);
   });
 });
