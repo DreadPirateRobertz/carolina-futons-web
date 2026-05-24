@@ -31,7 +31,6 @@ export const metadata: Metadata = {
     type: "website" as const,
     title: TITLE,
     description: DESCRIPTION,
-    url: "/warranty/register",
     images: [DEFAULT_OG_IMAGE],
   },
 };

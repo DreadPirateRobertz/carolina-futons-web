@@ -31,7 +31,6 @@ const OG = {
   type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
-  url: "/faq",
   images: [DEFAULT_OG_IMAGE],
 };
 

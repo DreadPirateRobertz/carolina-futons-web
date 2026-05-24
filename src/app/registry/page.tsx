@@ -18,7 +18,6 @@ export const metadata: Metadata = {
     type: "website" as const,
     title: "Gift Registry — Carolina Futons",
     description: "Create and share a gift registry for any occasion.",
-    url: "/registry",
     images: [DEFAULT_OG_IMAGE],
   },
   robots: { index: false },

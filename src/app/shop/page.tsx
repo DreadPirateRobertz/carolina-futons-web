@@ -33,7 +33,6 @@ const OPEN_GRAPH = {
   type: "website" as const,
   title: "Shop — Carolina Futons",
   description: DESCRIPTION,
-  url: "/shop",
   images: [DEFAULT_OG_IMAGE],
 };
 

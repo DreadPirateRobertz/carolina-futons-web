@@ -9,7 +9,6 @@ export const metadata: Metadata = {
   // /warranty/register are the noindex transactional flows; this overview is
   // the indexable surface.
   alternates: { canonical: "/warranty" },
-  openGraph: { url: "/warranty" },
 };
 
 const WARRANTY_FAQS = [

@@ -12,7 +12,6 @@ const OG = {
   type: "website" as const,
   title: "Gift Cards — Carolina Futons",
   description: DESCRIPTION,
-  url: "/gift-cards",
   images: [DEFAULT_OG_IMAGE],
 };
 

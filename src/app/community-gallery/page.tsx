@@ -19,7 +19,6 @@ const OG = {
   type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
-  url: "/community-gallery",
   images: [DEFAULT_OG_IMAGE],
 };
 

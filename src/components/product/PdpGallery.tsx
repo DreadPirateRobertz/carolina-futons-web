@@ -504,7 +504,7 @@ function ZoomMainImage({
         key={useFramerCrossfade ? crossfadeKey : "static"}
         style={baseStyle}
         {...crossfadeProps}
-        className="aspect-square w-full max-h-[80vw] sm:max-h-none"
+        className="aspect-square w-full"
       >
         <Image
           // cf-h345.t3: next/image — Vercel image optimizer handles

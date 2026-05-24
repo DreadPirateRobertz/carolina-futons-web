@@ -7,7 +7,6 @@ export const metadata: Metadata = {
   // cfw-24ph: self-canonical so ?utm_source=… ingress doesn't split link
   // equity across query-string variants of this static policy page.
   alternates: { canonical: "/accessibility" },
-  openGraph: { url: "/accessibility" },
 };
 
 const LAST_UPDATED = "April 18, 2026";

@@ -24,7 +24,7 @@ const COVER_IMAGES: Record<string, string> = {
   "how-to-pick-a-futon-mattress":
     "https://static.wixstatic.com/media/e04e89_55ecd0dfe1d5498b8a3f8cb583d5089b~mv2.jpg/v1/fill/w_800,h_500,q_90/file.jpg",
   "platform-bed-vs-futon":
-    "https://static.wixstatic.com/media/e04e89_b9d4cf76a1a84bf5bb4821edc53f6df2~mv2.jpg/v1/fill/w_800,h_500,q_90/file.jpg",
+    "https://static.wixstatic.com/media/e04e89_8cd0de059f244e8485a600d4783caa92~mv2.jpg/v1/fill/w_800,h_500,q_90/file.jpg",
   "murphy-bed-sizing":
     "https://static.wixstatic.com/media/e04e89_818d75df410a41e1a0721207333bc93d~mv2.jpg/v1/fill/w_800,h_500,q_90/file.jpg",
   "room-layout-for-small-spaces":
