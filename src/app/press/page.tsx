@@ -16,11 +16,12 @@ import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 
 const TITLE = "Press & Media — Carolina Futons";
 const DESCRIPTION =
-  "Press resources, story angles, and a direct line to Carolina Futons — a family-owned futon and natural-mattress retailer in Hendersonville, North Carolina, in business since 1991.";
+  "Press resources, story angles, and a direct line to Carolina Futons — family-owned futon retailer in Hendersonville, NC, since 1991.";
 
 const OG = {
   title: TITLE,
   description: DESCRIPTION,
+  url: "/press",
   images: [DEFAULT_OG_IMAGE],
 };
 

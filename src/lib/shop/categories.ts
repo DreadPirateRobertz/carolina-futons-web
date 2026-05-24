@@ -79,7 +79,7 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
     slug: "futon-frames",
     name: "Futon Frames",
     description:
-      "Choose from twin, full, or queen hardwood frames, with varying seat heights, finishes, and conversion mechanisms. Some models offer chair, full, and queen chairs with ottoman options.",
+      "Hardwood futon frames in twin, full, and queen — wall huggers, front-loaders, and rustic log styles. Sold in-store and online from Hendersonville, NC.",
     collectionSlug: "futon-frames",
     image: "https://static.wixstatic.com/media/e04e89_4bea49a709a3470a8315b5acd7309b0f~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
     subcategories: [
@@ -113,14 +113,14 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
   {
     slug: "platform-beds",
     name: "Platform Beds",
-    description: "Low-profile solid-wood platform beds.",
+    description: "Low-profile solid-wood platform beds in twin, full, queen, and king — American-made and built to last.",
     collectionSlug: "platform-beds",
     image: "https://static.wixstatic.com/media/e04e89_8cd0de059f244e8485a600d4783caa92~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
   },
   {
     slug: "mattresses",
     name: "Mattresses",
-    description: "Futon mattresses and bed mattresses.",
+    description: "Futon and bed mattresses — cotton, foam, and innerspring options for any sleep style.",
     collectionSlug: "mattresses",
     image: "https://static.wixstatic.com/media/e04e89_55ecd0dfe1d5498b8a3f8cb583d5089b~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
     // cfw-75v: featured-row slot for mattresses is intentionally LEFT EMPTY
