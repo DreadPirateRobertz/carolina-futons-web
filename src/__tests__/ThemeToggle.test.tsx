@@ -45,7 +45,7 @@ describe("ThemeToggle", () => {
     const btn = screen.getByRole("button");
     expect(btn).toBeInTheDocument();
     expect(btn.getAttribute("aria-label")).toBeTruthy();
-    expect(btn.getAttribute("aria-label")).toMatch(/toggle/i);
+    expect(btn.getAttribute("aria-label")).toMatch(/switch to (dark|light) mode/i);
   });
 
   it("clicking from light mode adds .dark class to <html>", () => {
