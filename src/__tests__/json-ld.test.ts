@@ -124,9 +124,20 @@ describe("buildProductSchema", () => {
     expect(schema.image).toBeUndefined();
   });
 
-  it("formats priceless products with a 0.00 price (schema still valid)", () => {
+  it("formats priceless products with a 0.00 price when isInStoreOnly is not set", () => {
     const schema = buildProductSchema({ ...baseInput, priceUSD: 0 });
     expect(schema.offers.price).toBe("0.00");
+  });
+
+  // cf-cg38: in-store-only products must not emit price=0.00+InStock (crawl-poison).
+  it("isInStoreOnly: emits InStoreOnly availability with no price field", () => {
+    const { offers } = buildProductSchema({
+      ...baseInput,
+      priceUSD: 0,
+      isInStoreOnly: true,
+    });
+    expect(offers.price).toBeUndefined();
+    expect(offers.availability).toBe("https://schema.org/InStoreOnly");
   });
 
   it("omits aggregateRating and review when callers do not pass them", () => {

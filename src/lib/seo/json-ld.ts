@@ -127,17 +127,22 @@ export type ProductSchemaInput = {
   // the manufacturer name on resold lines (e.g. Otis Bed mattresses).
   sku: string;
   brand: string;
+  // cf-cg38: when true, emits InStoreOnly availability with no price.
+  // Prevents the crawl-poison of price=0.00 + InStock for Mesa-line and
+  // other in-store-only products. Uses the same predicate as the PDP UI.
+  isInStoreOnly?: boolean;
   aggregateRating?: ProductAggregateRatingInput;
   reviews?: ReadonlyArray<ProductReviewInput>;
 };
 
 type Offer = {
   "@type": "Offer";
-  price: string;
+  price?: string;
   priceCurrency: "USD";
   availability:
     | "https://schema.org/InStock"
-    | "https://schema.org/OutOfStock";
+    | "https://schema.org/OutOfStock"
+    | "https://schema.org/InStoreOnly";
   url: string;
 };
 
@@ -178,6 +183,22 @@ export type ProductSchema = {
 };
 
 export function buildProductSchema(input: ProductSchemaInput): ProductSchema {
+  const offers: Offer = input.isInStoreOnly
+    ? {
+        "@type": "Offer",
+        priceCurrency: "USD",
+        availability: "https://schema.org/InStoreOnly",
+        url: input.canonicalUrl,
+      }
+    : {
+        "@type": "Offer",
+        price: input.priceUSD.toFixed(2),
+        priceCurrency: "USD",
+        availability: input.inStock
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+        url: input.canonicalUrl,
+      };
   const schema: ProductSchema = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -186,15 +207,7 @@ export function buildProductSchema(input: ProductSchemaInput): ProductSchema {
     url: input.canonicalUrl,
     sku: input.sku,
     brand: { "@type": "Brand", name: input.brand },
-    offers: {
-      "@type": "Offer",
-      price: input.priceUSD.toFixed(2),
-      priceCurrency: "USD",
-      availability: input.inStock
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-      url: input.canonicalUrl,
-    },
+    offers,
   };
   if (input.imageUrl) schema.image = input.imageUrl;
   // Only emit aggregateRating when honest stats exist; cf-xe54 removed the

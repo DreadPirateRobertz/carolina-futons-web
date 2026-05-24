@@ -7,6 +7,7 @@ import {
   resolveSiteUrl,
 } from "@/lib/seo/json-ld";
 import { stripHtml } from "@/lib/text/strip-html";
+import { isInStoreOnly } from "@/lib/product/call-for-price";
 import { getProductBySlug } from "@/lib/wix/products";
 
 /**
@@ -61,6 +62,7 @@ export default async function PdpLayout({
   // brand field.
   const productSku = product.sku?.trim() || slug;
   const productBrand = product.brand?.trim() || "Carolina Futons";
+  const priceCents = (product.priceData?.price ?? 0) * 100;
   const productSchema = buildProductSchema({
     name: product.name ?? "",
     description: stripHtml(product.description ?? ""),
@@ -70,6 +72,8 @@ export default async function PdpLayout({
     canonicalUrl,
     sku: productSku,
     brand: productBrand,
+    // cf-cg38: suppress price=0.00+InStock crawl-poison for in-store-only products.
+    isInStoreOnly: isInStoreOnly(priceCents, product.variants ?? []),
   });
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", url: `${siteUrl}/` },
