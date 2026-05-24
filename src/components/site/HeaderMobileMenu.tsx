@@ -220,7 +220,7 @@ function DrawerTree({
               alt=""
               width={36}
               height={36}
-              className="size-9 rounded-sm"
+              className="size-9 rounded-sm transition-[transform,filter] duration-200 ease-out hover:scale-[1.06] hover:drop-shadow-[0_4px_12px_rgba(0,0,0,0.7)]"
             />
             <span className="font-heading text-xl font-semibold tracking-tight text-cf-navy">
               Carolina Futons

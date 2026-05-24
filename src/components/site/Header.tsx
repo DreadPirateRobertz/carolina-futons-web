@@ -239,9 +239,9 @@ export function Header({ announcementBar }: HeaderProps = {}) {
                 priority
                 className={[
                   "rounded-sm drop-shadow-[0_2px_6px_rgba(0,0,0,0.55)]",
-                  motionTransition,
-                  // cf-jbvd: filter included so drop-shadow change animates alongside the scale.
-                  prefersReducedMotion ? "" : "transition-[transform,filter] duration-200 ease-out hover:scale-[1.06] hover:drop-shadow-[0_4px_12px_rgba(0,0,0,0.7)]",
+                  prefersReducedMotion
+                    ? ""
+                    : "hover:scale-[1.06] hover:drop-shadow-[0_4px_12px_rgba(0,0,0,0.7)] transition-[transform,filter,width,height] duration-200 ease-out",
                   scrolled ? "size-7" : "size-10",
                 ].join(" ")}
               />
