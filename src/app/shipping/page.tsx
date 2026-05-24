@@ -4,11 +4,11 @@ import Link from "next/link";
 import { BUSINESS } from "@/lib/business/contact-info";
 import { JsonLd } from "@/components/seo/JsonLd";
 import {
-const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
-
   buildLocalBusinessSchema,
   resolveSiteUrl,
 } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const metadata: Metadata = {
   title: "Shipping — Carolina Futons",
