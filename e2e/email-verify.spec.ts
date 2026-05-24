@@ -29,8 +29,11 @@ test.describe("/api/email/trigger — email dispatch gateway", () => {
       },
     });
     expect(res.status()).toBe(200);
-    const body = (await res.json()) as { ok: boolean };
+    const body = (await res.json()) as { ok: boolean; skipped?: string };
     expect(body.ok).toBe(true);
+    // Item 7 (cf-q5cy): fixture-mode sentinel — if CI mis-configures Velo credentials
+    // and the route actually calls Velo instead of short-circuiting, this fails fast.
+    expect(body.skipped).toBe("fixture-mode");
   });
 
   test("welcome trigger with valid email returns 200 ok", async ({
@@ -75,12 +78,114 @@ test.describe("/api/email/trigger — email dispatch gateway", () => {
     expect(body.error).toMatch(/invalid.json/i);
   });
 
-  test("null JSON body returns 400 (cf-w1u1)", async ({ request }) => {
+  test("null JSON body returns 400 with invalid-body error (cf-w1u1 + cf-q5cy)", async ({ request }) => {
     const res = await request.post("/api/email/trigger", {
       data: "null",
       headers: { "content-type": "application/json" },
     });
     expect(res.status()).toBe(400);
+    // Item 6 (cf-q5cy): assert error message so a refactor that hits a different
+    // 400 branch can't silently pass this test.
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toMatch(/invalid body/i);
+  });
+
+  // Item 3 (cf-q5cy): JSON primitive bodies pass JSON.parse but fail the
+  // typeof-object guard — each must return 400 { error: /invalid body/ }.
+  test("JSON number body returns 400 invalid-body", async ({ request }) => {
+    const res = await request.post("/api/email/trigger", {
+      data: "42",
+      headers: { "content-type": "application/json" },
+    });
+    expect(res.status()).toBe(400);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toMatch(/invalid body/i);
+  });
+
+  test("JSON string body returns 400 invalid-body", async ({ request }) => {
+    const res = await request.post("/api/email/trigger", {
+      data: '"hello"',
+      headers: { "content-type": "application/json" },
+    });
+    expect(res.status()).toBe(400);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toMatch(/invalid body/i);
+  });
+
+  test("JSON boolean body returns 400 invalid-body", async ({ request }) => {
+    const res = await request.post("/api/email/trigger", {
+      data: "true",
+      headers: { "content-type": "application/json" },
+    });
+    expect(res.status()).toBe(400);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toMatch(/invalid body/i);
+  });
+
+  // Item 4 (cf-q5cy): JSON array body passes typeof-object + non-null guards,
+  // then falls through to type validation → unknown-type 400.
+  test("JSON array body returns 400 (falls through to unknown-type validation)", async ({ request }) => {
+    const res = await request.post("/api/email/trigger", {
+      data: "[]",
+      headers: { "content-type": "application/json" },
+    });
+    expect(res.status()).toBe(400);
+    const body = (await res.json()) as { error: string };
+    expect(body.error).toMatch(/welcome.*cart-recovery|cart-recovery.*welcome/i);
+  });
+
+  // Item 1 (cf-q5cy): non-string email values — route.ts:33 typeof guard.
+  test("welcome trigger with numeric email returns 400", async ({ request }) => {
+    const res = await request.post("/api/email/trigger", {
+      data: { type: "welcome", email: 123 },
+    });
+    expect(res.status()).toBe(400);
+  });
+
+  test("welcome trigger with null email returns 400", async ({ request }) => {
+    const res = await request.post("/api/email/trigger", {
+      data: { type: "welcome", email: null },
+    });
+    expect(res.status()).toBe(400);
+  });
+
+  test("welcome trigger with array email returns 400", async ({ request }) => {
+    const res = await request.post("/api/email/trigger", {
+      data: { type: "welcome", email: [] },
+    });
+    expect(res.status()).toBe(400);
+  });
+
+  // Item 2 (cf-q5cy): non-array items values — route.ts:36 Array.isArray guard.
+  test("cart-recovery with string items returns 400", async ({ request }) => {
+    const res = await request.post("/api/email/trigger", {
+      data: { type: "cart-recovery", items: "string" },
+    });
+    expect(res.status()).toBe(400);
+  });
+
+  test("cart-recovery with object items returns 400", async ({ request }) => {
+    const res = await request.post("/api/email/trigger", {
+      data: { type: "cart-recovery", items: { productId: "x" } },
+    });
+    expect(res.status()).toBe(400);
+  });
+
+  test("cart-recovery with null items returns 400", async ({ request }) => {
+    const res = await request.post("/api/email/trigger", {
+      data: { type: "cart-recovery", items: null },
+    });
+    expect(res.status()).toBe(400);
+  });
+
+  // Item 5 (cf-q5cy): Velo RPC failure path — route.ts:51-59.
+  // Contract: POST returns HTTP 200 { ok: false, error: 'trigger-failed' } when callVelo throws.
+  // Design intent: email triggers must not block the primary user flow.
+  // Untestable from Playwright E2E (callVelo is module-internal; no injection point).
+  // Cover with a unit test in __tests__/email-trigger.test.ts instead.
+  test.skip("Velo RPC failure returns HTTP 200 with ok:false (route.ts:58)", async () => {
+    // If you reach this: wire up a test double for callVelo in a unit test file.
+    // Expected response: { ok: false, error: 'trigger-failed' }, status 200.
   });
 });
 
