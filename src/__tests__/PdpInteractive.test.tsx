@@ -358,13 +358,16 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
           {...baseProps}
           productName="Callable Frame"
           productOptions={[]}
-          // cf-qyaf: a non-empty variants array keeps PdpInteractive on the
-          // cf-pdp-g4 call-for-price branch (ATC disabled + label) instead
-          // of the new in-store-only branch (ATC hidden + showroom CTA),
-          // which is the no-variants $0-base case. Variant has no priceData
-          // so getSelectedPriceCents falls through to fallbackPriceCents=0
-          // and isCallForPriceCents still fires.
-          variants={[{ _id: "v-stub-no-price" }]}
+          // cf-qyaf + cf-gq2l: keep PdpInteractive on the cf-pdp-g4
+          // call-for-price branch (ATC disabled + label). After cf-gq2l
+          // widened isInStoreOnly to inspect every variant's priceData,
+          // a positive-priced variant is required to NOT fall into the
+          // in-store-only branch (which hides ATC entirely). With $0 base
+          // + 1 priced variant + empty productOptions, getSelectedPriceCents
+          // still returns fallbackPriceCents=0 (findMatchingVariant returns
+          // null when selection is empty), so isCallForPriceCents fires
+          // and the ATC stays disabled.
+          variants={[{ _id: "v-stub-priced", variant: { priceData: { price: 799 } } }]}
           fallbackImageUrl={undefined}
           fallbackPrice=""
           fallbackPriceCents={0}
@@ -380,8 +383,8 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
           {...baseProps}
           productName="Callable Frame"
           productOptions={[]}
-          // cf-qyaf: see comment above — non-empty variants stays on cf-pdp-g4.
-          variants={[{ _id: "v-stub-no-price" }]}
+          // cf-qyaf + cf-gq2l: priced variant keeps the branch on cf-pdp-g4.
+          variants={[{ _id: "v-stub-priced", variant: { priceData: { price: 799 } } }]}
           fallbackImageUrl={undefined}
           fallbackPrice=""
           fallbackPriceCents={0}
@@ -415,8 +418,8 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
           {...baseProps}
           productName="Boundary Frame"
           productOptions={[]}
-          // cf-qyaf: non-empty variants stays on cf-pdp-g4 call-for-price.
-          variants={[{ _id: "v-stub-no-price" }]}
+          // cf-qyaf + cf-gq2l: priced variant stays on cf-pdp-g4 call-for-price.
+          variants={[{ _id: "v-stub-priced", variant: { priceData: { price: 799 } } }]}
           fallbackImageUrl={undefined}
           fallbackPrice="$1"
           fallbackPriceCents={100}
@@ -790,13 +793,14 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
           whiteGlovePriceCents={297_800}
           productName="Ranchero Murphy Cabinet Bed"
           productOptions={[]}
-          // cf-qyaf: the whiteGlovePriceCents override path is only meaningful
-          // for variant-priced products where the base priceData.price is $0
-          // but priceRange.maxValue is a real number. A non-empty variants
-          // array keeps PdpInteractive on the normal-PDP branch where the
-          // white-glove widget renders. The no-variants $0-base case routes
-          // to the in-store-only CTA and intentionally hides white-glove.
-          variants={[{ _id: "v-stub-no-price" }]}
+          // cf-qyaf + cf-gq2l: the whiteGlovePriceCents override path is
+          // only meaningful for variant-priced products where the base
+          // priceData.price is $0 but priceRange.maxValue is a real number.
+          // A priced variant keeps PdpInteractive on the normal-PDP branch
+          // where the white-glove widget renders. The all-$0 (or no-variants)
+          // case routes to the in-store-only CTA and intentionally hides
+          // white-glove.
+          variants={[{ _id: "v-stub-priced", variant: { priceData: { price: 2978 } } }]}
           fallbackImageUrl={undefined}
           fallbackPrice="$2,978"
         />,
