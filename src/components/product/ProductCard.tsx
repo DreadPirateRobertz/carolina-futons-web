@@ -225,7 +225,7 @@ export function ProductCard({
         // hovered or focus-within. Touch devices keep buttons visible
         // (no hover affordance). focus-within preserves keyboard nav.
         <div
-          aria-hidden="true"
+          data-slot="compare-overlay"
           className="pointer-events-none absolute inset-x-0 top-0 aspect-square w-full"
         >
           <div className="pointer-events-auto absolute bottom-2 right-2 z-10 pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-150 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100">
