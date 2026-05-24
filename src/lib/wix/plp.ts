@@ -1,6 +1,6 @@
 // PLP (Product List Page) reader helpers: pagination, sort, filter,
-// and facet aggregation across the 5 commerce PLPs (futon-frames, beds,
-// mattresses, mattresses-sale, sofa-beds).
+// and facet aggregation across the commerce PLPs (futon-frames, beds,
+// mattresses, mattresses-sale).
 //
 // Why in-memory pagination on top of the Wix SDK:
 //   • Wix Stores v1 products.queryProducts() only sorts on {name, price,

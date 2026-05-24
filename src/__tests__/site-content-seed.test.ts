@@ -133,7 +133,6 @@ describe("provision-site-content seed-data.json", () => {
       "shop.murphy-cabinet-beds.description",
       "shop.platform-beds.description",
       "shop.mattresses.description",
-      "shop.sofa-beds.description",
       "shop.sale.description",
       "shop.mattresses-sale.description",
       // cfw-mr7: guides index page copy (eyebrow, heading, subhead)

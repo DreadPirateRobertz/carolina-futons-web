@@ -134,13 +134,6 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
     // featured: { eyebrow, heading, body, productSlugs: [s1, s2, s3] },
   },
   {
-    slug: "sofa-beds",
-    name: "Sofa Beds",
-    description: "Convertible sofa beds — seat by day, guest bed by night.",
-    collectionSlug: "sofa-beds",
-    image: "https://static.wixstatic.com/media/e04e89_4bea49a709a3470a8315b5acd7309b0f~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
-  },
-  {
     slug: "sale",
     name: "Sale",
     description:

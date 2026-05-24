@@ -23,7 +23,7 @@
  * canonical and mirrors what marketing expects to see in dashboards:
  *
  *   mattresses > futon-frames > murphy-cabinet-beds > platform-beds
- *     > sofa-beds > sale > uncategorized
+ *     > sale > uncategorized
  *
  * FAIL SEMANTIC
  *
@@ -65,7 +65,6 @@ export type CategoryCollectionMap = {
   "futon-frames"?: CollectionLike;
   "murphy-cabinet-beds"?: CollectionLike;
   "platform-beds"?: CollectionLike;
-  "sofa-beds"?: CollectionLike;
   sale?: CollectionLike;
 };
 
@@ -79,7 +78,6 @@ const CATEGORY_PRIORITY: readonly (keyof CategoryCollectionMap)[] = [
   "futon-frames",
   "murphy-cabinet-beds",
   "platform-beds",
-  "sofa-beds",
   "sale",
 ] as const;
 
