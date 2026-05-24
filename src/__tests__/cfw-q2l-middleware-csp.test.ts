@@ -80,9 +80,19 @@ describe("cfw-q2l middleware — CSP-Report-Only baseline", () => {
     expect(csp).toMatch(/report-uri \/api\/csp-report/);
   });
 
-  it("includes upgrade-insecure-requests", () => {
+  it("does NOT include upgrade-insecure-requests in Report-Only mode (PR #1000)", () => {
+    // The CSP spec requires browsers to IGNORE upgrade-insecure-requests
+    // when delivered in a Content-Security-Policy-Report-Only header,
+    // and to emit a console.error to that effect. That console error
+    // tripped every `page loads with no console errors` e2e assertion
+    // (about-page, contact-page, sustainability, guides, returns, visit,
+    // design-a-room, mobile-hamburger, home-blog-teasers, home-video-
+    // showcase, recently-viewed-strip, search-smoke, mascot-card-a11y…)
+    // once #999 lifted the 25min e2e timeout and the suite ran to
+    // completion. Re-add this directive when CSP flips from Report-Only
+    // to enforced (cfw-q2l Phase 2 / 3) — it has no effect here.
     const csp = call().get("Content-Security-Policy-Report-Only") ?? "";
-    expect(csp).toMatch(/upgrade-insecure-requests/);
+    expect(csp).not.toMatch(/upgrade-insecure-requests/);
   });
 
   it("preserves the existing security-header baseline", () => {
