@@ -106,21 +106,24 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
   {
     slug: "murphy-cabinet-beds",
     name: "Murphy Cabinet Beds",
-    description: "Cabinet beds that fold away without hardware in the wall.",
+    description:
+      "Murphy cabinet beds that fold a queen-sized bed away without wall hardware — solid hardwood cabinetry in white, vintage, and brown finishes. Free NC delivery.",
     collectionSlug: "murphy-cabinet-beds",
     image: "https://static.wixstatic.com/media/e04e89_818d75df410a41e1a0721207333bc93d~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
   },
   {
     slug: "platform-beds",
     name: "Platform Beds",
-    description: "Low-profile solid-wood platform beds in twin, full, queen, and king — American-made and built to last.",
+    description:
+      "Low-profile solid-wood platform beds in twin, full, queen, and king. Handcrafted hardwood with slat support — no boxspring needed. 15-year warranty.",
     collectionSlug: "platform-beds",
     image: "https://static.wixstatic.com/media/e04e89_b9d4cf76a1a84bf5bb4821edc53f6df2~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
   },
   {
     slug: "mattresses",
     name: "Mattresses",
-    description: "Futon and bed mattresses — cotton, foam, and innerspring options for any sleep style.",
+    description:
+      "Futon mattresses and bed mattresses in twin, full, queen, and king. American-made foam and innerspring options with comfort guides + 100-night sleep trial.",
     collectionSlug: "mattresses",
     image: "https://static.wixstatic.com/media/e04e89_55ecd0dfe1d5498b8a3f8cb583d5089b~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
     // cfw-75v: featured-row slot for mattresses is intentionally LEFT EMPTY
@@ -140,7 +143,8 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
   {
     slug: "sale",
     name: "Sale",
-    description: "Discounted futons, beds, and mattresses — while supplies last.",
+    description:
+      "Discounted futons, Murphy beds, platform beds, and mattresses from Carolina Futons — handcrafted in NC. Limited-time pricing while supplies last.",
     collectionSlug: "sale",
     sourceSlug: "all-products",
     filter: "on-sale",
@@ -150,7 +154,8 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
   {
     slug: "mattresses-sale",
     name: "Mattresses on Sale",
-    description: "Current mattress promotions.",
+    description:
+      "Current mattress promotions on twin, full, queen, and king sleep surfaces. Discounted futon mattresses, foam, and innerspring — while supplies last.",
     collectionSlug: "mattresses-sale",
     sourceSlug: "mattresses",
     filter: "on-sale",

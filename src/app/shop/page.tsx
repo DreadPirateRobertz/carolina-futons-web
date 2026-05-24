@@ -26,7 +26,8 @@ const CATEGORY_META: Record<string, CategoryMeta> = {
   "mattresses-sale":      { subtitleFallback: "On sale now",     animal: "bear", accent: "#E8C45C" },
 };
 
-const DESCRIPTION = "Futon frames, Murphy cabinet beds, platform beds, and mattresses.";
+const DESCRIPTION =
+  "Handcrafted futon frames, Murphy cabinet beds, platform beds, and mattresses — made in Hendersonville NC since 1991. Free white-glove delivery in-area.";
 
 const OPEN_GRAPH = {
   title: "Shop — Carolina Futons",
