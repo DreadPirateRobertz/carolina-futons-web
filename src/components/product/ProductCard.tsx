@@ -183,17 +183,22 @@ export function ProductCard({
         ) : null}
       </Link>
       {product.slug ? (
-        // Sibling of Link inside m.div so hover-lift carries the button with
-        // the card. bottom-12/right-2 stays within overflow-hidden bounds.
+        // cf-7ofg: anchored top-right under QuickView so the button stays
+        // inside the aspect-square image area regardless of how tall the
+        // card's text section grows. The prior `bottom-12 right-2` anchor
+        // measured from card bottom, so cards with extra rows (badges,
+        // strikethrough price, swatch row) pushed bottom-12 UP into the
+        // <h2> title — Stilgar 2026-05-23 'compare overlaid on titles'.
+        //
+        // QuickView sits at top-2 (8px). Compare button is ~30px tall,
+        // so top-12 (48px) places it ~10px below QuickView with no
+        // overlap and a stable position relative to the image.
         //
         // cf-id20: hide on fine-pointer (mouse) devices until the card is
-        // hovered or focus-within. Stilgar reported the corner buttons
-        // floating on top of page content during PLP scroll. On touch
-        // devices (pointer: coarse) the buttons stay always-visible because
-        // there is no hover affordance to discover them otherwise.
-        // focus-within keeps keyboard navigation usable: tabbing into the
-        // card surfaces both buttons.
-        <div className="absolute bottom-12 right-2 z-10 pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-150 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100">
+        // hovered or focus-within. On touch devices the buttons stay
+        // always-visible because there's no hover affordance. focus-within
+        // keeps keyboard navigation usable.
+        <div className="absolute right-2 top-12 z-10 pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-150 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100">
           <AddToCompareButton slug={product.slug} />
         </div>
       ) : null}
