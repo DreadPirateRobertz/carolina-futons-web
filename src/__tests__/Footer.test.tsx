@@ -192,6 +192,39 @@ describe("Footer — Phase 3 rebrand", () => {
     }
   });
 
+  // cf-nt4g: footer social icon links were icon-only and relied on a child
+  // SVG's role+aria-label for their accessible name — uneven across screen
+  // readers and a double-announce risk. The fix puts the accessible name
+  // directly on the <a> via aria-label and makes the inner SVG aria-hidden,
+  // matching the cfw-eqk Phone/Mail icon pattern. These specs lock the
+  // single-name-source contract so a future refactor can't silently regress.
+  it("puts aria-label directly on each social <a> (cf-nt4g)", () => {
+    render(<Footer />);
+    for (const social of FOOTER_SOCIALS) {
+      // Query by aria-label rather than by accessible-name regex so we are
+      // explicitly asserting the attribute is on the anchor, not inherited
+      // from descendants — that's the regression we're locking out.
+      const link = screen.getByRole("link", { name: social.name });
+      expect(link.tagName).toBe("A");
+      expect(link).toHaveAttribute("aria-label", social.name);
+    }
+  });
+
+  it("renders each social icon SVG as decorative (aria-hidden, no role=img) (cf-nt4g)", () => {
+    render(<Footer />);
+    for (const social of FOOTER_SOCIALS) {
+      const link = screen.getByRole("link", { name: social.name });
+      const svg = link.querySelector("svg");
+      expect(svg).not.toBeNull();
+      // Single labeling source: parent link owns the name; inner SVG is
+      // decorative. Without this, screen readers may announce the social
+      // name twice ("Facebook Facebook, link").
+      expect(svg).toHaveAttribute("aria-hidden", "true");
+      expect(svg).not.toHaveAttribute("role", "img");
+      expect(svg).not.toHaveAttribute("aria-label");
+    }
+  });
+
   it("overrides social hrefs when socialUrls prop is provided (cfw-66o.7)", () => {
     render(
       <Footer
