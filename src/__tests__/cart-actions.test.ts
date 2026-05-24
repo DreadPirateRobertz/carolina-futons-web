@@ -143,6 +143,30 @@ describe("cart server actions", () => {
       expect(result).toEqual({ ok: false, error: "Wix down" });
       expect(logWixFailure).toHaveBeenCalledWith("cart", "removeItemAction", err);
     });
+
+    // cf-ei7c: paired fixture short-circuit mirroring addItemAction (cf-f9o1)
+    // and applyCouponAction (cf-no2d). Now that CartProvider's
+    // removeLineAndPersist actually calls this action, fixture-mode builds
+    // need the action to short-circuit so the optimistic local removal
+    // stays put instead of triggering an unrelated rollback when Wix
+    // rejects the unknown fixture lineItemId.
+    it("short-circuits in fixture mode without calling Wix (cf-ei7c)", async () => {
+      const prev = process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS;
+      process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS = "1";
+      try {
+        const { removeItemAction } = await import("@/app/actions/cart");
+        const result = await removeItemAction("li1");
+        expect(result).toEqual({ ok: true, cart: null });
+        expect(removeFromCart).not.toHaveBeenCalled();
+        expect(logWixFailure).not.toHaveBeenCalled();
+      } finally {
+        if (prev === undefined) {
+          delete process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS;
+        } else {
+          process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS = prev;
+        }
+      }
+    });
   });
 
   describe("updateQuantityAction", () => {

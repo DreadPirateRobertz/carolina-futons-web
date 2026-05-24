@@ -61,6 +61,14 @@ export async function removeItemAction(
   lineItemId: string,
 ): Promise<CartActionResult> {
   if (!lineItemId) return { ok: false, error: "Missing lineItemId" };
+  // cf-ei7c: fixture-mode short-circuit paired to addItemAction (cf-f9o1).
+  // In NEXT_PUBLIC_USE_FIXTURE_PRODUCTS=1 builds the optimistic local
+  // remove stays put; we don't try to hit Wix with a fixture lineItemId
+  // that doesn't exist on the server (would trigger an unrelated
+  // rollback). cart:null is fine because the client already removed the
+  // line.
+  if (process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS === "1")
+    return { ok: true, cart: null };
   try {
     const cart = await removeFromCart([lineItemId]);
     syncCartSession(cart);

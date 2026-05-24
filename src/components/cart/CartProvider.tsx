@@ -27,6 +27,8 @@ import {
   loadCartFromStorage,
   saveCartToStorage,
 } from "@/lib/cart/cart-storage";
+import { removeItemAction } from "@/app/actions/cart";
+import { logError } from "@/lib/observability/log";
 
 type CartContextValue = {
   state: CartState;
@@ -42,6 +44,14 @@ type CartContextValue = {
   dispatch: (action: CartAction) => void;
   addLine: (line: CartLineItem) => void;
   removeLine: (id: string) => void;
+  // cf-ei7c: optimistic remove with server persistence + rollback on
+  // failure. Use this from user-facing surfaces (CartDrawer, /cart page).
+  // The plain removeLine() above stays local-only for AddToCartButton's
+  // failure-rollback path (the server never received that add so calling
+  // removeItemAction would 404).
+  removeLineAndPersist: (
+    id: string,
+  ) => Promise<{ ok: true } | { ok: false; error: string }>;
   setQuantity: (id: string, quantity: number) => void;
   clear: () => void;
   setAppliedCoupon: (code: string, discountCents: number) => void;
@@ -85,6 +95,43 @@ export function CartProvider({ children }: { children: ReactNode }) {
     (id: string) => dispatch({ type: "remove", id }),
     [],
   );
+  // cf-ei7c: optimistic-update-with-rollback for line removal, mirroring
+  // AddToCartButton's pattern (cf-3qt.2.3). Capture the line BEFORE the
+  // local dispatch so we still have it for rollback after the optimistic
+  // removal; reading state inside this callback would be stale due to
+  // useReducer's snapshot semantics.
+  const removeLineAndPersist = useCallback(
+    async (
+      id: string,
+    ): Promise<{ ok: true } | { ok: false; error: string }> => {
+      const prevLine = state.lines.find((l) => l.id === id);
+      if (!prevLine) {
+        // Already gone (double-click, race). Treat as success — server
+        // remove for an unknown id is a no-op or 404; either way the
+        // local state matches the desired end state.
+        return { ok: true };
+      }
+      dispatch({ type: "remove", id });
+      setPendingWrites((n) => n + 1);
+      try {
+        const result = await removeItemAction(id);
+        if (!result.ok) {
+          dispatch({ type: "add", line: prevLine });
+          logError("CartProvider", "removeItemAction failed", result.error);
+          return { ok: false, error: result.error };
+        }
+        return { ok: true };
+      } catch (err) {
+        dispatch({ type: "add", line: prevLine });
+        const message = err instanceof Error ? err.message : "Unknown cart error";
+        logError("CartProvider", "removeItemAction transport error", err);
+        return { ok: false, error: message };
+      } finally {
+        setPendingWrites((n) => Math.max(0, n - 1));
+      }
+    },
+    [state.lines],
+  );
   const setQuantity = useCallback(
     (id: string, quantity: number) =>
       dispatch({ type: "setQuantity", id, quantity }),
@@ -124,6 +171,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       dispatch,
       addLine,
       removeLine,
+      removeLineAndPersist,
       setQuantity,
       clear,
       setAppliedCoupon,
@@ -131,7 +179,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       beginCartWrite,
       endCartWrite,
     }),
-    [state, isOpen, pendingWrites, openCart, closeCart, addLine, removeLine, setQuantity, clear, setAppliedCoupon, clearAppliedCoupon, beginCartWrite, endCartWrite],
+    [state, isOpen, pendingWrites, openCart, closeCart, addLine, removeLine, removeLineAndPersist, setQuantity, clear, setAppliedCoupon, clearAppliedCoupon, beginCartWrite, endCartWrite],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

@@ -34,7 +34,14 @@ function CheckoutErrorBanner() {
 }
 
 export default function CartPage() {
-  const { state, itemCount, subtotalCents, isCartPending, removeLine, setQuantity } = useCart();
+  const {
+    state,
+    itemCount,
+    subtotalCents,
+    isCartPending,
+    removeLineAndPersist,
+    setQuantity,
+  } = useCart();
   const searchParams = useSearchParams();
   const showCheckoutError = searchParams.get("checkout_error") === "1";
 
@@ -167,7 +174,13 @@ export default function CartPage() {
                   <button
                     type="button"
                     aria-label={`Remove ${line.productName}`}
-                    onClick={() => removeLine(line.id)}
+                    // cf-ei7c: persist removal to Wix so a reload doesn't
+                    // resurrect the line from the server cart. Errors are
+                    // already logged + the optimistic remove is rolled back
+                    // inside the provider; no toast surface here yet.
+                    onClick={() => {
+                      void removeLineAndPersist(line.id);
+                    }}
                     className="flex h-11 w-11 items-center justify-center rounded-md text-cf-charcoal/70 transition-colors hover:bg-cf-sand hover:text-cf-error focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-offset-2"
                   >
                     <Trash2 className="size-4" aria-hidden="true" />

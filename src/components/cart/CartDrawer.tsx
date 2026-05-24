@@ -30,7 +30,7 @@ export function CartDrawer() {
     isOpen,
     isCartPending,
     setOpen,
-    removeLine,
+    removeLineAndPersist,
     setQuantity,
   } = useCart();
 
@@ -150,7 +150,13 @@ export function CartDrawer() {
                         />
                         <button
                           type="button"
-                          onClick={() => removeLine(line.id)}
+                          // cf-ei7c: persist to Wix so the removal survives
+                          // a page reload (CartHydrator would otherwise pull
+                          // the un-removed server cart back in). Provider
+                          // owns the rollback + logging.
+                          onClick={() => {
+                            void removeLineAndPersist(line.id);
+                          }}
                           aria-label={`Remove ${line.productName} from cart`}
                           className="text-sm text-cf-espresso/70 underline-offset-4 hover:text-cf-error hover:underline focus-visible:outline-none focus-visible:text-cf-error focus-visible:underline"
                         >
