@@ -123,6 +123,13 @@ describe("Light mode — interactive elements (links, CTAs)", () => {
     const ratio = contrastRatio(L.cta, L.white);
     expect(ratio).toBeGreaterThanOrEqual(AA_NORMAL);
   });
+
+  // cf-0gjo: hero CTA button uses bg-cf-cta not coral (#E8845C which was 2.66:1).
+  // white-on-cf-cta at 5.26:1 passes WCAG AA. This test guards the fix from regressing.
+  it("white text on cf-cta button (hero CTA) meets WCAG AA normal text (cf-0gjo)", () => {
+    const ratio = contrastRatio(L.white, L.cta);
+    expect(ratio).toBeGreaterThanOrEqual(AA_NORMAL);
+  });
 });
 
 describe("Light mode — muted foreground", () => {

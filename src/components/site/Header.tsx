@@ -285,12 +285,12 @@ export function Header({ announcementBar }: HeaderProps = {}) {
               <Link
                 href="/shop"
                 className={[
-                  // v9 orange CTA pill — coral border + warm fill on hover so
-                  // the Browse action pops against the bear illustration.
+                  // cf-0gjo: coral (#E8845C) on white was 2.66:1 — fails WCAG AA.
+                  // Switched to cf-cta (#3e6b7e, 5.26:1 on white) to pass AA.
                   "ml-2 hidden items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold uppercase tracking-widest transition-colors md:inline-flex",
                   scrolled
-                    ? "border-[#E8845C] bg-[#E8845C] text-white hover:bg-[#B8523A] hover:border-[#B8523A]"
-                    : "border-white bg-white/10 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] hover:bg-[#E8845C] hover:border-[#E8845C]",
+                    ? "border-cf-cta bg-cf-cta text-white hover:bg-cf-cta-hover hover:border-cf-cta-hover"
+                    : "border-white bg-white/10 text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] hover:bg-cf-cta hover:border-cf-cta",
                 ]
                   .filter(Boolean)
                   .join(" ")}
@@ -344,7 +344,7 @@ export function Header({ announcementBar }: HeaderProps = {}) {
               </p>
               <Link
                 href="/shop/futon-frames"
-                className="mt-8 inline-flex items-center gap-1.5 rounded-full bg-[#E8845C] px-10 py-4 text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-[#B8523A] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
+                className="mt-8 inline-flex items-center gap-1.5 rounded-full bg-cf-cta px-10 py-4 text-sm font-semibold uppercase tracking-widest text-white transition-colors hover:bg-cf-cta-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-transparent"
               >
                 Shop Collection <span aria-hidden="true">→</span>
               </Link>
