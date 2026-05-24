@@ -10,6 +10,7 @@ import { describe, it, expect } from "vitest";
 import {
   PLATFORM_COLORS,
   PLATFORM_NAMES,
+  PLATFORM_TEXT_COLORS,
   SOCIAL_EMBEDS,
   type SocialPlatform,
 } from "@/lib/social-embeds";
@@ -107,5 +108,32 @@ describe("PLATFORM_COLORS — placeholder accent hex codes", () => {
 
   it.each(PLATFORMS)("%s color is a 6-digit #RRGGBB hex", (p) => {
     expect(PLATFORM_COLORS[p]).toMatch(/^#[0-9A-Fa-f]{6}$/);
+  });
+});
+
+// cfw-80gx — AA-compliant text variant of each brand color, used for the
+// "Visit us on {Platform}" link inside the consent placeholder. Brand
+// PLATFORM_COLORS stay as-is for borders/backgrounds (where contrast
+// rules don't apply); PLATFORM_TEXT_COLORS is the per-platform accessible
+// text shade. Instagram's #E1306C measured 4.1:1 on cf-cream — fails AA;
+// the accessible variant #C01757 clears 4.5:1.
+describe("PLATFORM_TEXT_COLORS — AA-compliant text variants (cfw-80gx)", () => {
+  it("has exactly the 3 SocialPlatform keys", () => {
+    expect(Object.keys(PLATFORM_TEXT_COLORS).sort()).toEqual(
+      [...PLATFORMS].sort(),
+    );
+  });
+
+  it.each(PLATFORMS)("%s text-color is a 6-digit #RRGGBB hex", (p) => {
+    expect(PLATFORM_TEXT_COLORS[p]).toMatch(/^#[0-9A-Fa-f]{6}$/);
+  });
+
+  it("instagram text color is the AA-darkened variant, NOT the brand #E1306C", () => {
+    // The brand pink (#E1306C) renders 4.1:1 on bg-cf-sand/40 (#f8f9f7 area)
+    // — under WCAG AA 1.4.3's 4.5:1 floor for small text. Darken to #C01757
+    // (or any token that clears 4.5:1) so the placeholder link is readable
+    // while the surrounding border accent stays brand-bright.
+    expect(PLATFORM_TEXT_COLORS.instagram.toLowerCase()).not.toBe("#e1306c");
+    expect(PLATFORM_TEXT_COLORS.instagram.toLowerCase()).toBe("#c01757");
   });
 });

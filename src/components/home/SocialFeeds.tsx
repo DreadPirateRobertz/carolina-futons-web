@@ -11,6 +11,7 @@ import {
   SOCIAL_EMBEDS,
   PLATFORM_NAMES,
   PLATFORM_COLORS,
+  PLATFORM_TEXT_COLORS,
   type SocialEmbed,
 } from "@/lib/social-embeds";
 import {
@@ -53,12 +54,18 @@ function getConsentServerSnapshot(): boolean {
 // ── Sub-components ───────────────────────────────────────────────────────────
 
 function Placeholder({ embed }: { embed: SocialEmbed }) {
-  const color = PLATFORM_COLORS[embed.platform];
+  const accentColor = PLATFORM_COLORS[embed.platform];
+  // cfw-80gx: the link's color goes through the AA-compliant text variant,
+  // not the brand color used for the top border. IG brand pink (#E1306C)
+  // measures 4.1:1 on this placeholder's bg-cf-sand/40 — fails AA 1.4.3.
+  // PLATFORM_TEXT_COLORS keeps the brand intent (darker IG pink) while
+  // clearing the 4.5:1 floor for small text.
+  const textColor = PLATFORM_TEXT_COLORS[embed.platform];
   return (
     <div
       data-slot={`social-feed-placeholder-${embed.platform}`}
       className="flex flex-col items-center justify-center gap-3 rounded-lg border border-cf-divider bg-cf-sand/40 text-center"
-      style={{ height: embed.height, borderTopColor: color, borderTopWidth: 3 }}
+      style={{ height: embed.height, borderTopColor: accentColor, borderTopWidth: 3 }}
     >
       <p className="text-sm text-cf-charcoal/70">
         Accept cookies to load the {PLATFORM_NAMES[embed.platform]} embed.
@@ -68,7 +75,7 @@ function Placeholder({ embed }: { embed: SocialEmbed }) {
         target="_blank"
         rel="noopener noreferrer"
         className="text-sm font-medium underline underline-offset-2"
-        style={{ color }}
+        style={{ color: textColor }}
       >
         Visit us on {PLATFORM_NAMES[embed.platform]} →
       </a>
