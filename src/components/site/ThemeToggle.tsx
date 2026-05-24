@@ -5,12 +5,25 @@ import { Sun, Moon } from "lucide-react";
 import { STORAGE_KEY } from "@/lib/themeInitScript";
 
 export function ThemeToggle() {
-  // Track dark state in JS so aria-label reflects current mode.
-  // Seeds false (light) on SSR; useEffect corrects to DOM truth after hydration.
-  const [dark, setDark] = useState(false);
+  // cf-3u3w — lazy `useState` initializer reads DOM truth at mount time
+  // when `document` is defined, so we don't need a synchronous
+  // `setDark(...)` at the top of the effect body (which tripped
+  // `react-hooks/set-state-in-effect` on every PR's lint job — the
+  // cf-t78j regression that blocked the whole merge queue). The
+  // MutationObserver callback below still calls `setDark` later, but
+  // that's an async-deferred invocation (fired by the observer on
+  // subsequent class mutations), not a synchronous in-effect cascade
+  // — the lint rule only flags the top-level sync case.
+  // SSR-safe: `typeof document` guard returns `false` (light) on the
+  // server, matching the pre-fix seed; the inline THEME_INIT_SCRIPT
+  // still applies `.dark` before hydration when needed.
+  const [dark, setDark] = useState(() =>
+    typeof document !== "undefined"
+      ? document.documentElement.classList.contains("dark")
+      : false,
+  );
 
   useEffect(() => {
-    setDark(document.documentElement.classList.contains("dark"));
     const observer = new MutationObserver(() => {
       setDark(document.documentElement.classList.contains("dark"));
     });
