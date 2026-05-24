@@ -61,7 +61,7 @@ describe("AddToCartButton", () => {
       />,
     );
     await userEvent.click(
-      screen.getByRole("button", { name: /add to cart/i }),
+      screen.getByRole("button", { name: /add.*to cart/i }),
     );
     expect(addLine).toHaveBeenCalledWith({
       id: "p1:v1",
@@ -224,18 +224,18 @@ describe("AddToCartButton", () => {
       new Promise<{ ok: true; cart: null }>((r) => { resolveAdd = r; }),
     );
     render(<AddToCartButton {...baseProps} />);
-    await userEvent.click(screen.getByRole("button", { name: /add to cart/i }));
+    await userEvent.click(screen.getByRole("button", { name: /add.*to cart/i }));
     expect(beginCartWrite).toHaveBeenCalledOnce();
     expect(endCartWrite).not.toHaveBeenCalled();
     resolveAdd({ ok: true, cart: null });
-    await screen.findByRole("button", { name: /add to cart/i });
+    await screen.findByRole("button", { name: /add.*to cart/i });
     expect(endCartWrite).toHaveBeenCalledOnce();
   });
 
   it("calls endCartWrite even when addItemAction rejects", async () => {
     addItemAction.mockRejectedValueOnce(new Error("network failure"));
     render(<AddToCartButton {...baseProps} />);
-    await userEvent.click(screen.getByRole("button", { name: /add to cart/i }));
+    await userEvent.click(screen.getByRole("button", { name: /add.*to cart/i }));
     await vi.waitFor(() => expect(endCartWrite).toHaveBeenCalledOnce());
   });
 });

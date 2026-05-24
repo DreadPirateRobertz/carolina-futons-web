@@ -56,6 +56,8 @@ export function AddToCartButton({
 
   const isDisabled = disabled || pending || !productId || quantity < 1;
   const label = pending ? "Adding…" : "Add to cart";
+  const productContext = variantLabel ? `${productName} — ${variantLabel}` : productName;
+  const ariaLabel = pending ? `Adding ${productContext} to cart` : `Add ${productContext} to cart`;
 
   async function handleClick() {
     if (isDisabled) return;
@@ -125,6 +127,7 @@ export function AddToCartButton({
         onClick={handleClick}
         disabled={isDisabled}
         aria-disabled={isDisabled}
+        aria-label={ariaLabel}
         aria-describedby={
           disabledReason || error ? "add-to-cart-status" : undefined
         }
