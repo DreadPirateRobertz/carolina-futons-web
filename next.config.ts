@@ -216,6 +216,11 @@ const nextConfig: NextConfig = {
 
       // Style Quiz Wix page used "blank" page template with slug /blank-1.
       { source: "/blank-1", destination: "/style-quiz", permanent: true },
+
+      // cfw-y17d — /our-story predates cf-3qt migration; content lives at /about.
+      // Using next.config here (not permanentRedirect() in page component) so
+      // crawlers see a real HTTP 308 with Location header, not a 200 + RSC template.
+      { source: "/our-story", destination: "/about", permanent: true },
     ];
   },
 };
