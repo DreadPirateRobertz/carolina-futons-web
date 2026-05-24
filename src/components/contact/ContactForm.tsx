@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId } from "react";
+import { useActionState, useId, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { sendContactForm } from "@/app/contact/actions";
@@ -31,6 +31,11 @@ const EMPTY_VALUES: ContactRequest = {
   message: "",
   sizeOfInterest: undefined,
 };
+
+// cfw-sm5y — per-field error UX parity with AccountSignIn (PR #997).
+// The keys we auto-clear on edit. Matches the per-field error UI below
+// (phone + sizeOfInterest have no inline error <p>, so they don't appear).
+type DismissibleField = "name" | "email" | "subject" | "message";
 
 function errorsFrom(state: ContactActionState): ContactErrors {
   return state.status === "error" ? state.errors : {};
@@ -79,6 +84,35 @@ export function ContactForm({ subjectPrefix }: ContactFormProps = {}) {
   const subjectId = useId();
   const messageId = useId();
 
+  // cfw-sm5y — auto-clear stale per-field errors the moment the user
+  // begins correcting input, mirroring AccountSignIn post-#997. The form
+  // is uncontrolled (defaultValue + Server Action), so server errors are
+  // the source of truth; we layer a local "dismissed" Set on top and
+  // mask the field's error once the user starts editing. The set is
+  // reset whenever a new server response arrives (identity check on
+  // `state`) so a fresh submit re-surfaces fields the user didn't fix.
+  // This pattern (conditionally calling setState during render to reset
+  // derived state on a prop/value change) is the React-docs-recommended
+  // alternative to setState-in-useEffect — important because cfw lint
+  // bans setState in useEffect bodies.
+  const [dismissed, setDismissed] = useState<Set<DismissibleField>>(
+    () => new Set(),
+  );
+  const [prevState, setPrevState] = useState(state);
+  if (prevState !== state) {
+    setPrevState(state);
+    setDismissed(new Set());
+  }
+
+  function dismissError(field: DismissibleField) {
+    setDismissed((prev) => {
+      if (prev.has(field)) return prev;
+      const next = new Set(prev);
+      next.add(field);
+      return next;
+    });
+  }
+
   if (state.status === "success") {
     return (
       <div
@@ -97,14 +131,32 @@ export function ContactForm({ subjectPrefix }: ContactFormProps = {}) {
     );
   }
 
-  const errors = errorsFrom(state);
+  const rawErrors = errorsFrom(state);
   const values = valuesFrom(state);
   const transportError = transportErrorFrom(state);
 
+  // Apply the dismissed mask so the UI hides errors the user has started
+  // correcting. Server `rawErrors` stays unchanged underneath — on the
+  // next submit, the server validates fresh and either repopulates the
+  // error or clears it.
+  const errors: ContactErrors = {
+    name: dismissed.has("name") ? undefined : rawErrors.name,
+    email: dismissed.has("email") ? undefined : rawErrors.email,
+    subject: dismissed.has("subject") ? undefined : rawErrors.subject,
+    message: dismissed.has("message") ? undefined : rawErrors.message,
+    phone: rawErrors.phone,
+    sizeOfInterest: rawErrors.sizeOfInterest,
+  };
+
   const labelClass = "block text-sm font-medium tracking-tight text-cf-ink";
   const inputClass =
-    "mt-2 block w-full rounded-md border border-cf-divider bg-white px-3 py-2 text-sm text-cf-ink shadow-sm focus:border-cf-cta focus:outline-none focus:ring-1 focus:ring-cf-cta";
-  const errorClass = "mt-1 text-xs text-red-700";
+    "mt-2 block w-full rounded-md border border-cf-divider bg-white px-3 py-2 text-sm text-cf-ink shadow-sm transition-[border-color,box-shadow] duration-150 focus:border-cf-cta focus:outline-none focus:ring-2 focus:ring-cf-cta/60 aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/40";
+  // cfw-sm5y — motion-safe fade+slide-in on error appearance via
+  // tw-animate-css utilities. `motion-safe:` defers to
+  // prefers-reduced-motion users: they see the message instantly
+  // without animation, no jank.
+  const errorClass =
+    "mt-1 text-xs text-red-700 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-150";
 
   return (
     <form
@@ -123,13 +175,19 @@ export function ContactForm({ subjectPrefix }: ContactFormProps = {}) {
           type="text"
           autoComplete="name"
           defaultValue={values.name}
+          onChange={() => dismissError("name")}
           className={inputClass}
           aria-invalid={errors.name ? true : undefined}
           aria-describedby={errors.name ? `${nameId}-error` : undefined}
           required
         />
         {errors.name ? (
-          <p id={`${nameId}-error`} className={errorClass} role="alert">
+          <p
+            id={`${nameId}-error`}
+            data-testid="contact-form-name-error"
+            className={errorClass}
+            role="alert"
+          >
             {errors.name}
           </p>
         ) : null}
@@ -145,13 +203,19 @@ export function ContactForm({ subjectPrefix }: ContactFormProps = {}) {
           type="email"
           autoComplete="email"
           defaultValue={values.email}
+          onChange={() => dismissError("email")}
           className={inputClass}
           aria-invalid={errors.email ? true : undefined}
           aria-describedby={errors.email ? `${emailId}-error` : undefined}
           required
         />
         {errors.email ? (
-          <p id={`${emailId}-error`} className={errorClass} role="alert">
+          <p
+            id={`${emailId}-error`}
+            data-testid="contact-form-email-error"
+            className={errorClass}
+            role="alert"
+          >
             {errors.email}
           </p>
         ) : null}
@@ -201,13 +265,19 @@ export function ContactForm({ subjectPrefix }: ContactFormProps = {}) {
           name="subject"
           type="text"
           defaultValue={values.subject || subjectPrefix || ""}
+          onChange={() => dismissError("subject")}
           className={inputClass}
           aria-invalid={errors.subject ? true : undefined}
           aria-describedby={errors.subject ? `${subjectId}-error` : undefined}
           required
         />
         {errors.subject ? (
-          <p id={`${subjectId}-error`} className={errorClass} role="alert">
+          <p
+            id={`${subjectId}-error`}
+            data-testid="contact-form-subject-error"
+            className={errorClass}
+            role="alert"
+          >
             {errors.subject}
           </p>
         ) : null}
@@ -222,13 +292,19 @@ export function ContactForm({ subjectPrefix }: ContactFormProps = {}) {
           name="message"
           rows={6}
           defaultValue={values.message}
+          onChange={() => dismissError("message")}
           className={inputClass}
           aria-invalid={errors.message ? true : undefined}
           aria-describedby={errors.message ? `${messageId}-error` : undefined}
           required
         />
         {errors.message ? (
-          <p id={`${messageId}-error`} className={errorClass} role="alert">
+          <p
+            id={`${messageId}-error`}
+            data-testid="contact-form-message-error"
+            className={errorClass}
+            role="alert"
+          >
             {errors.message}
           </p>
         ) : null}
