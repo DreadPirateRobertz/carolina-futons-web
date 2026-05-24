@@ -14,9 +14,11 @@ const STATIC_PATHS = [
   "/",
   "/shop",
   "/about",
+  "/our-story",
   "/contact",
   "/shipping",
   "/returns",
+  "/refund-policy",
   "/warranty",
   "/blog",
   "/press",
@@ -34,6 +36,15 @@ const STATIC_PATHS = [
   "/getting-it-home",
   "/videos",
   "/sustainability",
+  // Discovery and engagement surfaces.
+  "/futon-sommelier",
+  "/community-gallery",
+  "/bundle",
+  "/spring-sale",
+  // Commerce surfaces.
+  "/gift-cards",
+  "/gift-registry",
+  // Explicitly excluded (noindex): /compare /spin /survey /style-quiz /registry /referral
 ] as const;
 
 // cfw-upa: Wix queryProducts() caps .limit() at 100 per call. The previous

@@ -48,9 +48,11 @@ describe("sitemap()", () => {
       "/",
       "/shop",
       "/about",
+      "/our-story",
       "/contact",
       "/shipping",
       "/returns",
+      "/refund-policy",
       "/warranty",
       "/blog",
       "/press",
@@ -65,6 +67,12 @@ describe("sitemap()", () => {
       "/getting-it-home",
       "/videos",
       "/sustainability",
+      "/futon-sommelier",
+      "/community-gallery",
+      "/bundle",
+      "/spring-sale",
+      "/gift-cards",
+      "/gift-registry",
     ].map((p) => `https://www.carolinafutons.com${p}`);
     for (const url of expected) {
       expect(urls).toContain(url);
