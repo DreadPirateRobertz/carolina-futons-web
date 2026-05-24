@@ -175,4 +175,22 @@ describe("AppDownloadBanner", () => {
       await waitFor(() => expect(getPromoRegion()).toBeInTheDocument());
     });
   });
+
+  describe("PWA prompt conflict suppression (cf-bk6m)", () => {
+    it("hides when beforeinstallprompt fires — defers to PwaInstallBanner", async () => {
+      render(<AppDownloadBanner />);
+      await waitFor(() => expect(getPromoRegion()).toBeInTheDocument());
+      fireEvent(window, new Event("beforeinstallprompt"));
+      await waitFor(() => expect(queryPromoRegion()).toBeNull());
+    });
+
+    it("re-shows when appinstalled fires after PWA suppression", async () => {
+      render(<AppDownloadBanner />);
+      await waitFor(() => expect(getPromoRegion()).toBeInTheDocument());
+      fireEvent(window, new Event("beforeinstallprompt"));
+      await waitFor(() => expect(queryPromoRegion()).toBeNull());
+      fireEvent(window, new Event("appinstalled"));
+      await waitFor(() => expect(getPromoRegion()).toBeInTheDocument());
+    });
+  });
 });

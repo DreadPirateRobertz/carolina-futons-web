@@ -20,12 +20,27 @@ function isDismissed(): boolean {
 
 export function AppDownloadBanner() {
   const [visible, setVisible] = useState(false);
+  // cf-bk6m: suppress when the browser captures beforeinstallprompt (PWA
+  // installable) — PwaInstallBanner handles that surface. Showing both
+  // simultaneously wastes ~150px of mobile viewport and splits intent.
+  const [hasPwaPrompt, setHasPwaPrompt] = useState(false);
 
   useEffect(() => {
     const id = setTimeout(() => {
       if (!isDismissed()) setVisible(true);
     }, 0);
     return () => clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    const onBeforeInstall = () => setHasPwaPrompt(true);
+    const onInstalled = () => setHasPwaPrompt(false);
+    window.addEventListener("beforeinstallprompt", onBeforeInstall);
+    window.addEventListener("appinstalled", onInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstall);
+      window.removeEventListener("appinstalled", onInstalled);
+    };
   }, []);
 
   function dismiss() {
@@ -37,7 +52,7 @@ export function AppDownloadBanner() {
     }
   }
 
-  if (!visible) return null;
+  if (!visible || hasPwaPrompt) return null;
 
   return (
     <div
