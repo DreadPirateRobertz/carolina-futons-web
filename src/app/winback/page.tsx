@@ -14,6 +14,7 @@ export const metadata: Metadata = {
     title: "We miss you — Carolina Futons",
     description:
       "American-made comfort from Hendersonville, NC. Come see what's new.",
+    url: "/winback",
   },
 };
 

@@ -12,6 +12,7 @@ const DESCRIPTION =
 const OPEN_GRAPH = {
   title: TITLE,
   description: DESCRIPTION,
+  url: "/blog",
   images: [DEFAULT_OG_IMAGE],
 };
 

@@ -21,6 +21,7 @@ const ABOUT_DESCRIPTION =
 const OG = {
   title: "About — Carolina Futons",
   description: ABOUT_DESCRIPTION,
+  url: "/about",
   images: [DEFAULT_OG_IMAGE],
 };
 

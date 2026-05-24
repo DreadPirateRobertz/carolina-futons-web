@@ -16,6 +16,7 @@ const DESCRIPTION =
 const OG = {
   title: TITLE,
   description: DESCRIPTION,
+  url: "/privacy",
   images: [DEFAULT_OG_IMAGE],
 };
 

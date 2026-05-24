@@ -10,6 +10,7 @@ const DESCRIPTION =
 const OG = {
   title: TITLE,
   description: DESCRIPTION,
+  url: "/terms",
   images: [DEFAULT_OG_IMAGE],
 };
 

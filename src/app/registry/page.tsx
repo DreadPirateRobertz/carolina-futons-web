@@ -17,6 +17,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Gift Registry — Carolina Futons",
     description: "Create and share a gift registry for any occasion.",
+    url: "/registry",
     images: [DEFAULT_OG_IMAGE],
   },
   robots: { index: false },

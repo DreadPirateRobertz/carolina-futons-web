@@ -11,6 +11,7 @@ const DESCRIPTION =
 const OG = {
   title: "Gift Cards — Carolina Futons",
   description: DESCRIPTION,
+  url: "/gift-cards",
   images: [DEFAULT_OG_IMAGE],
 };
 

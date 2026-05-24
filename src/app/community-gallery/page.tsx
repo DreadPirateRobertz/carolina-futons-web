@@ -18,6 +18,7 @@ const DESCRIPTION =
 const OG = {
   title: TITLE,
   description: DESCRIPTION,
+  url: "/community-gallery",
   images: [DEFAULT_OG_IMAGE],
 };
 

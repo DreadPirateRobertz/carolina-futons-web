@@ -78,6 +78,7 @@ export const metadata: Metadata = {
     siteName: "Carolina Futons",
     type: "website",
     locale: "en_US",
+    url: resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL),
     images: [DEFAULT_OG_IMAGE],
   },
   twitter: {

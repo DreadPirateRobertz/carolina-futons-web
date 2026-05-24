@@ -15,6 +15,7 @@ const DESCRIPTION =
 const OG = {
   title: TITLE,
   description: DESCRIPTION,
+  url: "/referral",
   images: [DEFAULT_OG_IMAGE],
 };
 

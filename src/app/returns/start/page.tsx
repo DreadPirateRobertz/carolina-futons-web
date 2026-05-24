@@ -25,6 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
+    url: "/returns/start",
     images: [DEFAULT_OG_IMAGE],
   },
 };

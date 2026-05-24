@@ -12,6 +12,7 @@ const DESCRIPTION =
 const OPEN_GRAPH = {
   title: TITLE,
   description: DESCRIPTION,
+  url: "/returns",
   images: [DEFAULT_OG_IMAGE],
 };
 

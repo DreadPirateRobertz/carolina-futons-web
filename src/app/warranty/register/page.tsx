@@ -30,6 +30,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
+    url: "/warranty/register",
     images: [DEFAULT_OG_IMAGE],
   },
 };

@@ -22,6 +22,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: TITLE,
     description: DESCRIPTION,
+    url: "/warranty/claim",
     images: [DEFAULT_OG_IMAGE],
   },
 };
