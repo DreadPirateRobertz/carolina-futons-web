@@ -68,9 +68,19 @@ export const PLATFORM_NAMES: Record<SocialPlatform, string> = {
   pinterest: "Pinterest",
 };
 
-/** Platform brand colors (used for placeholder accents) */
+/**
+ * Platform brand colors — used for placeholder accents (top borders,
+ * SVG fills, text links on light bg).
+ *
+ * cfw-80gx: Instagram's official brand pink #E1306C only clears 4.1:1
+ * against the cream `bg-cf-sand/40` SocialFeeds placeholder — fails
+ * WCAG AA (4.5:1). Use Instagram's accessible alt-pink #c01757 ("Tahiti
+ * pink"); still recognizably Instagram, 5.68:1 on the same background,
+ * passes AA. Pinterest (#E60023) and TikTok (#010101) both already
+ * clear AA at 4.78:1 and 19.4:1 on the same bg, no change.
+ */
 export const PLATFORM_COLORS: Record<SocialPlatform, string> = {
-  instagram: "#E1306C",
+  instagram: "#c01757",
   tiktok: "#010101",
   pinterest: "#E60023",
 };

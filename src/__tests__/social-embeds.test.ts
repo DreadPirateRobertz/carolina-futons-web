@@ -108,4 +108,56 @@ describe("PLATFORM_COLORS — placeholder accent hex codes", () => {
   it.each(PLATFORMS)("%s color is a 6-digit #RRGGBB hex", (p) => {
     expect(PLATFORM_COLORS[p]).toMatch(/^#[0-9A-Fa-f]{6}$/);
   });
+
+  // cfw-80gx: each PLATFORM_COLORS value is used as the text color of the
+  // "Visit us on <Platform> →" anchor in SocialFeeds.tsx's Placeholder
+  // component, which renders on the cream `bg-cf-sand/40` panel. axe
+  // surfaced Instagram's brand pink #E1306C at only 4.1:1 — below AA's
+  // 4.5:1 threshold for normal text. Pinterest #E60023 and TikTok #010101
+  // already cleared AA there. This block locks the AA-compliant
+  // replacement in so a future "let's match the official brand pink"
+  // edit has to update this assertion in lockstep (and surface a bead
+  // about choosing a different bg or text size).
+  describe("WCAG AA contrast on bg-cf-sand/40 (cfw-80gx)", () => {
+    // sRGB → relative luminance, per WCAG 2.x §1.4.3.
+    function luminance(hex: string): number {
+      const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex);
+      if (!m) throw new Error(`bad hex: ${hex}`);
+      const channels = [m[1], m[2], m[3]].map((c) => {
+        const s = parseInt(c, 16) / 255;
+        return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+    }
+    function contrast(fg: string, bg: string): number {
+      const a = luminance(fg);
+      const b = luminance(bg);
+      const [hi, lo] = a > b ? [a, b] : [b, a];
+      return (hi + 0.05) / (lo + 0.05);
+    }
+    // Computed color reported by axe for cf-sand at 40% opacity over the
+    // page's effective white bg. Matches the violation message that
+    // surfaced this bead.
+    const PLACEHOLDER_BG = "#f8f9f7";
+
+    it.each(PLATFORMS)(
+      "%s color clears WCAG AA 4.5:1 against the placeholder bg",
+      (p) => {
+        const ratio = contrast(PLATFORM_COLORS[p], PLACEHOLDER_BG);
+        expect(
+          ratio,
+          `${p} (${PLATFORM_COLORS[p]}) on ${PLACEHOLDER_BG} = ${ratio.toFixed(2)}:1`,
+        ).toBeGreaterThanOrEqual(4.5);
+      },
+    );
+
+    it("Instagram is locked to the AA-compliant #c01757, not the failing #E1306C", () => {
+      // Belt-and-suspenders to the generic AA assertion above: if a future
+      // edit picks ANY darker pink that happens to pass the threshold, the
+      // generic test passes; this one forces a conscious decision (update
+      // the assertion + comment + bead) to move off the chosen value.
+      expect(PLATFORM_COLORS.instagram.toLowerCase()).toBe("#c01757");
+      expect(PLATFORM_COLORS.instagram.toLowerCase()).not.toBe("#e1306c");
+    });
+  });
 });
