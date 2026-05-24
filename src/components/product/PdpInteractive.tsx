@@ -21,6 +21,7 @@ import { PdpFabricSwatches } from "@/components/product/PdpFabricSwatches";
 import { PdpInStoreOnlyCta } from "@/components/product/PdpInStoreOnlyCta";
 import { PdpWhiteGlove } from "@/components/product/PdpWhiteGlove";
 import { PdpWishlistButton } from "@/components/product/PdpWishlistButton";
+import { PdpTrustSignals } from "@/components/product/PdpTrustSignals";
 import { VariantPicker } from "@/components/product/VariantPicker";
 
 // cf-u67q: pull below-the-fold PDP affordances behind next/dynamic so they
@@ -360,6 +361,7 @@ export function PdpInteractive({
               />
             </div>
             <AddToCompareButton slug={productSlug} />
+            <PdpTrustSignals />
             <PdpWhiteGlove
               unitPriceCents={whiteGlovePriceCents ?? fallbackPriceCents}
             />
