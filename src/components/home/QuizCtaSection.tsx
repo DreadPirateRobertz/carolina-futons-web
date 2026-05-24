@@ -16,9 +16,17 @@ export function QuizCtaSection() {
           Answer five quick questions and we&apos;ll match you with the frame, mattress,
           and fabric that fits your room, your budget, and how you actually use your futon.
         </p>
+        {/*
+          cf-2ymq: the bg-cf-espresso token flips to a light cream (#f0e4d4)
+          in dark mode — it's documented as "heading accent on dark", not a
+          button bg. White text on cream = ~1:1 contrast, catastrophic AA
+          fail. Lock the bg + hover bg + focus ring to the literal light-mode
+          espresso hex so the CTA stays dark in both modes.
+          WebAIM contrast: #FFFFFF on #3A2518 = 14.34:1 (passes AAA).
+        */}
         <a
           href="/style-quiz"
-          className="mt-2 inline-flex items-center rounded-md bg-cf-espresso px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-cf-espresso/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-espresso focus-visible:ring-offset-2"
+          className="mt-2 inline-flex items-center rounded-md bg-[#3a2518] px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[#3a2518]/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3a2518] focus-visible:ring-offset-2"
         >
           Find your perfect futon
         </a>
