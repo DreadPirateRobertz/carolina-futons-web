@@ -286,7 +286,7 @@ export default async function PlpPage(props: {
   ]);
   const collectionPageSchema = buildCollectionPageSchema({
     name: `${category.name} — Carolina Futons`,
-    description: categoryDescription,
+    description: categoryDescription ? stripHtml(categoryDescription) : undefined,
     canonicalUrl: `${siteUrl}${basePath}`,
     items: displayItems.map((p) => {
       const mainImageUrl = p.media?.mainMedia?.image?.url;
@@ -298,7 +298,7 @@ export default async function PlpPage(props: {
             ? mainImageUrl
             : undefined,
         priceUSD: p.priceData?.price ?? 0,
-        inStock: p.stock?.inStock !== false,
+        inStock: p.stock?.inStock === true,
         canonicalUrl: `${siteUrl}/products/${p.slug}`,
         sku: p.sku ?? p.slug ?? "",
         brand: "Carolina Futons",

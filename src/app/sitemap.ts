@@ -22,6 +22,7 @@ const STATIC_PATHS = [
   "/press",
   // Header sub-nav pages — add here when a new sub-nav destination becomes a permanent 200 route.
   "/design-a-room",
+  "/compare",
   "/guides",
   "/reviews",
   "/visit",
