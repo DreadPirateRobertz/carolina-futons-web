@@ -97,14 +97,15 @@ describe("listPosts", () => {
     expect(posts.map((p) => p.slug)).toEqual(["ok"]);
   });
 
-  it("returns [] and logs when the SDK throws", async () => {
+  it("returns static fallback posts and logs when the SDK throws", async () => {
     queryPosts.mockImplementation(() => {
       throw new Error("Wix down");
     });
 
     const posts = await blog.listPosts();
 
-    expect(posts).toEqual([]);
+    expect(posts.length).toBeGreaterThan(0);
+    expect(posts[0].slug).toBe("best-futons-for-everyday-sleeping");
     expect(logWixFailure).toHaveBeenCalledWith(
       "wix",
       "listPosts",
@@ -138,19 +139,27 @@ describe("listAllPostSlugs", () => {
     expect(slugs).toEqual(["one", "two"]);
   });
 
-  it("returns [] and logs on SDK error", async () => {
+  it("returns static slug fallback and logs on SDK error", async () => {
     queryPosts.mockImplementation(() => {
       throw new Error("boom");
     });
 
     const slugs = await blog.listAllPostSlugs();
 
-    expect(slugs).toEqual([]);
+    expect(slugs.length).toBeGreaterThan(0);
+    expect(slugs[0]).toBe("best-futons-for-everyday-sleeping");
     expect(logWixFailure).toHaveBeenCalledWith(
       "wix",
       "listAllPostSlugs",
       expect.any(Error),
     );
+  });
+
+  it("falls back to static slugs when Wix returns empty array", async () => {
+    queryPosts.mockReturnValue(builderReturning([]));
+    const slugs = await blog.listAllPostSlugs();
+    expect(slugs.length).toBeGreaterThan(0);
+    expect(slugs).toContain("best-futons-for-everyday-sleeping");
   });
 });
 

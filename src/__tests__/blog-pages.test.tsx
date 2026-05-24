@@ -84,6 +84,26 @@ describe("/blog index page", () => {
     ).toBeNull();
   });
 
+  it("renders post list (not 'Coming soon') when listPosts returns static fallback posts on SDK error", async () => {
+    listPosts.mockResolvedValueOnce([
+      {
+        _id: "best-futons-for-everyday-sleeping",
+        slug: "best-futons-for-everyday-sleeping",
+        title: "Best Futons for Everyday Sleeping: A Complete Guide",
+        excerpt: "Yes, you can sleep on a futon every night.",
+        heroImageUrl: null,
+        firstPublishedDate: new Date("2026-01-01"),
+        minutesToRead: 7,
+      },
+    ]);
+    const ui = await BlogPage();
+    render(ui);
+    expect(screen.queryByText(/coming soon/i)).toBeNull();
+    expect(
+      screen.getByRole("link", { name: /best futons for everyday sleeping/i }),
+    ).toBeTruthy();
+  });
+
   it("requests up to 12 posts from the data layer (AC: latest 12)", async () => {
     listPosts.mockResolvedValueOnce([]);
     await BlogPage();
