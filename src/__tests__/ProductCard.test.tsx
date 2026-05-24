@@ -483,14 +483,14 @@ describe("ProductCard — discount strikethrough decimal normalization (cf-6zba)
   });
 });
 
-// cf-7ofg: Compare button was anchored to `bottom-12 right-2` of the card
-// root, so on tall cards (badges + swatch row + strikethrough price) the
-// button landed in the <h2> title row. Fix: aspect-square overlay div
-// anchored top-0/inset-x-0 matches the image zone exactly; Compare sits
-// bottom-2/right-2 inside it, never bleeding into the text section.
-// Accessibility: the overlay must NOT carry aria-hidden="true" — that
-// would hide the interactive Compare button from the screen-reader tree.
-describe("ProductCard — Compare button position fix (cf-7ofg)", () => {
+// cf-7ofg (PR #998): Compare button `bottom-12 right-2` overlapped <h2> on
+// tall cards. Fixed by anchoring an aspect-square overlay to card top-0, so
+// the button's bottom-2/right-2 is relative to the image zone, not the card.
+//
+// cf-7ofg (PR #1008, this PR): PR #998's overlay carried `aria-hidden="true"`,
+// silently hiding AddToCompareButton from the screen-reader tree. Fix: remove
+// aria-hidden; the overlay is layout-only and must not suppress its children.
+describe("ProductCard — Compare overlay a11y fix + positioning contract (cf-7ofg)", () => {
   it("renders the compare overlay with data-slot='compare-overlay'", () => {
     const { container } = render(
       <ProductCard product={buildProduct({ slug: "kingston" })} />,
@@ -499,7 +499,7 @@ describe("ProductCard — Compare button position fix (cf-7ofg)", () => {
     expect(overlay).not.toBeNull();
   });
 
-  it("compare overlay is aspect-square and anchored to card top (not bottom)", () => {
+  it("compare overlay is aspect-square and anchored to card top-0 (not bottom-N)", () => {
     const { container } = render(
       <ProductCard product={buildProduct({ slug: "kingston" })} />,
     );
@@ -507,16 +507,42 @@ describe("ProductCard — Compare button position fix (cf-7ofg)", () => {
     const classes = (overlay?.className ?? "").split(/\s+/);
     expect(classes).toContain("aspect-square");
     expect(classes).toContain("top-0");
-    // must NOT use bottom-N anchoring (the regression we're fixing)
-    expect(classes.some((c) => /^bottom-\d/.test(c))).toBe(false);
+    // Guard against reverting to bottom-N anchor (the PR #998 positioning fix)
+    expect(overlay?.className).not.toMatch(/\bbottom-\d/);
   });
 
-  it("compare overlay does NOT carry aria-hidden (would hide the button from screen readers)", () => {
+  it("compare overlay does NOT carry aria-hidden (the PR #1008 regression guard)", () => {
     const { container } = render(
       <ProductCard product={buildProduct({ slug: "kingston" })} />,
     );
     const overlay = container.querySelector("[data-slot='compare-overlay']");
     expect(overlay?.getAttribute("aria-hidden")).toBeNull();
+  });
+
+  it("compare overlay renders outside the <Link> to avoid button-in-anchor nesting", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ slug: "kingston" })} />,
+    );
+    const link = container.querySelector("a[href]");
+    const overlayInsideLink = link?.querySelector("[data-slot='compare-overlay']");
+    expect(overlayInsideLink).toBeNull();
+  });
+
+  it("compare overlay has pointer-events-none so card clicks pass through to the Link", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ slug: "kingston" })} />,
+    );
+    const overlay = container.querySelector("[data-slot='compare-overlay']");
+    expect(overlay?.className).toMatch(/pointer-events-none/);
+  });
+
+  it("AddToCompareButton wrapper restores pointer-events-auto so the button is clickable", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ slug: "kingston" })} />,
+    );
+    const overlay = container.querySelector("[data-slot='compare-overlay']");
+    const btnWrapper = overlay?.querySelector("[data-testid='add-to-compare']")?.parentElement;
+    expect(btnWrapper?.className).toMatch(/pointer-events-auto/);
   });
 
   it("AddToCompareButton is a descendant of the compare overlay", () => {
@@ -528,12 +554,14 @@ describe("ProductCard — Compare button position fix (cf-7ofg)", () => {
     expect(btn).not.toBeNull();
   });
 
-  it("AddToCompareButton has aria-pressed so screen readers know toggle state", () => {
+  it("compare overlay renders under reduced-motion and still has no aria-hidden", () => {
+    mockedReducedMotion.mockReturnValue(true);
     const { container } = render(
       <ProductCard product={buildProduct({ slug: "kingston" })} />,
     );
-    const btn = container.querySelector("[data-testid='add-to-compare']");
-    expect(btn?.getAttribute("aria-pressed")).toBe("false");
+    const overlay = container.querySelector("[data-slot='compare-overlay']");
+    expect(overlay).not.toBeNull();
+    expect(overlay?.getAttribute("aria-hidden")).toBeNull();
   });
 
   it("omits compare overlay when product has no slug", () => {
