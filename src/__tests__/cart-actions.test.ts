@@ -197,6 +197,30 @@ describe("cart server actions", () => {
       expect(result).toEqual({ ok: false, error: "Stock conflict" });
       expect(logWixFailure).toHaveBeenCalledWith("cart", "updateQuantityAction", err);
     });
+
+    // cfw-447e: paired fixture short-circuit mirroring addItemAction
+    // (cf-f9o1) + removeItemAction (cf-ei7c). Once CartProvider's
+    // setQuantityAndPersist actually calls this action, fixture-mode
+    // builds need the action to short-circuit so the optimistic local
+    // quantity-change stays put instead of triggering a rollback when
+    // Wix rejects an unknown fixture lineItemId.
+    it("short-circuits in fixture mode without calling Wix (cfw-447e)", async () => {
+      const prev = process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS;
+      process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS = "1";
+      try {
+        const { updateQuantityAction } = await import("@/app/actions/cart");
+        const result = await updateQuantityAction("li1", 3);
+        expect(result).toEqual({ ok: true, cart: null });
+        expect(updateLineItemQuantity).not.toHaveBeenCalled();
+        expect(logWixFailure).not.toHaveBeenCalled();
+      } finally {
+        if (prev === undefined) {
+          delete process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS;
+        } else {
+          process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS = prev;
+        }
+      }
+    });
   });
 
   describe("getCartAction", () => {

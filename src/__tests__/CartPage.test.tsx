@@ -39,6 +39,9 @@ const removeLineAndPersist = vi
   .fn()
   .mockResolvedValue({ ok: true });
 const setQuantity = vi.fn();
+// cfw-447e: /cart page steppers call the persisting variant so qty
+// changes survive a reload. Same mock-resolve-ok pattern.
+const setQuantityAndPersist = vi.fn().mockResolvedValue({ ok: true });
 
 beforeEach(() => {
   vi.mocked(trackBeginCheckout).mockReset();
@@ -68,6 +71,7 @@ function mockCart(lines: CartLineItem[]) {
     removeLine,
     removeLineAndPersist,
     setQuantity,
+    setQuantityAndPersist,
   });
 }
 
@@ -138,11 +142,15 @@ describe("CartPage", () => {
     expect(removeLine).not.toHaveBeenCalled();
   });
 
-  it("calls setQuantity with decremented value on minus click", () => {
+  it("calls setQuantityAndPersist with decremented value on minus click (cfw-447e)", () => {
+    // cfw-447e: stepper MUST call the persisting variant — the plain
+    // setQuantity() mutates local state only and the Wix server cart
+    // snaps qty back to the previous value on reload via CartHydrator.
     mockCart([LINE]);
     render(<CartPage />);
     fireEvent.click(screen.getByRole("button", { name: /decrease quantity/i }));
-    expect(setQuantity).toHaveBeenCalledWith("line-1", 1);
+    expect(setQuantityAndPersist).toHaveBeenCalledWith("line-1", 1);
+    expect(setQuantity).not.toHaveBeenCalled();
   });
 
   it("disables minus button at quantity 1", () => {

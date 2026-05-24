@@ -40,7 +40,7 @@ export default function CartPage() {
     subtotalCents,
     isCartPending,
     removeLineAndPersist,
-    setQuantity,
+    setQuantityAndPersist,
   } = useCart();
   const searchParams = useSearchParams();
   const showCheckoutError = searchParams.get("checkout_error") === "1";
@@ -144,9 +144,15 @@ export default function CartPage() {
                       type="button"
                       aria-label="Decrease quantity"
                       disabled={line.quantity <= 1}
-                      onClick={() =>
-                        setQuantity(line.id, Math.max(1, line.quantity - 1))
-                      }
+                      // cfw-447e: persist quantity changes to Wix so a
+                      // reload doesn't resurrect the prior qty from the
+                      // server cart. Provider owns rollback + logging.
+                      onClick={() => {
+                        void setQuantityAndPersist(
+                          line.id,
+                          Math.max(1, line.quantity - 1),
+                        );
+                      }}
                       className="flex h-full w-11 items-center justify-center text-cf-espresso transition-colors hover:bg-cf-sand disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       <Minus className="size-3.5" aria-hidden="true" />
@@ -160,7 +166,10 @@ export default function CartPage() {
                     <button
                       type="button"
                       aria-label="Increase quantity"
-                      onClick={() => setQuantity(line.id, line.quantity + 1)}
+                      // cfw-447e: see note on Decrease above.
+                      onClick={() => {
+                        void setQuantityAndPersist(line.id, line.quantity + 1);
+                      }}
                       className="flex h-full w-11 items-center justify-center text-cf-espresso transition-colors hover:bg-cf-sand"
                     >
                       <Plus className="size-3.5" aria-hidden="true" />
