@@ -94,7 +94,6 @@ export const SEED_ROWS: SeedRow[] = [
   { key: "shop.murphy-cabinet-beds.description", value: "Cabinet beds that fold away without hardware in the wall." },
   { key: "shop.platform-beds.description",     value: "Low-profile solid-wood platform beds." },
   { key: "shop.mattresses.description",        value: "Futon mattresses and bed mattresses." },
-  { key: "shop.sofa-beds.description",         value: "Convertible sofa beds — seat by day, guest bed by night." },
   { key: "shop.sale.description",              value: "Discounted futons, beds, and mattresses — while supplies last." },
   { key: "shop.mattresses-sale.description",   value: "Current mattress promotions." },
 
@@ -103,7 +102,7 @@ export const SEED_ROWS: SeedRow[] = [
   { key: "shop.mattresses-sale.empty-state", value: "No mattresses are on sale right now. Check back soon." },
 
   // ── §2c: Category card subtitles on /shop (P2) ────────────────────
-  // sofa-beds and sale have no card on /shop — no subtitle needed.
+  // sale has no card on /shop — no subtitle needed.
   { key: "shop.futon-frames.subtitle",       value: "Solid hardwood" },
   { key: "shop.murphy-cabinet-beds.subtitle", value: "Space-saving" },
   { key: "shop.platform-beds.subtitle",      value: "Low & modern" },
