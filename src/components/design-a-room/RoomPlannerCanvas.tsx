@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect } from "react";
 
+import { logError } from "@/lib/observability/log";
+
 import {
   FUTON_OPTIONS,
 } from "@/lib/design-a-room/steps";
@@ -156,7 +158,7 @@ export function RoomPlannerCanvas() {
       setShareMsg({ text: "Link copied!", isSuccess: true });
     } catch (err) {
       if (!(err instanceof DOMException)) {
-        console.error("[share] unexpected clipboard error:", err);
+        logError("design-a-room", "unexpected clipboard error in handleShare", err);
       }
       setShareMsg({ text: url, isSuccess: false });
     }
