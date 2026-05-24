@@ -150,9 +150,20 @@ export function mergeProductMedia<T extends WixProduct>(full: T, stub: WixProduc
   const stubMain = stub.media?.mainMedia;
   const needsItems = stubItems.length > fullItems.length;
   const needsMain = !fullMain && Boolean(stubMain);
-  if (!needsItems && !needsMain) return full;
+  // cf-vglx: getProduct omits priceRange (it's only in queryProducts responses).
+  // Preserve it from the stub so formatPlpPrice can render "From $X" / "$X – $Y"
+  // on featured-row cards instead of silently returning "" for $0-base products.
+  const fullRange = full.priceRange;
+  const stubRange = stub.priceRange;
+  const needsRange =
+    (!fullRange || (fullRange.maxValue ?? 0) === 0) &&
+    stubRange !== undefined &&
+    stubRange !== null &&
+    (stubRange.maxValue ?? 0) > 0;
+  if (!needsItems && !needsMain && !needsRange) return full;
   return {
     ...full,
+    ...(needsRange ? { priceRange: stubRange } : {}),
     media: {
       ...(full.media ?? {}),
       mainMedia: fullMain ?? stubMain,

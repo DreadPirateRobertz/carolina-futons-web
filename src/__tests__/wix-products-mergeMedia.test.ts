@@ -67,3 +67,44 @@ describe("mergeProductMedia (cfw-3l9)", () => {
     expect(merged.media?.mainMedia?.image?.url).toBe("https://img/a.jpg");
   });
 });
+
+// cf-vglx: getProduct omits priceRange; queryProducts includes it.
+// mergeProductMedia must propagate priceRange from stub so featured-row
+// cards (fetched via getProductBySlug) can render "From $X" / "$X – $Y"
+// instead of silently returning "" for products with base price = 0.
+describe("mergeProductMedia — priceRange propagation (cf-vglx)", () => {
+  function productWithRange(
+    media: WixProduct["media"],
+    priceRange: WixProduct["priceRange"],
+  ): WixProduct {
+    return { _id: "p1", slug: "p1", media, priceRange } as WixProduct;
+  }
+
+  it("copies priceRange from stub when full has no priceRange", () => {
+    const full = productWithRange({ mainMedia: mainA, items: [] }, undefined);
+    const stub = productWithRange({ mainMedia: mainA, items: [] }, { minValue: 619, maxValue: 819 });
+    const merged = mergeProductMedia(full, stub);
+    expect(merged.priceRange).toEqual({ minValue: 619, maxValue: 819 });
+  });
+
+  it("copies priceRange from stub when full has maxValue=0 (manageVariants placeholder)", () => {
+    const full = productWithRange({ mainMedia: mainA, items: [] }, { minValue: 0, maxValue: 0 });
+    const stub = productWithRange({ mainMedia: mainA, items: [] }, { minValue: 619, maxValue: 819 });
+    const merged = mergeProductMedia(full, stub);
+    expect(merged.priceRange).toEqual({ minValue: 619, maxValue: 819 });
+  });
+
+  it("keeps full priceRange when it already has a usable maxValue", () => {
+    const full = productWithRange({ mainMedia: mainA, items: [itemB] }, { minValue: 619, maxValue: 819 });
+    const stub = productWithRange({ mainMedia: mainA, items: [] }, { minValue: 500, maxValue: 700 });
+    const merged = mergeProductMedia(full, stub);
+    expect(merged.priceRange).toEqual({ minValue: 619, maxValue: 819 });
+  });
+
+  it("returns full unchanged (same reference) when no merge is needed", () => {
+    const full = productWithRange({ mainMedia: mainA, items: [itemB] }, { minValue: 619, maxValue: 819 });
+    const stub = productWithRange({ mainMedia: mainA, items: [] }, { minValue: 500, maxValue: 700 });
+    const merged = mergeProductMedia(full, stub);
+    expect(merged).toBe(full);
+  });
+});
