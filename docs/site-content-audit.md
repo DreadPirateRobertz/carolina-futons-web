@@ -74,6 +74,37 @@ These are **complete** and require no further work. Included for reference and t
 | `contact.appointment.heading` | `"Schedule a showroom visit"` | `src/app/contact/page.tsx:79–82` | |
 | `contact.appointment.body-suffix` | `" Request a slot and we'll confirm by email within one business day."` | `src/app/contact/page.tsx:83–86` | |
 | `contact.form.heading` | `"Send a message"` | `src/app/contact/page.tsx:87` | |
+| `registry.heading` | `"Gift Registry"` | `src/app/registry/page.tsx` | Shared across both auth views; loaded in one `Promise.all` (cfw-dag) |
+| `registry.unauthenticated.body` | `"Sign in to create and manage your gift registries."` | `src/app/registry/page.tsx` | Unauthenticated gate copy |
+| `registry.intro.subhead` | `"Create a shareable wish list for any occasion…"` | `src/app/registry/page.tsx` | Authenticated view subhead |
+| `returns.eyebrow` | `"Policies"` | `src/app/returns/page.tsx` | All 12 returns keys loaded in one `Promise.all` (cfw-5yg) |
+| `returns.intro.heading` | `"Returns"` | `src/app/returns/page.tsx` | |
+| `returns.intro.body` | `"We stand behind what we sell…"` | `src/app/returns/page.tsx` | |
+| `returns.window.heading` | `"The return window"` | `src/app/returns/page.tsx` | |
+| `returns.window.body` | `"Most items are returnable within 30 days…"` | `src/app/returns/page.tsx` | |
+| `returns.restocking.heading` | `"Restocking and return shipping"` | `src/app/returns/page.tsx` | |
+| `returns.restocking.body-1` | `"Frames and accessories incur a 15% restocking fee…"` | `src/app/returns/page.tsx` | |
+| `returns.restocking.body-2` | `"You are responsible for return shipping costs…"` | `src/app/returns/page.tsx` | |
+| `returns.custom.heading` | `"Custom and made-to-order items"` | `src/app/returns/page.tsx` | Body has embedded JSX links — heading only |
+| `returns.damaged.heading` | `"Damaged on arrival"` | `src/app/returns/page.tsx` | Body has embedded JSX links — heading only |
+| `returns.faq.heading` | `"Common returns questions"` | `src/app/returns/page.tsx` | FAQ Q&A pairs are structured data — heading only |
+| `returns.start.heading` | `"Start a return"` | `src/app/returns/page.tsx` | Body has embedded JSX links — heading only |
+| `sustainability.eyebrow` | `"Our promise"` | `src/app/sustainability/page.tsx` | All 13 sustainability keys loaded in one `Promise.all` (cfw-p3j) |
+| `sustainability.intro.heading` | `"Furniture that cares for the planet"` | `src/app/sustainability/page.tsx` | |
+| `sustainability.intro.body` | `"At Carolina Futons, sustainability isn't a buzzword…"` | `src/app/sustainability/page.tsx` | |
+| `sustainability.stories.heading` | `"How we build it"` | `src/app/sustainability/page.tsx` | Story row content comes from Wix CMS collection — excluded per §3 |
+| `sustainability.materials.heading` | `"What we use"` | `src/app/sustainability/page.tsx` | Material items from Wix CMS collection — excluded per §3 |
+| `sustainability.materials.subhead` | `"Every material is chosen for durability…"` | `src/app/sustainability/page.tsx` | |
+| `sustainability.carbon.heading` | `"Carbon offset program"` | `src/app/sustainability/page.tsx` | |
+| `sustainability.carbon.body` | `"Manufacturing and shipping any physical product…"` | `src/app/sustainability/page.tsx` | Carbon bullet list items are structural — excluded per §3; this prose body is wired |
+| `sustainability.certs.heading` | `"Certifications & standards"` | `src/app/sustainability/page.tsx` | Cert items from Wix CMS collection — excluded per §3 |
+| `sustainability.certs.subhead` | `"Our products meet rigorous third-party…"` | `src/app/sustainability/page.tsx` | |
+| `sustainability.trade-in.heading` | `"Trade-in program"` | `src/app/sustainability/page.tsx` | TRADE_IN_STEPS step content is structural repeater — excluded per §3 |
+| `sustainability.trade-in.subhead` | `"Give your old futon a second life…"` | `src/app/sustainability/page.tsx` | |
+| `sustainability.trade-in.cta-label` | `"Ask about trade-in"` | `src/app/sustainability/page.tsx` | |
+| `swatch.eyebrow` | `"Free samples"` | `src/app/swatch-request/page.tsx` | All 3 swatch keys loaded in one `Promise.all` (cfw-z6n) |
+| `swatch.heading` | `"Request fabric swatches."` | `src/app/swatch-request/page.tsx` | |
+| `swatch.intro.body` | `"Not sure which fabric is right for your space?…"` | `src/app/swatch-request/page.tsx` | |
 | `social.url.facebook` | `"https://www.facebook.com/carolinafutons"` | `src/app/layout.tsx:136` | Key is `social.url.*` — NOT `footer.social.*-href` as proposed in §2f; cfw-66o.7 used the shorter namespace |
 | `social.url.instagram` | `"https://www.instagram.com/carolinafutons"` | `src/app/layout.tsx:137` | |
 | `social.url.tiktok` | `"https://www.tiktok.com/@carolinafutons"` | `src/app/layout.tsx:138` | |
@@ -101,6 +132,18 @@ These are **complete** and require no further work. Included for reference and t
 | `guides.index.eyebrow` | `"Buying guides"` | `src/app/guides/page.tsx:54` | cfw-mr7 |
 | `guides.index.heading` | `"Figure out what you actually need"` | `src/app/guides/page.tsx:57` | |
 | `guides.index.subhead` | `"35 years of answering the same questions at the showroom…"` | `src/app/guides/page.tsx:60` | |
+| `design-a-room.intro.eyebrow` | `"Free consultation"` | `src/app/design-a-room/page.tsx:44` | cfw-gpa; 12 keys total |
+| `design-a-room.intro.heading` | `"Design a room around a futon"` | `src/app/design-a-room/page.tsx:47` | |
+| `design-a-room.intro.body` | `"Family-owned in Hendersonville since 1991…"` | `src/app/design-a-room/page.tsx:50` | |
+| `design-a-room.scene.heading` | `"See it in a room"` | `src/app/design-a-room/page.tsx:65` | |
+| `design-a-room.scene.body` | `"Explore how a futon frame, murphy bed…"` | `src/app/design-a-room/page.tsx:68` | |
+| `design-a-room.planner.heading` | `"Check if it fits"` | `src/app/design-a-room/page.tsx:81` | |
+| `design-a-room.planner.body` | `"Enter your room dimensions…"` | `src/app/design-a-room/page.tsx:84` | |
+| `design-a-room.steps.heading` | `"How it works"` | `src/app/design-a-room/page.tsx:97` | |
+| `design-a-room.book.heading` | `"Book a showroom visit"` | `src/app/design-a-room/page.tsx:128` | |
+| `design-a-room.book.body` | `"Ready to bring your measurements…"` | `src/app/design-a-room/page.tsx:133` | |
+| `design-a-room.book.cta-label` | `"Request an appointment"` | `src/app/design-a-room/page.tsx:143` | |
+| `design-a-room.other-ways.heading` | `"Other ways to start"` | `src/app/design-a-room/page.tsx:163` | |
 
 ---
 

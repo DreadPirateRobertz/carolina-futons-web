@@ -1,21 +1,32 @@
 import { Skeleton } from "@/components/ui/skeleton";
 
-// cfw-tov: loading skeleton covering /dashboard, /dashboard/orders,
-// /dashboard/profile, /dashboard/wishlist, /dashboard/preferences.
-// Each dashboard page runs async Wix Members + Wix Stores reads and
-// is force-dynamic, so without this skeleton tab navigation feels
-// stalled.
+// cfw-pe7: dashboard-shaped loading skeleton anchored at the (member)
+// route group so it covers BOTH the SessionGate auth-await suspension
+// AND any inner-page data-fetch suspensions. Before this file existed,
+// the SessionGate suspension fell through to src/app/loading.tsx — the
+// home-loading skeleton — flashing on every /dashboard/* path that
+// blaidd's QA tour caught (the data-slot="home-loading" finding in
+// crew/blaidd/qa-tour-account-2026-05-22.md §cfw-pe7).
 //
-// Layout mirrors DashboardShell: dashboard header (eyebrow + h1
-// 'Welcome back, ...' + email), tab nav row (5 tabs — Overview /
-// Orders / Wishlist / Profile / Preferences), and a content body.
+// Layout mirrors DashboardShell: header (eyebrow + h1 'Welcome back…' +
+// email line), 5-tab nav row (Overview / Orders / Wishlist / Profile /
+// Preferences), and a 2x2 content body. (Member)/dashboard/loading.tsx
+// previously held this same shape; consolidating at the route-group
+// level lets one file serve every member-area page including the
+// catch-all and any future tabs without per-segment duplication.
+//
+// The aria-busy + aria-live announce a polite loading state for
+// screen-reader users; the dashboard-loading data-testid is the
+// regression-test handle (cfw-pe7 acceptance: no home-loading on
+// /dashboard/*).
 
 const TAB_COUNT = 5;
 const CONTENT_BLOCK_COUNT = 4;
 
-export default function DashboardLoading() {
+export default function MemberLoading() {
   return (
     <main
+      data-slot="dashboard-loading"
       data-testid="dashboard-loading"
       aria-busy="true"
       aria-live="polite"

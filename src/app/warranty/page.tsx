@@ -5,6 +5,10 @@ import { BUSINESS } from "@/lib/business/contact-info";
 export const metadata: Metadata = {
   title: "Warranty — Carolina Futons",
   description: `The Carolina Futons ${BUSINESS.warrantyYears}-year warranty: what it covers, how to file a claim, and what we stand behind.`,
+  // cfw-24ph: self-canonical for the warranty policy. /warranty/claim and
+  // /warranty/register are the noindex transactional flows; this overview is
+  // the indexable surface.
+  alternates: { canonical: "/warranty" },
 };
 
 const WARRANTY_FAQS = [

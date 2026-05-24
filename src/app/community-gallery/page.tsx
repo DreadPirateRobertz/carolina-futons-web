@@ -24,6 +24,9 @@ const OG = {
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  // cfw-24ph: self-canonical for the gallery index so ?page=…/?utm_source=…
+  // variants don't split link equity.
+  alternates: { canonical: "/community-gallery" },
   openGraph: OG,
   // cf-2qxr: per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),

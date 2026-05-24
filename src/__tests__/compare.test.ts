@@ -64,12 +64,16 @@ describe("getCompareAttribute", () => {
   });
 
   it("falls back to numeric price when formatted is absent", () => {
+    // cf-th74: getCompareAttribute now routes Price through formatPlpPrice
+    // (the same helper /shop tiles use), so the numeric fallback honors
+    // Intl.NumberFormat — whole numbers render without trailing ".00",
+    // matching the rest of the catalog.
     expect(
       getCompareAttribute(
         { priceData: { price: 100 } } as CompareProduct,
         "Price",
       ),
-    ).toBe("$100.00");
+    ).toBe("$100");
   });
 
   it("renders the rating as 'N / 5'", () => {

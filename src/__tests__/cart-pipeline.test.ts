@@ -6,6 +6,10 @@ import { cartReducer, EMPTY_CART, type CartState } from "@/lib/cart/cart-state";
 // ── wixCartToLines ──────────────────────────────────────────────────────────
 
 // Inline minimal WixCart shape without importing the server-only module.
+// cf-csxt: `image` is a string per @wix/ecom current-cart typings — the
+// inline replica used to model it as `{ url?: string }` which matched the
+// buggy production cast but NOT real Wix payloads. Updated to the real
+// shape so this replica stays a faithful spec of the production mapper.
 type FakeLineItem = {
   _id?: string;
   catalogReference?: {
@@ -15,7 +19,7 @@ type FakeLineItem = {
   productName?: string | { original?: string };
   quantity?: number;
   price?: { amount?: string; formattedAmount?: string };
-  image?: { url?: string };
+  image?: string;
 };
 
 type FakeCart = { lineItems?: FakeLineItem[] };
@@ -42,7 +46,14 @@ function wixCartToLines(cart: FakeCart) {
       typeof li.productName === "string"
         ? li.productName
         : (li.productName as { original?: string } | undefined)?.original ?? "";
-    const imageUrl = li.image?.url ?? undefined;
+    // cf-csxt: mirror src/lib/wix/cart.ts — Wix returns `image` as a
+    // string (the wix:image:// URI or pre-resolved CDN URL). Reading
+    // `li.image?.url` always returned undefined against real payloads,
+    // which is what shipped a thumbnail-less /cart to production.
+    const imageUrl =
+      typeof li.image === "string" && li.image.length > 0
+        ? li.image
+        : undefined;
     const id = variantId ? `${productId}:${variantId}` : productId;
     lines.push({
       id,
@@ -67,7 +78,7 @@ describe("wixCartToLines", () => {
           productName: "Daisy Futon",
           quantity: 2,
           price: { amount: "799.00", formattedAmount: "$799.00" },
-          image: { url: "https://img/daisy.jpg" },
+          image: "https://img/daisy.jpg",
         },
       ],
     });
@@ -162,6 +173,69 @@ describe("wixCartToLines", () => {
   it("returns empty array for a cart with no lineItems", () => {
     expect(wixCartToLines({})).toHaveLength(0);
     expect(wixCartToLines({ lineItems: [] })).toHaveLength(0);
+  });
+
+  // cf-csxt regression-pin: a Wix LineItem with `image` as a wix:image:// URI
+  // string must propagate to CartLineItem.imageUrl. Before the fix this was
+  // silently undefined (cast to `{ url?: string }`) and /cart shipped without
+  // thumbnails. Sister assertion to e2e/cf-csxt-cart-line-fields.spec.ts
+  // (godfrey's PR #975) which checks the rendered <img src> on the page.
+  it("extracts imageUrl from a wix:image:// URI string (cf-csxt regression)", () => {
+    const lines = wixCartToLines({
+      lineItems: [
+        {
+          catalogReference: { catalogItemId: "prod-solstice" },
+          productName: { original: "Solstice Futon Frame" },
+          quantity: 1,
+          price: { amount: "420.00", formattedAmount: "$420.00" },
+          image:
+            "wix:image://v1/abc123~mv2.jpg/solstice.jpg#originWidth=1920&originHeight=1080",
+        },
+      ],
+    });
+    expect(lines[0].imageUrl).toBe(
+      "wix:image://v1/abc123~mv2.jpg/solstice.jpg#originWidth=1920&originHeight=1080",
+    );
+  });
+
+  it("extracts imageUrl from an already-resolved static.wixstatic.com CDN URL string", () => {
+    const lines = wixCartToLines({
+      lineItems: [
+        {
+          catalogReference: { catalogItemId: "prod-c" },
+          productName: "X",
+          quantity: 1,
+          price: { amount: "100.00", formattedAmount: "$100.00" },
+          image: "https://static.wixstatic.com/media/abc/v1/fill/w_800,h_600/file.jpg",
+        },
+      ],
+    });
+    expect(lines[0].imageUrl).toBe(
+      "https://static.wixstatic.com/media/abc/v1/fill/w_800,h_600/file.jpg",
+    );
+  });
+
+  it("returns imageUrl: undefined when Wix omits image or returns an empty string", () => {
+    const lines = wixCartToLines({
+      lineItems: [
+        {
+          catalogReference: { catalogItemId: "prod-d" },
+          productName: "X",
+          quantity: 1,
+          price: { amount: "100.00", formattedAmount: "$100.00" },
+          // image omitted entirely
+        },
+        {
+          catalogReference: { catalogItemId: "prod-e" },
+          productName: "Y",
+          quantity: 1,
+          price: { amount: "100.00", formattedAmount: "$100.00" },
+          image: "",
+        },
+      ],
+    });
+    expect(lines[0].imageUrl).toBeUndefined();
+    expect(lines[1].imageUrl).toBeUndefined();
   });
 });
 

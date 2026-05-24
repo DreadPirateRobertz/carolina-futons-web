@@ -13,9 +13,25 @@ import { buildAuthDiag, diagAuthorized } from "@/lib/auth/diag";
 import {
   AUTH_INPUT_ERROR_MESSAGES,
   classifyAuthInputError,
+  classifyEmailVerificationThrow,
 } from "@/lib/auth/sdk-error";
 
 export const dynamic = "force-dynamic";
+// cfw-fpnu (root cause, godfrey Vercel-log diag): pin Node.js runtime.
+// The Wix SDK touches `window` during auth flows — fine in the browser
+// and fine in Node where the SDK runtime polyfills the browser globals,
+// but on the Edge runtime `window` is genuinely undefined and the SDK
+// re-throws as a TypeError from inside its own catch block (the
+// `e.details.applicationError.code` chain in OAuthStrategy.js:309 strips
+// the original error). That stripped throw bubbled to failWith502 →
+// 502 + Sentry noise for what is really a runtime mismatch, including
+// the unverified-account path blaidd reproduced 6x.
+//
+// Pinning runtime="nodejs" restores the polyfills and routes every auth
+// outcome (success, EMAIL_VERIFICATION_REQUIRED, OWNER_APPROVAL_REQUIRED,
+// FAILURE w/ errorCode) back to the documented LoginState paths the
+// route already handles.
+export const runtime = "nodejs";
 
 // Maps Wix SDK error codes to user-facing messages. Kept generic to avoid
 // leaking whether an email exists — "invalidEmail" and "invalidPassword"
@@ -70,6 +86,20 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         { error: AUTH_INPUT_ERROR_MESSAGES[kind] },
         { status: 422 },
+      );
+    }
+    // cfw-fpnu: Wix's SDK re-throws (rather than returning
+    // LoginState.EMAIL_VERIFICATION_REQUIRED) for some unverified-account
+    // responses — the original code is stripped by the SDK's own catch.
+    // Map the throw onto the same `{state: "email_verification_required"}`
+    // shape the non-throwing path produces so AccountSignIn / SignUpForm
+    // route the user to the verify-email screen instead of a 502. Skip
+    // Sentry capture — this is a documented user state, not an outage,
+    // and pollutes the 502-rate alert exactly like the cfw-ipr case did.
+    if (classifyEmailVerificationThrow(err)) {
+      return NextResponse.json(
+        { state: "email_verification_required" },
+        { status: 200 },
       );
     }
     await logWixFailure("auth/login", "client.auth.login", err);

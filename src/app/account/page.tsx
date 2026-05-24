@@ -6,6 +6,10 @@ export const metadata: Metadata = {
   title: "Sign In — Carolina Futons",
   description:
     "Sign in to your Carolina Futons account to access your orders, wishlist, and preferences.",
+  // cfw-24ph: noindex this auth utility — sign-in pages have no informational
+  // content for search; no need to crawl outbound either (the user-only
+  // account tree behind it is also noindex).
+  robots: { index: false, follow: false },
 };
 
 // Server-component wrapper so Next.js can collect the metadata export. The

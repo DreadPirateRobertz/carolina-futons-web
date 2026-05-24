@@ -5,7 +5,6 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { COMPARE_MAX, COMPARE_MIN } from "@/lib/product/compare";
 import {
@@ -13,14 +12,19 @@ import {
   getCompareSlugs,
   setCompareSlugs,
 } from "@/lib/product/compare-state";
+import {
+  useHiddenOnRoutes,
+  OVERLAY_EXCLUDED_ROUTES,
+} from "@/lib/hooks/useHiddenOnRoutes";
 
 export function CompareBar() {
   // null = not yet hydrated (SSR renders nothing; avoids localStorage/server mismatch)
   const [slugs, setSlugs] = useState<string[] | null>(null);
-  // cf-369: hide the bar on /compare itself — the page already renders the
-  // comparison, so a floating "Compare" CTA over the table is redundant
-  // (and confusing once the user is on the destination URL).
-  const pathname = usePathname();
+  // cf-369 → cf-lsv4: hide on /compare (and other Stilgar-pinned routes).
+  // Originally a local `pathname === "/compare"` check; lifted into the
+  // shared useHiddenOnRoutes hook so adding a new excluded route updates
+  // every overlay (Sale/Consent/Pwa/EmailCapture/CompareBar) at once.
+  const hiddenOnRoute = useHiddenOnRoutes(OVERLAY_EXCLUDED_ROUTES);
 
   useEffect(() => {
     const sync = () => setSlugs(getCompareSlugs());
@@ -30,7 +34,7 @@ export function CompareBar() {
   }, []);
 
   if (slugs === null || slugs.length === 0) return null;
-  if (pathname === "/compare") return null;
+  if (hiddenOnRoute) return null;
 
   const atMax = slugs.length >= COMPARE_MAX;
   const enoughToCompare = slugs.length >= COMPARE_MIN;

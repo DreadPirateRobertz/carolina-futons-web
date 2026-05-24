@@ -18,6 +18,7 @@ import { QuantityStepper } from "@/components/product/QuantityStepper";
 import { PdpProductBadges } from "@/components/product/PdpProductBadges";
 import type { ProductBadgeType } from "@/lib/wix/product-badges";
 import { PdpFabricSwatches } from "@/components/product/PdpFabricSwatches";
+import { PdpInStoreOnlyCta } from "@/components/product/PdpInStoreOnlyCta";
 import { PdpWhiteGlove } from "@/components/product/PdpWhiteGlove";
 import { PdpWishlistButton } from "@/components/product/PdpWishlistButton";
 import { VariantPicker } from "@/components/product/VariantPicker";
@@ -67,6 +68,7 @@ import {
 import {
   CALL_FOR_PRICE_TEXT,
   isCallForPriceCents,
+  isInStoreOnly,
 } from "@/lib/product/call-for-price";
 import { wixImageUrl } from "@/lib/wix/wix-image";
 
@@ -186,6 +188,15 @@ export function PdpInteractive({
   // are call-for-price. We swap the displayed price + suppress the cart
   // action so the customer can't add a $0 line item.
   const callForPrice = isCallForPriceCents(selectedPriceCents);
+  // cf-qyaf / cf-gq2l: in-store-only short-circuit. Originally Mesa
+  // 1000/3000/5000 had $0 base + zero variants; godfrey (cf-gq2l) showed
+  // Mesa 5000 picked up cosmetic fabric-color variants whose priceData is
+  // still all-$0. The widened isInStoreOnly(cents, variants) inspects
+  // every variant's priceData.price — if none exceeds $1, the product is
+  // still in-store-only and we swap the buy-box CTA. Compute from
+  // SSR-time fallbackPriceCents so the first paint is correct without a
+  // flash of the cart UX while VariantPicker hydrates.
+  const inStoreOnly = isInStoreOnly(fallbackPriceCents, variants);
   const selectionComplete =
     productOptions.length === 0 || isSelectionComplete(productOptions, selection);
   const inStock = resolveInStock(selectedVariant, productOptions, stock);
@@ -273,62 +284,99 @@ export function PdpInteractive({
         {badges && badges.length > 0 && <PdpProductBadges badges={badges} />}
         <PdpStockBadge stock={stock} />
         {inStock ? <ProductInventoryBadge quantity={lowStockQuantity} /> : null}
-        <VariantPicker
-          productOptions={productOptions}
-          variants={variants}
-          fallbackPrice={fallbackPrice}
-          onSelectionChange={(next) => setSelection(next)}
-        />
-        <BnplWidget unitPriceCents={selectedPriceCents} />
-        <PriceLockGuarantee productSlug={productSlug} />
-        {(fabricSwatches && fabricSwatches.length > 0) || fabricSwatchError ? (
-          <PdpFabricSwatches
-            swatches={fabricSwatches ?? []}
-            productSlug={productSlug}
-            error={fabricSwatchError}
-          />
-        ) : null}
-        {selectionComplete && !inStock && (
-          <PdpNotifyMe productId={productId} />
+        {inStoreOnly ? (
+          // cf-qyaf: render the showroom CTA in place of the entire cart
+          // stack. We keep wishlist + fabric swatches (informational) but
+          // hide ATC, qty stepper, BnplWidget, PriceLockGuarantee,
+          // AddToCompareButton, white-glove + shipping widgets (all of
+          // which need a real price to be meaningful) and the sticky CTA.
+          <>
+            <PdpInStoreOnlyCta />
+            {(fabricSwatches && fabricSwatches.length > 0) ||
+            fabricSwatchError ? (
+              <PdpFabricSwatches
+                swatches={fabricSwatches ?? []}
+                productSlug={productSlug}
+                error={fabricSwatchError}
+              />
+            ) : null}
+            <PdpWishlistButton
+              productId={productId}
+              productName={productName}
+              price={fallbackPriceCents / 100}
+              productSlug={productSlug}
+              imageUrl={fallbackImageUrl}
+            />
+          </>
+        ) : (
+          <>
+            <VariantPicker
+              productOptions={productOptions}
+              variants={variants}
+              fallbackPrice={fallbackPrice}
+              onSelectionChange={(next) => setSelection(next)}
+            />
+            <BnplWidget unitPriceCents={selectedPriceCents} />
+            <PriceLockGuarantee productSlug={productSlug} />
+            {(fabricSwatches && fabricSwatches.length > 0) ||
+            fabricSwatchError ? (
+              <PdpFabricSwatches
+                swatches={fabricSwatches ?? []}
+                productSlug={productSlug}
+                error={fabricSwatchError}
+              />
+            ) : null}
+            {selectionComplete && !inStock && (
+              <PdpNotifyMe productId={productId} />
+            )}
+            <div
+              ref={primaryCtaRef}
+              data-slot="pdp-primary-cta"
+              className="flex flex-wrap items-center gap-3"
+            >
+              {/* cf-pdp-g1: qty stepper renders alongside the primary CTA so
+                  the customer can pick quantity without opening the cart. The
+                  stepper is disabled when the add-to-cart button is disabled
+                  (out-of-stock or incomplete variant selection) so it can't
+                  suggest a state the cart action would reject. */}
+              <QuantityStepper
+                value={quantity}
+                onChange={setQuantity}
+                productName={productName}
+                disabled={!selectionComplete || !inStock}
+              />
+              <AddToCartButton {...addToCartProps} className="flex-1 min-w-0" />
+              <PdpWishlistButton
+                productId={productId}
+                productName={productName}
+                price={fallbackPriceCents / 100}
+                productSlug={productSlug}
+                imageUrl={fallbackImageUrl}
+              />
+            </div>
+            <AddToCompareButton slug={productSlug} />
+            <PdpWhiteGlove
+              unitPriceCents={whiteGlovePriceCents ?? fallbackPriceCents}
+            />
+            <PdpShippingEstimate weightLbs={weightLbs} palletized={palletized} />
+          </>
         )}
-        <div ref={primaryCtaRef} data-slot="pdp-primary-cta" className="flex flex-wrap items-center gap-3">
-          {/* cf-pdp-g1: qty stepper renders alongside the primary CTA so
-              the customer can pick quantity without opening the cart. The
-              stepper is disabled when the add-to-cart button is disabled
-              (out-of-stock or incomplete variant selection) so it can't
-              suggest a state the cart action would reject. */}
-          <QuantityStepper
-            value={quantity}
-            onChange={setQuantity}
-            productName={productName}
-            disabled={!selectionComplete || !inStock}
-          />
-          <AddToCartButton {...addToCartProps} className="flex-1 min-w-0" />
-          <PdpWishlistButton
-            productId={productId}
-            productName={productName}
-            price={fallbackPriceCents / 100}
-            productSlug={productSlug}
-            imageUrl={fallbackImageUrl}
-          />
-        </div>
-        <AddToCompareButton slug={productSlug} />
-        <PdpWhiteGlove unitPriceCents={whiteGlovePriceCents ?? fallbackPriceCents} />
-        <PdpShippingEstimate weightLbs={weightLbs} palletized={palletized} />
       </div>
-      <PdpStickyCta
-        visible={!primaryInView}
-        productName={productName}
-        formattedPrice={selectedPrice}
-      >
-        {(quantity, dismiss) => (
-          <AddToCartButton
-            {...addToCartProps}
-            quantity={quantity}
-            onAdded={dismiss}
-          />
-        )}
-      </PdpStickyCta>
+      {inStoreOnly ? null : (
+        <PdpStickyCta
+          visible={!primaryInView}
+          productName={productName}
+          formattedPrice={selectedPrice}
+        >
+          {(quantity, dismiss) => (
+            <AddToCartButton
+              {...addToCartProps}
+              quantity={quantity}
+              onAdded={dismiss}
+            />
+          )}
+        </PdpStickyCta>
+      )}
     </div>
   );
 }

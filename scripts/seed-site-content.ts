@@ -7,7 +7,9 @@
  *   §1 — 29 already-live keys (26 from provision-site-content/seed-data.json
  *          + 3 home.filter-first.* keys wired separately)
  *   §2 — 24 proposed keys from docs/site-content-audit.md §2a-§2f
- *   Total: 53 rows
+ *        + 13 cfw-p3j sustainability + 3 cfw-dag registry.*
+ *   §3 — 12 cfw-gpa design-a-room.* keys
+ *   Total: 81 rows
  *
  * Semantics: UPSERT. Unlike provision-site-content (which inserts-only and
  * preserves Brenda's edits), this script overwrites existing values with the
@@ -123,6 +125,59 @@ export const SEED_ROWS: SeedRow[] = [
   { key: "footer.social.instagram-href", value: "https://www.instagram.com/carolinafutons" },
   { key: "footer.social.tiktok-href",    value: "https://www.tiktok.com/@carolinafutons" },
   { key: "footer.social.pinterest-href", value: "https://www.pinterest.com/carolinafutons" },
+
+  // ── cfw-dag: Registry page copy (P2) ─────────────────────────────
+  { key: "registry.heading",              value: "Gift Registry" },
+  { key: "registry.unauthenticated.body", value: "Sign in to create and manage your gift registries." },
+  { key: "registry.intro.subhead",        value: "Create a shareable wish list for any occasion — weddings, housewarmings, and more." },
+
+  // ── cfw-p3j: Sustainability page copy ─────────────────────────────
+  { key: "sustainability.eyebrow",        value: "Our promise" },
+  { key: "sustainability.intro.heading",  value: "Furniture that cares for the planet" },
+  { key: "sustainability.intro.body",     value: "At Carolina Futons, sustainability isn't a buzzword — it's how we build. From responsibly sourced wood to low-VOC finishes, every piece is crafted to last decades, not seasons." },
+  { key: "sustainability.stories.heading", value: "How we build it" },
+  { key: "sustainability.materials.heading", value: "What we use" },
+  { key: "sustainability.materials.subhead", value: "Every material is chosen for durability, low environmental impact, and how it performs in daily life." },
+  { key: "sustainability.carbon.heading", value: "Carbon offset program" },
+  { key: "sustainability.carbon.body",    value: "Manufacturing and shipping any physical product has a carbon footprint. We don't pretend otherwise. For every order shipped, we contribute to reforestation projects in the Southern Appalachians — the same mountains where our showroom sits." },
+  { key: "sustainability.certs.heading",  value: "Certifications & standards" },
+  { key: "sustainability.certs.subhead",  value: "Our products meet rigorous third-party environmental and safety standards." },
+  { key: "sustainability.trade-in.heading", value: "Trade-in program" },
+  { key: "sustainability.trade-in.subhead", value: "Give your old futon a second life. Trade in your used furniture for store credit toward a new piece — we'll handle the pickup and responsible recycling." },
+  { key: "sustainability.trade-in.cta-label", value: "Ask about trade-in" },
+
+  // ── §3: Design a Room page (cfw-gpa) ──────────────────────────────
+  { key: "design-a-room.intro.eyebrow",      value: "Free consultation" },
+  { key: "design-a-room.intro.heading",      value: "Design a room around a futon" },
+  { key: "design-a-room.intro.body",         value: "Family-owned in Hendersonville since 1991. Stop by the showroom or give us a call — we'll help you plan a room that sleeps guests, holds up to daily use, and still looks like a room, not a folded-out mattress." },
+  { key: "design-a-room.scene.heading",      value: "See it in a room" },
+  { key: "design-a-room.scene.body",         value: "Explore how a futon frame, murphy bed, or platform bed looks inside a styled room. Switch styles to find a look that fits your space." },
+  { key: "design-a-room.planner.heading",    value: "Check if it fits" },
+  { key: "design-a-room.planner.body",       value: "Enter your room dimensions and pick a futon or Murphy bed to see a rough top-down layout." },
+  { key: "design-a-room.steps.heading",      value: "How it works" },
+  { key: "design-a-room.book.heading",       value: "Book a showroom visit" },
+  { key: "design-a-room.book.body",          value: "Ready to bring your measurements and see frames in person? Request a slot and we'll confirm by email within one business day." },
+  { key: "design-a-room.book.cta-label",     value: "Request an appointment" },
+  { key: "design-a-room.other-ways.heading", value: "Other ways to start" },
+
+  // ── cfw-z6n: Swatch-request page copy (P2) ───────────────────────
+  { key: "swatch.eyebrow",    value: "Free samples" },
+  { key: "swatch.heading",    value: "Request fabric swatches." },
+  { key: "swatch.intro.body", value: "Not sure which fabric is right for your space? We'll mail up to five physical swatches so you can feel the texture and see the color in your own lighting — completely free." },
+
+  // ── cfw-5yg: Returns page copy (P2) ──────────────────────────────
+  { key: "returns.eyebrow",           value: "Policies" },
+  { key: "returns.intro.heading",     value: "Returns" },
+  { key: "returns.intro.body",        value: "We stand behind what we sell. If something isn't right, here's how to make it right." },
+  { key: "returns.window.heading",    value: "The return window" },
+  { key: "returns.window.body",       value: 'Most items are returnable within 30 days of delivery in like-new condition. "Like-new" means unused, undamaged, and in the original packaging. Before you ship anything back, contact us — we\'ll confirm the return is eligible and issue a return authorization. Unauthorized returns may be refused at our discretion.' },
+  { key: "returns.restocking.heading",  value: "Restocking and return shipping" },
+  { key: "returns.restocking.body-1",   value: "Frames and accessories incur a 15% restocking fee. Mattresses incur a 25% restocking fee because we cannot resell them as new once they've left our facility." },
+  { key: "returns.restocking.body-2",   value: "You are responsible for return shipping costs unless the return is due to our error (wrong item sent, manufacturing defect) or a confirmed shipping-damage claim. Return freight for a full-size futon frame typically runs $80–$180 depending on your location." },
+  { key: "returns.custom.heading",    value: "Custom and made-to-order items" },
+  { key: "returns.damaged.heading",   value: "Damaged on arrival" },
+  { key: "returns.faq.heading",       value: "Common returns questions" },
+  { key: "returns.start.heading",     value: "Start a return" },
 ];
 
 // ── Config ────────────────────────────────────────────────────────────

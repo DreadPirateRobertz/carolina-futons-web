@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+
 import { DashboardShell } from "@/components/member/DashboardShell";
 import { PreferencesForm } from "@/components/member/PreferencesForm";
 import { getMyPushPreferences } from "@/app/actions/preferences";
@@ -9,6 +11,11 @@ import { getMemberSession } from "@/lib/auth/member";
 import { getWixClientWithTokens } from "@/lib/wix-client";
 
 export const dynamic = "force-dynamic";
+
+// cfw-bgb: per-tab title composed via (member)/layout's title.template.
+export const metadata: Metadata = {
+  title: "Preferences",
+};
 
 export default async function DashboardPreferencesPage() {
   const session = await getMemberSession();

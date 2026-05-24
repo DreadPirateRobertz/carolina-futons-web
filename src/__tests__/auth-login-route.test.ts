@@ -239,6 +239,111 @@ describe("POST /api/auth/login — email+password in-app auth", () => {
     });
   });
 
+  // cfw-fpnu: unverified-account THROW path. Wix's SDK throws (rather than
+  // returning LoginState.EMAIL_VERIFICATION_REQUIRED) for some unverified
+  // responses — the SDK's own catch strips the original code when the
+  // response shape lacks `details.applicationError`. Pre-fix this bled
+  // through to failWith502 (revenue/UX leak + Sentry noise). Post-fix the
+  // throw maps to the same `{state: "email_verification_required"}` body
+  // the non-throwing path produces, so SignUpForm + AccountSignIn route
+  // the user to the verify-email screen.
+  describe("cfw-fpnu email-verification-required throw", () => {
+    it("returns 200 + state=email_verification_required when login throws code=EMAIL_VERIFICATION_REQUIRED (no Sentry, no session)", async () => {
+      loginFn.mockRejectedValue(
+        Object.assign(new Error("verify your email"), {
+          code: "EMAIL_VERIFICATION_REQUIRED",
+        }),
+      );
+
+      const { POST } = await import("@/app/api/auth/login/route");
+      const res = await POST(
+        makeReq({ email: "unverified@b.com", password: "pw" }) as never,
+      );
+      const body = (await res.json()) as { state?: string; error?: string };
+
+      expect(res.status).toBe(200);
+      expect(body.state).toBe("email_verification_required");
+      expect(body.error).toBeUndefined();
+      expect(cookieStore.has("wix-session")).toBe(false);
+      expect(logWixFailure).not.toHaveBeenCalled();
+    });
+
+    it("returns 200 + state=email_verification_required when message carries the signal (TypeError-after-rethrow case)", async () => {
+      // Defensive path: the Wix SDK's own catch re-throws a TypeError
+      // when the response shape is missing details.applicationError,
+      // stripping the original code. The error message may still carry
+      // the verification signal.
+      loginFn.mockRejectedValue(
+        new Error("Email verification required for this account"),
+      );
+
+      const { POST } = await import("@/app/api/auth/login/route");
+      const res = await POST(
+        makeReq({ email: "unverified@b.com", password: "pw" }) as never,
+      );
+      const body = (await res.json()) as { state?: string };
+
+      expect(res.status).toBe(200);
+      expect(body.state).toBe("email_verification_required");
+      expect(logWixFailure).not.toHaveBeenCalled();
+    });
+
+    it("returns 200 + state=email_verification_required when details.applicationError.code names verification", async () => {
+      loginFn.mockRejectedValue({
+        message: "x",
+        details: { applicationError: { code: "EMAIL_VERIFICATION_REQUIRED" } },
+      });
+
+      const { POST } = await import("@/app/api/auth/login/route");
+      const res = await POST(
+        makeReq({ email: "u@b.com", password: "pw" }) as never,
+      );
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { state?: string };
+      expect(body.state).toBe("email_verification_required");
+      expect(logWixFailure).not.toHaveBeenCalled();
+    });
+
+    it("verification takes precedence over a generic 5xx-shaped message (false-positive bias is recoverable)", async () => {
+      // Mixed shape: response.status=502 but message says "verify email".
+      // The bias documented in classifyEmailVerificationThrow's docstring
+      // is to route ambiguous throws to the recoverable "check your inbox"
+      // screen rather than a 502 dead-end. This guards that ordering.
+      // NOTE: classifyAuthInputError matches response.status=400 only
+      // (not 502), so the 5xx case here goes to the verify classifier
+      // which sees the message and matches.
+      loginFn.mockRejectedValue(
+        Object.assign(new Error("Email verification required"), {
+          response: { status: 502 },
+        }),
+      );
+
+      const { POST } = await import("@/app/api/auth/login/route");
+      const res = await POST(
+        makeReq({ email: "u@b.com", password: "pw" }) as never,
+      );
+
+      expect(res.status).toBe(200);
+      const body = (await res.json()) as { state?: string };
+      expect(body.state).toBe("email_verification_required");
+    });
+
+    it("does NOT mask a plain-network throw as verification (still 502 + Sentry)", async () => {
+      loginFn.mockRejectedValue(new Error("ECONNRESET"));
+      const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+
+      const { POST } = await import("@/app/api/auth/login/route");
+      const res = await POST(
+        makeReq({ email: "a@b.com", password: "pw" }) as never,
+      );
+
+      expect(res.status).toBe(502);
+      expect(logWixFailure).toHaveBeenCalledTimes(1);
+      consoleSpy.mockRestore();
+    });
+  });
+
   it("returns 502 when Wix SDK throws during login", async () => {
     loginFn.mockRejectedValue(new Error("network error"));
     const consoleSpy = vi.spyOn(console, "error").mockImplementation(() => {});

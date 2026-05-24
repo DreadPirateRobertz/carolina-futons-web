@@ -27,6 +27,9 @@ const OG = {
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  // cfw-24ph: self-canonical so press/media inbound links (which often carry
+  // outlet-specific ?utm_source params) don't fragment link equity.
+  alternates: { canonical: "/press" },
   openGraph: OG,
   // cf-2qxr: per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),
@@ -95,8 +98,8 @@ export default function PressPage() {
             futon mattresses, and bedroom furniture from a single showroom
             in Hendersonville, North Carolina. We focus on solid-wood
             construction, natural fibers, and pieces that are built to be
-            repaired rather than replaced — most of our frames carry a
-            15-year warranty.
+            repaired rather than replaced — most of our frames carry a{" "}
+            {BUSINESS.warrantyYears}-year warranty.
           </p>
         </section>
 

@@ -41,7 +41,7 @@ const STATIC_PROMPT = `Free white-glove delivery on orders over ${formatCents(
 // falls back to the byte-identical-to-launch string.
 export const ROTATION_MESSAGES_DEFAULT: ReadonlyArray<string> = [
   STATIC_PROMPT,
-  "10-year warranty on all hardwood futon frames",
+  "15-year warranty on all hardwood futon frames",
   "Family-owned since 1991 · Hendersonville, NC",
   "Free fabric swatches — find your perfect match",
   "Assembly included with every delivery",

@@ -1,11 +1,25 @@
-import { afterEach, describe, it, expect, vi } from "vitest";
+import { afterEach, beforeEach, describe, it, expect, vi } from "vitest";
 import { cleanup, render, screen, within } from "@testing-library/react";
 
 vi.mock("@/lib/wix/data", () => ({
   listCollectionItems: vi.fn().mockResolvedValue([]),
 }));
 
+const mockGetSiteContent = vi.fn();
+vi.mock("@/lib/cms/site-content", () => ({
+  getSiteContent: (...args: unknown[]) => mockGetSiteContent(...args),
+}));
+
+vi.mock("@/components/seo/JsonLd", () => ({
+  JsonLd: () => null,
+}));
+
 import SustainabilityPage, { metadata } from "./page";
+
+beforeEach(() => {
+  mockGetSiteContent.mockReset();
+  mockGetSiteContent.mockImplementation(async (_key: unknown, fallback: unknown) => fallback);
+});
 
 afterEach(() => cleanup());
 

@@ -16,6 +16,9 @@ const OG = {
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
+  // cfw-24ph: self-canonical for the terms-of-service page. Legal pages get
+  // linked from footers/checkout flows with assorted query params.
+  alternates: { canonical: "/terms" },
   openGraph: OG,
   // cf-2qxr: per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),

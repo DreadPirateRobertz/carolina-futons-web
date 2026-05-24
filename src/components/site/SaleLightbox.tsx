@@ -6,11 +6,43 @@
 // Phase 3 (rennala) will swap for a Wix CMS Promotions collection fetch so copy can be updated without a deploy.
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
+import {
+  useHiddenOnRoutes,
+  OVERLAY_EXCLUDED_ROUTES,
+} from "@/lib/hooks/useHiddenOnRoutes";
+// cf-lsv4 (Stilgar 2026-05-22): hard-off feature flag until a real sale
+// catalog lands. Imported from its own module so SaleLightbox.test.tsx can
+// `vi.mock` the path to true for tests that exercise rendered-dialog
+// branches — a `const` inlined here would be closure-captured at import
+// time and unmockable per JS module-binding semantics. See the flag module
+// for the on/off criteria.
+import { SHOW_SALE_LIGHTBOX } from "@/lib/feature-flags/sale-lightbox";
 
 const STORAGE_KEY = "cf-promo-dismissed";
 const DELAY_MS = 3_000;
+
+// cf-8wkc (Stilgar / godfrey 2026-05-22): the original DELAY_MS setTimeout
+// fired on every route, so a user on /faq could click the accordion just
+// as the modal flashed in — godfrey's Playwright trace caught the modal
+// blocking the click and silently dismissing. The Spring Sale is a
+// home-page promotion (see component preamble); the auto-open trigger
+// should be scoped to routes where the promo is genuinely contextual.
+// Add a new entry here to permit auto-open on more routes (e.g. /shop
+// during a sitewide sale phase); for one-off campaigns prefer an explicit
+// CTA over a global timer.
+const AUTO_OPEN_ROUTES: ReadonlyArray<string> = ["/"] as const;
+
+// cf-8wkc (Stilgar 2026-05-22, option A): defense-in-depth grace period
+// before the backdrop's click→dismiss handler becomes active. Even with
+// the home-only auto-open scope, a click that was already in flight on
+// the underlying page when the modal opens shouldn't silently dismiss
+// without the user ever perceiving the modal. 200 ms is short enough to
+// feel responsive on a second-click but long enough to absorb a stale
+// click already mid-frame.
+const BACKDROP_GRACE_MS = 200;
 const SALE_END_DATE = new Date("2026-12-31T00:00:00");
 const CTA_HREF = "/spring-sale";
 const PROMO_CODE = "SPRING25";
@@ -125,10 +157,23 @@ function SaleIllustration() {
 export function SaleLightbox() {
   const [visible, setVisible] = useState(false);
   const [copied, setCopied] = useState(false);
+  // cf-8wkc (b): backdrop starts non-interactive when the modal first
+  // appears and flips to interactive after BACKDROP_GRACE_MS. Effect
+  // re-runs on every visible→true transition so a re-open after dismiss
+  // gets a fresh grace window.
+  const [backdropInteractive, setBackdropInteractive] = useState(false);
   const dialogRef = useRef<HTMLDivElement>(null);
   const triggered = useRef(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const { days, hours, mins, secs, expired } = useCountdown(SALE_END_DATE);
+  // cf-lsv4: suppress on /compare, /checkout — full-viewport fixed inset-0
+  // z-50 lightbox is the worst offender of Stilgar's "overlay covers the
+  // table" complaint. Gate is shared with the other 4 floating overlays.
+  const hiddenOnRoute = useHiddenOnRoutes(OVERLAY_EXCLUDED_ROUTES);
+  // cf-8wkc: auto-open is scoped to AUTO_OPEN_ROUTES (home only by default).
+  // Read once here and pass through to the open-timer effect so a SPA
+  // navigation to /faq mid-countdown can't pop the modal.
+  const pathname = usePathname();
   const prefersReduced =
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&
@@ -145,6 +190,11 @@ export function SaleLightbox() {
     // aren't blocked by the modal's scrim intercepting pointer events.
     // navigator.webdriver is true in automated browsers.
     if (typeof navigator !== "undefined" && navigator.webdriver) return;
+    // cf-8wkc: auto-open only on routes where the Spring Sale promo is
+    // contextual. Other routes (/faq, /products/*, /shop, etc.) leave the
+    // surface clean so accidental clicks don't get intercepted by a
+    // suddenly-flashed-in modal (godfrey repro).
+    if (pathname == null || !AUTO_OPEN_ROUTES.includes(pathname)) return;
 
     const stored = localStorage.getItem(STORAGE_KEY);
     if (stored) {
@@ -161,7 +211,7 @@ export function SaleLightbox() {
       }
     }, DELAY_MS);
     return () => clearTimeout(id);
-  }, [expired]);
+  }, [expired, pathname]);
 
   const dismiss = useCallback(() => {
     setVisible(false);
@@ -179,6 +229,21 @@ export function SaleLightbox() {
     return () => document.removeEventListener("keydown", onKey);
   }, [visible, dismiss]);
 
+  // cf-8wkc (b): backdrop grace timer. Schedules the true-after-grace
+  // transition on visible→true; the cleanup function resets to false on
+  // visible→false (or unmount). Putting the reset in cleanup keeps the
+  // effect body free of synchronous setState (satisfies
+  // react-hooks/set-state-in-effect — godfrey review) while colocating
+  // the open/close state with the open/close lifecycle.
+  useEffect(() => {
+    if (!visible) return;
+    const id = setTimeout(() => setBackdropInteractive(true), BACKDROP_GRACE_MS);
+    return () => {
+      clearTimeout(id);
+      setBackdropInteractive(false);
+    };
+  }, [visible]);
+
   function handleCopyPromoCode() {
     copyToClipboard(PROMO_CODE).then(
       () => {
@@ -190,7 +255,15 @@ export function SaleLightbox() {
     );
   }
 
+  // cf-lsv4 (Stilgar 2026-05-22): hard-off feature flag before route gate so
+  // a flag flip can re-enable the surface across all routes in one diff.
+  // Placed after all hooks to keep React's hook-call-order contract intact —
+  // a constant `false` here is still consistent across renders, but the
+  // pattern leaves room for the flag to become dynamic later (env-var or
+  // CMS-driven) without a refactor.
+  if (!SHOW_SALE_LIGHTBOX) return null;
   if (!visible || expired) return null;
+  if (hiddenOnRoute) return null;
 
   return (
     <div
@@ -201,9 +274,19 @@ export function SaleLightbox() {
     >
       <div
         data-testid="lightbox-backdrop"
-        className="absolute inset-0 bg-black/60"
+        // cf-8wkc (b): pointer-events-none during the 200 ms grace so an
+        // in-flight click on the underlying page doesn't silently dismiss
+        // a modal the user hasn't perceived yet. Flips to
+        // pointer-events-auto once backdropInteractive is true; from
+        // then on the standard click-outside-to-dismiss UX applies. The
+        // onClick handler is gated on the same flag so synthetic clicks
+        // (e2e tooling, tests) that bypass CSS pointer-events can't bypass
+        // the grace either — defense in depth.
+        className={`absolute inset-0 bg-black/60 ${
+          backdropInteractive ? "pointer-events-auto" : "pointer-events-none"
+        }`}
         aria-hidden="true"
-        onClick={dismiss}
+        onClick={backdropInteractive ? dismiss : undefined}
       />
 
       <div

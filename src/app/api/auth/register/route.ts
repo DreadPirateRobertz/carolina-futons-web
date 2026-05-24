@@ -18,6 +18,15 @@ import {
 } from "@/lib/auth/sdk-error";
 
 export const dynamic = "force-dynamic";
+// cfw-fpnu (root cause, godfrey Vercel-log diag): pin Node.js runtime.
+// Same fix as the sibling /api/auth/login route — the Wix SDK touches
+// `window` during auth flows, which is undefined on the Edge runtime
+// and causes the SDK to re-throw a TypeError from inside its own catch
+// (OAuthStrategy.js:309 stripping the original error code). Node's
+// runtime polyfills the browser globals so all paths (success +
+// EMAIL_VERIFICATION_REQUIRED + the existing FAILURE-with-errorCode
+// fallback for unverified) work as documented.
+export const runtime = "nodejs";
 
 type WixClient = ReturnType<typeof getWixClientWithTokens>;
 

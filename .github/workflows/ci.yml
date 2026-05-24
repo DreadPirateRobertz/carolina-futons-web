@@ -73,6 +73,27 @@ jobs:
           fail_ci_if_error: ${{ secrets.CODECOV_TOKEN != '' }}
           token: ${{ secrets.CODECOV_TOKEN }}
 
+  # ── Seed key coverage gate (cfw-vf5z) ───────────────────────────────────────
+  # Dedicated job so "seed-coverage" appears as a named required status check
+  # in branch protection. Runs independently of the full vitest suite so a
+  # phantom-key failure is immediately visible without scanning full test output.
+  seed-coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - run: npm ci
+
+      - name: Seed key coverage check
+        run: npx vitest run src/__tests__/site-content-coverage.test.ts
+
   # ── E2E (Playwright) ─────────────────────────────────────────────────────────
   # E2E depends on live Wix Headless API. The runner-network → Wix path is slow
   # enough on PRs that we used to skip E2E entirely on PR runs. Now (cf-s5cs)
@@ -83,7 +104,7 @@ jobs:
   # Skips Dependabot (no access to repo secrets).
   e2e:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 35
     if: |
       github.actor != 'dependabot[bot]' &&
       (github.event_name == 'schedule' ||

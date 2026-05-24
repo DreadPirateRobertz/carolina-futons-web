@@ -56,3 +56,95 @@ export const AUTH_INPUT_ERROR_MESSAGES: Record<WixAuthInputErrorKind, string> =
     invalidPassword: "That password is invalid.",
     invalidInput: "Please check your email and password.",
   };
+
+// cfw-fpnu: sibling to classifyAuthInputError for the unverified-account
+// throw path. Wix's `client.auth.login` THROWS (rather than returning
+// LoginState.FAILURE / LoginState.EMAIL_VERIFICATION_REQUIRED) for some
+// unverified-account responses — the Wix SDK's own catch re-throws a
+// TypeError when the underlying response lacks `details.applicationError`,
+// stripping the original code. Before this classifier, the login route
+// treated the throw as an upstream 5xx (failWith502 → 502 + Sentry noise)
+// when it is actually a documented user state with a working recovery
+// surface (the verify-email screen the SignUpForm already routes to).
+//
+// Detection is intentionally liberal across the shapes we have observed
+// and the documented variants from the Wix identity SDK:
+//   - top-level `code` (string) matching a known verification name
+//   - `details.applicationError.code` matching the same
+//   - error message OR `details.applicationError.description` containing
+//     the verification signal (covers the TypeError-after-rethrow case
+//     where the original code was lost)
+//
+// Trade-off: a false-positive routes the user to the recoverable
+// "check your inbox" screen they can act on; a false-negative routes
+// them to a 502 + Sentry noise (the bug). We choose the recoverable side.
+
+/** Names Wix has used for the email-verification-required throw. */
+const EMAIL_VERIFICATION_THROW_CODES = new Set<string>([
+  "EMAIL_VERIFICATION_REQUIRED",
+  "emailVerificationRequired",
+  "EMAIL_NOT_VERIFIED",
+  "emailNotVerified",
+  "MEMBER_NOT_VERIFIED",
+  "memberNotVerified",
+  "VERIFICATION_REQUIRED",
+  "verificationRequired",
+]);
+
+/**
+ * Phrase fragments that surface in error messages / Wix application-error
+ * descriptions for the unverified-account case. Matched case-insensitively
+ * with a single `test()` against the joined haystack so the predicate
+ * stays cheap to evaluate on the hot login-error path.
+ */
+const EMAIL_VERIFICATION_THROW_MESSAGE_RE =
+  /\b(?:email[\s_-]*verification[\s_-]*required|not[\s_-]*verified|must[\s_-]*verify[\s_-]*email|verify[\s_-]*your[\s_-]*email|account[\s_-]*not[\s_-]*verified)\b/i;
+
+type WixVerifyErrorShape = {
+  code?: unknown;
+  message?: unknown;
+  details?: {
+    applicationError?: {
+      code?: unknown;
+      description?: unknown;
+    };
+  };
+};
+
+/**
+ * Detect whether a thrown error from `client.auth.login` represents the
+ * email-verification-required case (cfw-fpnu). Used by the login route to
+ * map the throw onto `{state: "email_verification_required"}` — the same
+ * shape `LoginState.EMAIL_VERIFICATION_REQUIRED` produces on the
+ * non-throwing path — so SignUpForm + AccountSignIn can route the user
+ * to the verify-email screen instead of seeing a 502.
+ *
+ * @param err - The thrown value from `await client.auth.login(...)`.
+ * @returns true if the throw should be classified as "needs verification".
+ *   false for input-validation throws (handled by classifyAuthInputError),
+ *   upstream 5xx, programmer bugs, primitives, and unknown shapes.
+ */
+export function classifyEmailVerificationThrow(err: unknown): boolean {
+  if (typeof err !== "object" || err === null) return false;
+  const e = err as WixVerifyErrorShape;
+
+  const topCode = typeof e.code === "string" ? e.code : undefined;
+  const appCode =
+    typeof e.details?.applicationError?.code === "string"
+      ? e.details.applicationError.code
+      : undefined;
+  const code = topCode ?? appCode;
+  if (code && EMAIL_VERIFICATION_THROW_CODES.has(code)) return true;
+
+  const message = typeof e.message === "string" ? e.message : "";
+  const appDesc =
+    typeof e.details?.applicationError?.description === "string"
+      ? e.details.applicationError.description
+      : "";
+  const haystack = `${message} ${appDesc}`;
+  if (haystack.trim() && EMAIL_VERIFICATION_THROW_MESSAGE_RE.test(haystack)) {
+    return true;
+  }
+
+  return false;
+}

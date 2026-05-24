@@ -68,6 +68,56 @@ describe("getShippingZone", () => {
   it("returns 'other' for ZIPs outside mapped tiers (edge 00000)", () => {
     expect(getShippingZone("00000")).toBe<ShippingZone>("other");
   });
+
+  // godfrey-found via ZIP matrix prep: pre-fix, Number(zip.slice(0,3))
+  // strips the leading zero ("021" → 21), so every Northeast ZIP fell
+  // through the (200–269 || 400–599) mid range and resolved as "other".
+  // Two-part fix:
+  //   1. keep zip3 as a string (lexicographic compare on fixed-width 3-digit
+  //      zero-padded numerics matches numeric ordering)
+  //   2. extend the "mid" range with "010"–"089" so the Northeast (MA, RI,
+  //      NH, ME, VT, CT, NJ) routes correctly between the existing
+  //      territory band (006–009) and the New York band (100–119, also
+  //      previously uncovered but out of scope for this bead).
+  // Structural lock with it.each so a single revert to Number() OR a
+  // shrink of the mid range to drop 010-089 trips every state independently.
+  describe("godfrey/leading-zero ZIP misrouting — 7 NE states route to 'mid'", () => {
+    it.each([
+      // [state, zip, zip3, city] — one canonical sample per state. Spread
+      // across each state's full prefix band so a regression touching ANY
+      // sub-range surfaces, not just the boundary value.
+      ["MA", "02115", "021", "Boston"],
+      ["MA", "01060", "010", "Northampton"],         // low MA boundary
+      ["RI", "02901", "029", "Providence"],
+      ["NH", "03101", "031", "Manchester"],
+      ["ME", "04101", "041", "Portland"],
+      ["VT", "05401", "054", "Burlington"],
+      ["CT", "06010", "060", "Bristol"],
+      ["NJ", "07001", "070", "Avenel"],
+      ["NJ", "08989", "089", "Trenton-area (high NJ)"], // high NJ boundary
+    ] as const)(
+      "%s ZIP %s (prefix %s, %s) routes to 'mid' (not 'other')",
+      (_state, zip, _zip3, _city) => {
+        expect(getShippingZone(zip)).toBe<ShippingZone>("mid");
+      },
+    );
+
+    // Boundary regression — the territory band immediately before the new
+    // mid range MUST still resolve as territory, not get pulled into mid.
+    // 00601 (PR Adjuntas) and 00902 (PR San Juan) are the canonical PR
+    // examples that flank the territory ceiling.
+    it.each([
+      ["00601", "Adjuntas, PR"],
+      ["00701", "Aguada, PR"],
+      ["00801", "Charlotte Amalie, USVI"],
+      ["00902", "San Juan, PR"],
+    ] as const)(
+      "territory boundary preserved — %s (%s) stays 'territory'",
+      (zip, _city) => {
+        expect(getShippingZone(zip)).toBe<ShippingZone>("territory");
+      },
+    );
+  });
 });
 
 describe("getShippingTier", () => {

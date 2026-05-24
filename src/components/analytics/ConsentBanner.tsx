@@ -11,6 +11,10 @@ import {
   isConsentGrantMap,
   type ConsentChoice,
 } from "@/lib/consent/consent-state";
+import {
+  useHiddenOnRoutes,
+  OVERLAY_EXCLUDED_ROUTES,
+} from "@/lib/hooks/useHiddenOnRoutes";
 
 // cf-zhkr / cfw-pa1: bottom-anchored full-width sticky bar for first-time
 // visitors. Renders only when the parsed cookie choice is "unknown" —
@@ -70,7 +74,15 @@ export function ConsentBanner() {
     () => false,
   );
 
+  // cf-lsv4: suppress on /compare, /checkout (Stilgar). The bottom-anchored
+  // bar covers the bottom rows of the comparison table and obscures the
+  // checkout flow's primary action — both flagged as conversion-killing
+  // overlays. Consent cookie is still persisted; banner just hides on these
+  // routes and re-appears on the next non-excluded page load.
+  const hiddenOnRoute = useHiddenOnRoutes(OVERLAY_EXCLUDED_ROUTES);
+
   if (choice !== "unknown" || !mounted) return null;
+  if (hiddenOnRoute) return null;
 
   function applyChoice(next: Exclude<ConsentChoice, "unknown">) {
     if (pending) return;

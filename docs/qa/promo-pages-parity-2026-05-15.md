@@ -153,6 +153,14 @@ The 6-field body + 2-field metadata wiring is byte-identical to the original har
 
 `/referral` minor questions (redemption history, referred-friends list, loyalty-tier surface) still pending Stilgar visual check.
 
+### Addendum 2026-05-22 (cf-tm1e fallback decision)
+
+Per melania nudge 2026-05-22, while Stilgar's visual check is still pending we apply the **⛔→⛔ fallback** (all 3 surfaces treated as intentional non-migration) so cf-3qt.9 can proceed without blocking on the visual check.
+
+The audit record for the 3 surfaces lives in `cfutons/docs/cf-3qt-9-wix-retirement-checklist.md` **§3.4 Intentional feature deltas** (rows 3.4.1 / 3.4.2 / 3.4.3). Each row carries the Wix surface description, the cfw not-surfaced evidence, the fallback decision, and the "flip on regression" procedure for when Stilgar's check returns.
+
+If any of the 3 flips to ⛔→✅ (real regression), file an implementation bead at the priority noted in the checklist row and reopen cf-tm1e.
+
 ## Out of scope (file separately)
 
 - `/loyalty` and `/rewards` routes (sibling to `/referral`, separate URL-CMS-MAP entries) — separate parity audit if not yet done

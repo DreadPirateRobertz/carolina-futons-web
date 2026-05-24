@@ -130,7 +130,23 @@ const nextConfig: NextConfig = {
       // bookmarks. /account/my-account is the dual-URL collapse — Wix
       // surfaces profile at both /account/profile AND /account/my-account;
       // cfw collapses to /dashboard/profile. See cf-ruhm-w3 audit §P1.1.
-      { source: "/account", destination: "/dashboard", permanent: true },
+      //
+      // cfw-o45: NO `/account → /dashboard` here. `/account` is the cfw
+      // sign-in surface (src/app/account/page.tsx → AccountSignIn). Adding
+      // an `/account → /dashboard` redirect composes with (member)/layout's
+      // `redirect("/account?next=/dashboard")` into an infinite loop
+      // (ERR_TOO_MANY_REDIRECTS). The only `/account` ingress redirects
+      // that belong here are the legacy Wix `/account/<sub>` variants
+      // immediately below.
+      //
+      // cfw-hl4: two more Wix-era ingress points not covered by the
+      // /account/my-* set — /account/login is the literal Wix sign-in URL
+      // (still in marketing emails + Search Console), /account/dashboard
+      // is the muscle-memory path. Both 404'd until this entry. Safe to
+      // land only because cfw-o45 removed the /account → /dashboard loop —
+      // /account/login → /account would have inherited it otherwise.
+      { source: "/account/login", destination: "/account", permanent: true },
+      { source: "/account/dashboard", destination: "/dashboard", permanent: true },
       {
         source: "/account/my-wishlist",
         destination: "/wishlist",

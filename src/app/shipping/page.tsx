@@ -12,6 +12,9 @@ export const metadata: Metadata = {
   title: "Shipping — Carolina Futons",
   description:
     "How Carolina Futons ships frames, mattresses, and Murphy beds — lead times, carriers, and in-home delivery options.",
+  // cfw-24ph: self-canonical for the shipping policy. PDP/checkout flow links
+  // here with ?from=… params; keep one canonical for indexing.
+  alternates: { canonical: "/shipping" },
 };
 
 const SHIPPING_FAQS = [

@@ -51,10 +51,13 @@ export function MegaMenuItem({ label, href }: MegaMenuItemProps) {
 
   if (!panel) {
     // No panel data → plain link, no button wrapper.
+    // cf-t19r: catch-all `focus:outline-none` paired with the existing
+    // `focus-visible:outline-none` (see cf-t19r note in Header.tsx sub-nav
+    // for the universal-outline-color root cause).
     return (
       <Link
         href={href}
-        className="text-sm font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)] transition-colors hover:text-[#F5C97A] focus-visible:outline-none focus-visible:text-[#F5C97A]"
+        className="text-sm font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)] transition-colors hover:text-[#F5C97A] focus:outline-none focus-visible:outline-none focus-visible:text-[#F5C97A]"
       >
         {label}
       </Link>
@@ -74,7 +77,10 @@ export function MegaMenuItem({ label, href }: MegaMenuItemProps) {
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
-        className="inline-flex items-center gap-1 text-sm font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)] transition-colors hover:text-[#F5C97A] focus-visible:outline-none focus-visible:text-[#F5C97A]"
+        // cf-t19r: see note in Header.tsx sub-nav. Mouse-click focus on a
+        // mega-menu trigger should not leave the universal cf-blue outline
+        // ring; keyboard focus still gets the focus-visible:text colour cue.
+        className="inline-flex items-center gap-1 text-sm font-medium text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.7)] transition-colors hover:text-[#F5C97A] focus:outline-none focus-visible:outline-none focus-visible:text-[#F5C97A]"
       >
         {label}
         <svg
