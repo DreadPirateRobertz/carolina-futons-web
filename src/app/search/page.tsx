@@ -6,6 +6,7 @@ import { EmptySearchIllustration } from "@/components/illustrations/EmptySearchI
 import { PLPPagination } from "@/components/plp/PLPPagination";
 import { QuickViewButton } from "@/components/product/QuickViewButton";
 import { SearchTabs, parseSearchType, type SearchType } from "@/components/search/SearchTabs";
+import { isInStoreOnly } from "@/lib/product/call-for-price";
 import { searchPages, type SearchPage as SearchPageEntry } from "@/lib/search/pages";
 import { searchProducts } from "@/lib/wix/products";
 import { searchPosts, type BlogPostSummary } from "@/lib/wix/blog";
@@ -262,7 +263,8 @@ function ProductSection({ products }: { products: ReadonlyArray<SearchProduct> }
               ) : null}
               <div className="min-w-0 flex-1">
                 <p className="font-medium text-cf-espresso">{p.name}</p>
-                {p.priceData?.formatted?.price ? (
+                {!isInStoreOnly((p.priceData?.price ?? 0) * 100, p.variants ?? []) &&
+                p.priceData?.formatted?.price ? (
                   <p className="mt-1 text-sm text-cf-muted">
                     {p.priceData.formatted.price}
                   </p>

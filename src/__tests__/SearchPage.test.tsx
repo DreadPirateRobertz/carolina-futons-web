@@ -82,7 +82,7 @@ describe("/search page — results", () => {
         _id: "p1",
         slug: "monterey-futon",
         name: "Monterey Futon",
-        priceData: { formatted: { price: "$899.00" } },
+        priceData: { price: 899, formatted: { price: "$899.00" } },
       },
     ]));
     mockSearchPosts.mockResolvedValue(postResults([
@@ -181,13 +181,13 @@ describe("/search page — results", () => {
           _id: "p1",
           slug: "monterey-futon",
           name: "Monterey Futon",
-          priceData: { formatted: { price: "$899.00" } },
+          priceData: { price: 899, formatted: { price: "$899.00" } },
         },
         {
           _id: "p2",
           slug: "asheville-daybed",
           name: "Asheville Daybed",
-          priceData: { formatted: { price: "$799.00" } },
+          priceData: { price: 799, formatted: { price: "$799.00" } },
         },
       ],
       total: 2,
@@ -509,5 +509,46 @@ describe("/search page — pagination + total count (cf-94l)", () => {
     mockSearchPosts.mockResolvedValue(postResults([], 0));
     await renderSearch({ q: "futon", type: "products", page: "abc" });
     expect(mockSearchProducts).toHaveBeenCalledWith("futon", { page: 1, pageSize: 12 });
+  });
+});
+
+// cf-4dmb: in-store-only (Mesa-line) products must not show "$0.00" on search
+// result cards. The same isInStoreOnly predicate used by PDP JSON-LD and PLP
+// card is applied here to suppress price entirely when base price ≤ $1.
+describe("/search page — in-store-only price suppression (cf-4dmb)", () => {
+  it("suppresses price for a product with priceData.price=0 and no priced variants", async () => {
+    mockSearchProducts.mockResolvedValue(
+      productResults([
+        {
+          _id: "p1",
+          slug: "mesa-5000",
+          name: "Mesa 5000",
+          // $0 base, no variants → isInStoreOnly = true
+          priceData: { price: 0, formatted: { price: "$0.00" } },
+          variants: [],
+        },
+      ]),
+    );
+    mockSearchPosts.mockResolvedValue(postResults([]));
+    await renderSearch({ q: "mesa" });
+    expect(screen.queryByText("$0.00")).toBeNull();
+    expect(screen.getByText("Mesa 5000")).toBeInTheDocument();
+  });
+
+  it("shows price for a normal priced product", async () => {
+    mockSearchProducts.mockResolvedValue(
+      productResults([
+        {
+          _id: "p2",
+          slug: "monterey-futon",
+          name: "Monterey Futon",
+          priceData: { price: 899, formatted: { price: "$899.00" } },
+          variants: [],
+        },
+      ]),
+    );
+    mockSearchPosts.mockResolvedValue(postResults([]));
+    await renderSearch({ q: "monterey" });
+    expect(screen.getByText("$899.00")).toBeInTheDocument();
   });
 });
