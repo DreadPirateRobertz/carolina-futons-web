@@ -183,23 +183,30 @@ export function ProductCard({
         ) : null}
       </Link>
       {product.slug ? (
-        // cf-7ofg: anchored top-right under QuickView so the button stays
-        // inside the aspect-square image area regardless of how tall the
-        // card's text section grows. The prior `bottom-12 right-2` anchor
-        // measured from card bottom, so cards with extra rows (badges,
-        // strikethrough price, swatch row) pushed bottom-12 UP into the
-        // <h2> title — Stilgar 2026-05-23 'compare overlaid on titles'.
+        // cf-7ofg + Stilgar 2026-05-24: Compare button at BOTTOM-right of
+        // image area (not card root). The prior `bottom-12 right-2` anchor
+        // measured from card bottom and got pushed UP into the <h2> title by
+        // cards with extra rows (badges, strikethrough price, swatch row).
+        // The interim `top-12` (under QuickView) fix worked but Stilgar
+        // wanted bottom-right specifically.
         //
-        // QuickView sits at top-2 (8px). Compare button is ~30px tall,
-        // so top-12 (48px) places it ~10px below QuickView with no
-        // overlap and a stable position relative to the image.
+        // Trick: an invisible aspect-square overlay sized to match the
+        // image area (image is aspect-square; this overlay matches its
+        // bounding box). Compare sits bottom-2/right-2 INSIDE that overlay,
+        // so it always anchors to image-bottom regardless of how tall the
+        // text section grows. pointer-events-none on the overlay; pointer-
+        // events-auto restored on the button itself so clicks reach it.
         //
-        // cf-id20: hide on fine-pointer (mouse) devices until the card is
-        // hovered or focus-within. On touch devices the buttons stay
-        // always-visible because there's no hover affordance. focus-within
-        // keeps keyboard navigation usable.
-        <div className="absolute right-2 top-12 z-10 pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-150 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100">
-          <AddToCompareButton slug={product.slug} />
+        // cf-id20: hide on fine-pointer (mouse) devices until card is
+        // hovered or focus-within. Touch devices keep buttons visible
+        // (no hover affordance). focus-within preserves keyboard nav.
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 aspect-square w-full"
+        >
+          <div className="pointer-events-auto absolute bottom-2 right-2 z-10 pointer-fine:opacity-0 pointer-fine:transition-opacity pointer-fine:duration-150 pointer-fine:group-hover/card:opacity-100 pointer-fine:group-focus-within/card:opacity-100">
+            <AddToCompareButton slug={product.slug} />
+          </div>
         </div>
       ) : null}
       {product.slug ? (
