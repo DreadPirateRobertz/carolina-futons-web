@@ -441,7 +441,8 @@ export type ItemListSchema = {
  * intent to crawlers ("these belong together as a collection"), which
  * unlocks ItemList rich results in SERPs. Per-item Product wrapping
  * inside ListItem keeps the commerce data linked back to the parent
- * list rather than indexed as floating products.
+ * list rather than indexed as floating products. Also used as the
+ * mainEntity of CollectionPage schemas on PLPs (cf-xvif).
  */
 export function buildItemListSchema(
   input: ItemListSchemaInput,
@@ -461,11 +462,6 @@ export function buildItemListSchema(
   if (input.description) schema.description = input.description;
   return schema;
 }
-
-// cf-xvif: CollectionPage JSON-LD for PLPs — lets Google understand category
-// pages as enumerations of products (rich-result eligibility for Sitelinks
-// searchbox + Top-results carousel). Wraps buildItemListSchema so any
-// ItemList changes propagate automatically.
 
 export type CollectionPageSchemaInput = {
   name: string;
