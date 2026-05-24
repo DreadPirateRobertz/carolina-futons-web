@@ -1,9 +1,23 @@
-import { ShieldCheck, Truck, Clock } from "lucide-react";
+import { ShieldCheck, Truck, Award } from "lucide-react";
+
+import { BUSINESS } from "@/lib/business/contact-info";
 
 const SIGNALS = [
-  { icon: ShieldCheck, label: "15-year frame warranty", testId: "trust-warranty" },
-  { icon: Truck, label: "Free white-glove delivery available", testId: "trust-delivery" },
-  { icon: Clock, label: "In-stock ships same day", testId: "trust-shipping" },
+  {
+    icon: ShieldCheck,
+    label: `${BUSINESS.warrantyYears}-year frame warranty`,
+    testId: "trust-warranty",
+  },
+  {
+    icon: Truck,
+    label: "White-glove delivery on orders $1,500+",
+    testId: "trust-delivery",
+  },
+  {
+    icon: Award,
+    label: "In business since 1991",
+    testId: "trust-experience",
+  },
 ];
 
 export function PdpTrustSignals() {

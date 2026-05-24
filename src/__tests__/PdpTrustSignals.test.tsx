@@ -2,42 +2,49 @@ import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 
 import { PdpTrustSignals } from "@/components/product/PdpTrustSignals";
+import { BUSINESS } from "@/lib/business/contact-info";
 
-// cf-12rx: compact trust-signal icon row between ATC button and delivery
-// estimator on standard PDPs. Not shown on in-store-only products (those
-// render ShowroomCta in place of the full buy-box stack).
+// cf-12rx: compact trust-signal icon row for the PDP buy-box stack.
+// Placement: below AddToCompareButton, above PdpWhiteGlove in the non-
+// inStoreOnly branch (PdpInStoreOnlyCta replaces the buy-box on those).
 describe("PdpTrustSignals", () => {
   it("renders the pdp-trust-signals slot", () => {
-    const { container } = render(<PdpTrustSignals />);
-    expect(container.querySelector("[data-slot='pdp-trust-signals']")).not.toBeNull();
+    render(<PdpTrustSignals />);
+    expect(screen.getByRole("list", { name: /purchase guarantees/i })).toHaveAttribute(
+      "data-slot",
+      "pdp-trust-signals",
+    );
   });
 
-  it("renders ≥2 trust signal items (bead acceptance criterion)", () => {
+  it("renders exactly 3 trust signal items", () => {
     render(<PdpTrustSignals />);
-    const items = screen.getAllByRole("listitem");
-    expect(items.length).toBeGreaterThanOrEqual(2);
+    expect(screen.getAllByRole("listitem")).toHaveLength(3);
   });
 
-  it("includes warranty signal", () => {
+  it("warranty signal uses BUSINESS.warrantyYears (canonical source)", () => {
     render(<PdpTrustSignals />);
-    expect(screen.getByTestId("trust-warranty")).toBeTruthy();
-    expect(screen.getByTestId("trust-warranty").textContent).toContain("warranty");
+    const item = screen.getByTestId("trust-warranty");
+    expect(item.textContent).toContain(String(BUSINESS.warrantyYears));
+    expect(item.textContent).toMatch(/warranty/i);
   });
 
-  it("includes delivery signal", () => {
+  it("delivery signal copy is accurate (white-glove conditional on $1,500+)", () => {
     render(<PdpTrustSignals />);
-    expect(screen.getByTestId("trust-delivery")).toBeTruthy();
-    expect(screen.getByTestId("trust-delivery").textContent).toContain("delivery");
+    const item = screen.getByTestId("trust-delivery");
+    expect(item.textContent).toMatch(/white.glove/i);
+    expect(item.textContent).toMatch(/1,500|1500/);
   });
 
-  it("includes shipping signal", () => {
+  it("experience signal references business founding", () => {
     render(<PdpTrustSignals />);
-    expect(screen.getByTestId("trust-shipping")).toBeTruthy();
+    const item = screen.getByTestId("trust-experience");
+    expect(item.textContent).toMatch(/1991/);
   });
 
   it("icons are aria-hidden (decorative)", () => {
     const { container } = render(<PdpTrustSignals />);
     const icons = container.querySelectorAll("svg");
+    expect(icons.length).toBeGreaterThan(0);
     for (const icon of icons) {
       expect(icon.getAttribute("aria-hidden")).toBe("true");
     }
@@ -45,6 +52,6 @@ describe("PdpTrustSignals", () => {
 
   it("list has accessible label", () => {
     render(<PdpTrustSignals />);
-    expect(screen.getByRole("list", { name: /purchase guarantees/i })).toBeTruthy();
+    expect(screen.getByRole("list", { name: /purchase guarantees/i })).toBeInTheDocument();
   });
 });
