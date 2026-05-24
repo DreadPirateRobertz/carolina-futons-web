@@ -81,11 +81,13 @@ const FOOTER_COLUMNS: ReadonlyArray<FooterColumn> = [
   },
 ];
 
-function SocialIcon({ path, label }: { path: string; label: string }) {
+// cf-nt4g: the parent <a> owns the accessible name via aria-label; this
+// SVG is decorative (aria-hidden) so AT announces "Facebook, link" — not
+// "Facebook Facebook" — and matches the cfw-eqk Phone/Mail icon pattern.
+function SocialIcon({ path }: { path: string }) {
   return (
     <svg
-      role="img"
-      aria-label={label}
+      aria-hidden="true"
       viewBox="0 0 24 24"
       fill="currentColor"
       className="h-5 w-5"
@@ -193,9 +195,10 @@ export function Footer({
                     href={href}
                     target="_blank"
                     rel="noopener noreferrer"
+                    aria-label={social.name}
                     className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-cf-cream/20 transition-colors hover:border-cf-cream hover:text-cf-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-cf-footer-bg"
                   >
-                    <SocialIcon path={social.path} label={social.name} />
+                    <SocialIcon path={social.path} />
                   </a>
                 </li>
                 );
