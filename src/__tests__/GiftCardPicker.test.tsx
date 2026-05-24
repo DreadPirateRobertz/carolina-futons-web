@@ -55,25 +55,25 @@ describe("GiftCardPicker — empty state", () => {
 describe("GiftCardPicker — with cards", () => {
   it("renders a button for each denomination", () => {
     render(<GiftCardPicker cards={cards} />);
-    expect(screen.getByRole("button", { name: "$25.00" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "$50.00" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "$100.00" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "$25" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "$50" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "$100" })).toBeInTheDocument();
   });
 
   it("first card is selected by default", () => {
     render(<GiftCardPicker cards={cards} />);
-    const firstBtn = screen.getByRole("button", { name: "$25.00" });
+    const firstBtn = screen.getByRole("button", { name: "$25" });
     expect(firstBtn).toHaveAttribute("aria-pressed", "true");
   });
 
   it("selecting a different denomination updates aria-pressed", async () => {
     render(<GiftCardPicker cards={cards} />);
-    await userEvent.click(screen.getByRole("button", { name: "$50.00" }));
-    expect(screen.getByRole("button", { name: "$50.00" })).toHaveAttribute(
+    await userEvent.click(screen.getByRole("button", { name: "$50" }));
+    expect(screen.getByRole("button", { name: "$50" })).toHaveAttribute(
       "aria-pressed",
       "true",
     );
-    expect(screen.getByRole("button", { name: "$25.00" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "$25" })).toHaveAttribute(
       "aria-pressed",
       "false",
     );
@@ -82,7 +82,7 @@ describe("GiftCardPicker — with cards", () => {
   it("add-to-cart button label reflects selected price", () => {
     render(<GiftCardPicker cards={cards} />);
     expect(
-      screen.getByRole("button", { name: /add .25.00 gift card to cart/i }),
+      screen.getByRole("button", { name: /add .25 gift card to cart/i }),
     ).toBeInTheDocument();
   });
 
@@ -90,7 +90,7 @@ describe("GiftCardPicker — with cards", () => {
     addItemAction.mockResolvedValueOnce({ ok: true, cart: null });
     render(<GiftCardPicker cards={cards} />);
     await userEvent.click(
-      screen.getByRole("button", { name: /add .25.00 gift card/i }),
+      screen.getByRole("button", { name: /add .25 gift card/i }),
     );
     expect(addLine).toHaveBeenCalledOnce();
     expect(addLine).toHaveBeenCalledWith(
@@ -103,7 +103,7 @@ describe("GiftCardPicker — with cards", () => {
     addItemAction.mockResolvedValueOnce({ ok: true, cart: null });
     render(<GiftCardPicker cards={cards} />);
     await userEvent.click(
-      screen.getByRole("button", { name: /add .25.00 gift card/i }),
+      screen.getByRole("button", { name: /add .25 gift card/i }),
     );
     expect(openCart).toHaveBeenCalledOnce();
   });
@@ -112,7 +112,7 @@ describe("GiftCardPicker — with cards", () => {
     addItemAction.mockResolvedValueOnce({ ok: false, error: "Out of stock" });
     render(<GiftCardPicker cards={cards} />);
     await userEvent.click(
-      screen.getByRole("button", { name: /add .25.00 gift card/i }),
+      screen.getByRole("button", { name: /add .25 gift card/i }),
     );
     expect(removeLine).toHaveBeenCalledOnce();
     expect(openCart).not.toHaveBeenCalled();
@@ -123,10 +123,10 @@ describe("GiftCardPicker — with cards", () => {
     addItemAction.mockResolvedValueOnce({ ok: false, error: "Out of stock" });
     render(<GiftCardPicker cards={cards} />);
     await userEvent.click(
-      screen.getByRole("button", { name: /add .25.00 gift card/i }),
+      screen.getByRole("button", { name: /add .25 gift card/i }),
     );
     expect(screen.getByRole("alert")).toBeInTheDocument();
-    await userEvent.click(screen.getByRole("button", { name: "$50.00" }));
+    await userEvent.click(screen.getByRole("button", { name: "$50" }));
     expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
@@ -155,7 +155,7 @@ describe("GiftCardPicker — send as gift (cf-gift-g1)", () => {
     addItemAction.mockResolvedValueOnce({ ok: true, cart: null });
     render(<GiftCardPicker cards={cards} />);
     await userEvent.click(
-      screen.getByRole("button", { name: /add .25.00 gift card/i }),
+      screen.getByRole("button", { name: /add .25 gift card/i }),
     );
     expect(addItemAction).toHaveBeenCalledWith({
       productId: "gc-25",
@@ -169,7 +169,7 @@ describe("GiftCardPicker — send as gift (cf-gift-g1)", () => {
     await userEvent.click(screen.getByLabelText(/send as a gift/i));
     // No email entered — clicking add should NOT call addItemAction.
     await userEvent.click(
-      screen.getByRole("button", { name: /add .25.00 gift card/i }),
+      screen.getByRole("button", { name: /add .25 gift card/i }),
     );
     expect(addItemAction).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toHaveTextContent(/recipient email/i);
@@ -186,7 +186,7 @@ describe("GiftCardPicker — send as gift (cf-gift-g1)", () => {
     await userEvent.type(screen.getByLabelText(/your name/i), "Bob");
     // Leave recipient name + message + delivery date empty.
     await userEvent.click(
-      screen.getByRole("button", { name: /add .25.00 gift card/i }),
+      screen.getByRole("button", { name: /add .25 gift card/i }),
     );
     expect(addItemAction).toHaveBeenCalledWith({
       productId: "gc-25",
@@ -220,7 +220,7 @@ describe("GiftCardPicker — send as gift (cf-gift-g1)", () => {
       "2026-12-25",
     );
     await userEvent.click(
-      screen.getByRole("button", { name: /add .25.00 gift card/i }),
+      screen.getByRole("button", { name: /add .25 gift card/i }),
     );
     expect(addItemAction).toHaveBeenCalledWith({
       productId: "gc-25",
@@ -246,7 +246,7 @@ describe("GiftCardPicker — send as gift (cf-gift-g1)", () => {
     // User changes mind — toggles back to "for self".
     await userEvent.click(screen.getByLabelText(/send as a gift/i));
     await userEvent.click(
-      screen.getByRole("button", { name: /add .25.00 gift card/i }),
+      screen.getByRole("button", { name: /add .25 gift card/i }),
     );
     expect(addItemAction).toHaveBeenCalledWith({
       productId: "gc-25",
@@ -273,7 +273,7 @@ describe("GiftCardPicker — send as gift (cf-gift-g1)", () => {
       "Happy birthday!",
     );
     await userEvent.click(
-      screen.getByRole("button", { name: /add .25.00 gift card/i }),
+      screen.getByRole("button", { name: /add .25 gift card/i }),
     );
     // Error rendered + optimistic line rolled back.
     expect(screen.getByRole("alert")).toHaveTextContent("Out of stock");

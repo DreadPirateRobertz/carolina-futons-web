@@ -149,8 +149,26 @@ describe("ShopTheRoom (live data resolution)", () => {
     expect(hotspots).toHaveLength(3);
     const monterey = hotspots.find((h) => h.id === "monterey")!;
     expect(monterey.productName).toBe("Monterey Futon Frame");
-    // cf-6zba: normalizeWixPrice drops trailing .00 for whole-dollar amounts.
-    expect(monterey.formattedPrice).toMatch(/^\$[0-9,]+(\.\d{2})?$/);
+    // cf-6zba: post-cf-gm5d the site-wide canonical format is "$X" for
+    // whole-dollar amounts (".00" stripped) — kept as "$X.XX" only when
+    // there's actual cents. Allow either form here so the regex pins
+    // the realistic Wix-derived shape (thousands separator + maybe cents)
+    // without freezing the .00 leak back in.
+    expect(monterey.formattedPrice).toMatch(/^\$[0-9,]+(?:\.\d{2})?$/);
+    expect(monterey.formattedPrice).not.toMatch(/\.00$/);
+  });
+
+  // cf-6zba regression lock — whole-dollar Wix `formatted.price` must
+  // come through ShopTheRoom normalized to "$899" (not "$899.00"), so
+  // the home-page hotspot popover reads in the same shape as PDP +
+  // PLP cards after cf-gm5d.
+  it("cf-6zba: strips trailing .00 from Wix formatted.price (whole-dollar)", async () => {
+    getProductBySlugMock.mockImplementation(async () => ({
+      name: "Charleston Platform Bed",
+      priceData: { price: 319, formatted: { price: "$319.00" } },
+    }));
+    const hotspots = await __TEST__.resolveHotspots(HOME_HOTSPOT_CONFIGS);
+    expect(hotspots[0]?.formattedPrice).toBe("$319");
   });
 
   it("drops a hotspot whose slug 404s in the catalog (no broken PDP link rendered)", async () => {

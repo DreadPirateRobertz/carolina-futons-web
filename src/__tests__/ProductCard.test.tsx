@@ -424,3 +424,61 @@ describe("ProductCard — focus-visible ring on outer Link (cf-lmwq)", () => {
     expect(classes).toContain("focus-visible:ring-offset-2");
   });
 });
+
+// -------------------------------------------------------------------
+// cf-6zba — price-decimal consistency on the discount strikethrough path.
+//
+// cf-gm5d (2b348907) chose "$319" (no .00 on whole dollars) as the
+// canonical site-wide format and routed getSelectedPrice + formatPlpPrice
+// through normalizeWixPrice. ProductCard's strikethrough branch was
+// missed — it reads product.priceData.formatted.price /
+// formatted.discountedPrice directly, so sale cards still showed
+// "$619.00" while PLP+PDP elsewhere said "$619". Mayor's diagnosis was
+// inverted ("fix Charleston PDP to match") — the leak is here.
+// -------------------------------------------------------------------
+describe("ProductCard — discount strikethrough decimal normalization (cf-6zba)", () => {
+  it("strips trailing .00 from the strikethrough original price", () => {
+    const product = buildProduct({
+      priceData: {
+        price: 619,
+        discountedPrice: 499,
+        formatted: { price: "$619.00", discountedPrice: "$499.00" },
+      },
+    });
+    const { container } = render(<ProductCard product={product} />);
+    const strikeSpan = container.querySelector("span.line-through");
+    expect(strikeSpan?.textContent).toBe("$619");
+  });
+
+  it("strips trailing .00 from the discounted price", () => {
+    const product = buildProduct({
+      priceData: {
+        price: 619,
+        discountedPrice: 499,
+        formatted: { price: "$619.00", discountedPrice: "$499.00" },
+      },
+    });
+    const { container } = render(<ProductCard product={product} />);
+    const saleSpan = container.querySelector(
+      "span.font-medium.text-red-600",
+    );
+    expect(saleSpan?.textContent).toBe("$499");
+  });
+
+  it("preserves non-zero cents on the strikethrough path", () => {
+    const product = buildProduct({
+      priceData: {
+        price: 619.5,
+        discountedPrice: 499.95,
+        formatted: { price: "$619.50", discountedPrice: "$499.95" },
+      },
+    });
+    const { container } = render(<ProductCard product={product} />);
+    expect(container.querySelector("span.line-through")?.textContent).toBe(
+      "$619.50",
+    );
+    expect(
+      container.querySelector("span.font-medium.text-red-600")?.textContent,
+    ).toBe("$499.95");
+  });
+});
