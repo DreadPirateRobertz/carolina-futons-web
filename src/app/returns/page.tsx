@@ -10,6 +10,7 @@ const DESCRIPTION =
   "Carolina Futons' return policy: the window, what's refundable, and how restocking works on furniture and mattresses.";
 
 const OPEN_GRAPH = {
+  type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

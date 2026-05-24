@@ -23,6 +23,7 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   robots: { index: false, follow: false },
   openGraph: {
+    type: "website" as const,
     title: TITLE,
     description: DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],

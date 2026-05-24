@@ -8,6 +8,7 @@ const DESCRIPTION =
   "The terms that govern your use of the Carolina Futons website, including ordering, delivery, returns, and warranty.";
 
 const OG = {
+  type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

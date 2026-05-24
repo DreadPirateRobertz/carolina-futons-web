@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   description:
     "Create and share a gift registry for weddings, housewarmings, and other occasions. Friends and family can shop directly from your list.",
   openGraph: {
+    type: "website" as const,
     title: "Gift Registry — Carolina Futons",
     description: "Create and share a gift registry for any occasion.",
     images: [DEFAULT_OG_IMAGE],

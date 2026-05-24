@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description =
     "Get 5% off your first order of American-made futons, frames, and mattresses from Carolina Futons.";
   const og = {
+    type: "website" as const,
     title,
     description,
     images: [DEFAULT_OG_IMAGE],

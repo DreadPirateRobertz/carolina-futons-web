@@ -123,6 +123,7 @@ export async function generateMetadata(props: {
     // ?utm_source=email variants to themselves.
     const siteUrl = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
     const openGraph = {
+      type: "website" as const,
       title: `${product.name} — Carolina Futons`,
       description,
       images: [ogImage],

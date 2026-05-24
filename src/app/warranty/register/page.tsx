@@ -28,6 +28,7 @@ export const metadata: Metadata = {
   // where it would frustrate signed-out visitors.
   robots: { index: false, follow: false },
   openGraph: {
+    type: "website" as const,
     title: TITLE,
     description: DESCRIPTION,
     images: [DEFAULT_OG_IMAGE],

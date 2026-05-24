@@ -29,6 +29,7 @@ const CATEGORY_META: Record<string, CategoryMeta> = {
 const DESCRIPTION = "Futon frames, Murphy cabinet beds, platform beds, and mattresses.";
 
 const OPEN_GRAPH = {
+  type: "website" as const,
   title: "Shop — Carolina Futons",
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

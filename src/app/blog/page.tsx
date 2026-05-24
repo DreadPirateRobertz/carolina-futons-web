@@ -10,6 +10,7 @@ const DESCRIPTION =
   "Notes from a family-owned futon shop in Hendersonville, North Carolina — buying guides, room ideas, and stories from the showroom floor.";
 
 const OPEN_GRAPH = {
+  type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

@@ -16,6 +16,7 @@ const VISIT_DESCRIPTION =
   "Visit the Carolina Futons showroom in Hendersonville, NC. Try every futon, mattress, and Murphy bed before you buy.";
 
 const OG = {
+  type: "website" as const,
   title: "Visit Us — Carolina Futons",
   description: VISIT_DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],

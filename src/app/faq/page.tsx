@@ -28,6 +28,7 @@ const DESCRIPTION =
   "Common questions about Carolina Futons — shipping, warranty, returns, showroom hours. Family-owned in Hendersonville, NC since 1991.";
 
 const OG = {
+  type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
   images: [DEFAULT_OG_IMAGE],
