@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 
 // cf-contact-form: the form is a thin client wrapper over the Server Action
 // in `src/app/contact/actions.ts`. These tests drive the *rendering* side
@@ -147,6 +147,98 @@ describe("ContactForm — pending state", () => {
     render(<ContactForm />);
     const button = screen.getByRole("button", { name: /sending/i });
     expect(button).toBeDisabled();
+  });
+});
+
+// cfw-sm5y — field-error UX parity with AccountSignIn post-#997. Three
+// behavioural pins:
+//   1. data-testid='contact-form-<field>-error' anchors on every per-field
+//      error <p> so regression tests can target without copy coupling.
+//   2. Auto-clear the inline error on the FIRST onChange after a server
+//      error response — the user shouldn't see stale red copy while
+//      typing the correction. Reset on the next server response.
+//   3. Motion-safe fade+slide-in on error appearance via tw-animate-css
+//      utilities (motion-safe:animate-in motion-safe:fade-in
+//      motion-safe:slide-in-from-top-1 motion-safe:duration-150).
+describe("ContactForm — field-error UX polish (cfw-sm5y)", () => {
+  function errorState() {
+    return {
+      status: "error",
+      errors: {
+        name: "Please tell us your name.",
+        email: "That email doesn't look right.",
+        subject: "Add a subject line.",
+        message: "Please include a message.",
+      },
+      values: {
+        name: "",
+        email: "bad",
+        subject: "",
+        message: "",
+      },
+    };
+  }
+
+  it("anchors each per-field error <p> with data-testid='contact-form-<field>-error'", () => {
+    reactMocks.state = errorState();
+    render(<ContactForm />);
+    expect(screen.getByTestId("contact-form-name-error")).toBeInTheDocument();
+    expect(screen.getByTestId("contact-form-email-error")).toBeInTheDocument();
+    expect(screen.getByTestId("contact-form-subject-error")).toBeInTheDocument();
+    expect(screen.getByTestId("contact-form-message-error")).toBeInTheDocument();
+  });
+
+  it("applies the motion-safe animate-in classes on each error <p>", () => {
+    reactMocks.state = errorState();
+    render(<ContactForm />);
+    const nameErr = screen.getByTestId("contact-form-name-error");
+    expect(nameErr.className).toMatch(/motion-safe:animate-in/);
+    expect(nameErr.className).toMatch(/motion-safe:fade-in/);
+    expect(nameErr.className).toMatch(/motion-safe:slide-in-from-top-1/);
+    expect(nameErr.className).toMatch(/motion-safe:duration-150/);
+  });
+
+  it("auto-clears the name field error the moment the user starts typing", () => {
+    reactMocks.state = errorState();
+    render(<ContactForm />);
+    expect(screen.getByTestId("contact-form-name-error")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/^name$/i), {
+      target: { value: "Jane" },
+    });
+    expect(screen.queryByTestId("contact-form-name-error")).toBeNull();
+    // Sibling errors are untouched — only the edited field clears.
+    expect(screen.getByTestId("contact-form-email-error")).toBeInTheDocument();
+    expect(screen.getByLabelText(/^name$/i)).not.toHaveAttribute(
+      "aria-invalid",
+    );
+  });
+
+  it("auto-clears the email field error on edit and drops aria-invalid", () => {
+    reactMocks.state = errorState();
+    render(<ContactForm />);
+    fireEvent.change(screen.getByLabelText(/^email$/i), {
+      target: { value: "jane@example.com" },
+    });
+    expect(screen.queryByTestId("contact-form-email-error")).toBeNull();
+    expect(screen.getByLabelText(/^email$/i)).not.toHaveAttribute(
+      "aria-invalid",
+    );
+  });
+
+  it("auto-clears subject and message errors independently on edit", () => {
+    reactMocks.state = errorState();
+    render(<ContactForm />);
+    fireEvent.change(screen.getByLabelText(/^subject$/i), {
+      target: { value: "Hello" },
+    });
+    expect(screen.queryByTestId("contact-form-subject-error")).toBeNull();
+    expect(screen.getByTestId("contact-form-message-error")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText(/^message$/i), {
+      target: { value: "A longer message body here." },
+    });
+    expect(screen.queryByTestId("contact-form-message-error")).toBeNull();
   });
 });
 
