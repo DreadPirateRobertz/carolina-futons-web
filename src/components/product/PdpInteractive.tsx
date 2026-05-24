@@ -279,9 +279,13 @@ export function PdpInteractive({
         )}
       </div>
       <div data-slot="pdp-details" className="lg:col-span-5 space-y-6">
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-cf-espresso">
+        {/* cf-qzin: sr-only h1 lives in layout.tsx (outside Suspense boundary)
+            for crawlers. This <p> is the visible product name — it renders as
+            body text in the AT so screen readers encounter the sr-only h1 as
+            the primary heading without the name being announced twice as h1. */}
+        <p className="font-heading text-3xl font-semibold tracking-tight text-cf-espresso">
           {productName}
-        </h1>
+        </p>
         {badges && badges.length > 0 && <PdpProductBadges badges={badges} />}
         <PdpStockBadge stock={stock} />
         {inStock ? <ProductInventoryBadge quantity={lowStockQuantity} /> : null}

@@ -74,8 +74,10 @@ describe("PdpInteractive (cf-3qt.2.1 + 2.2 integration)", () => {
         fallbackPrice="from $799"
       />,
     );
+    // cf-qzin: product name renders as <p> in PdpInteractive; the <h1> lives
+    // in layout.tsx (outside Suspense) for SSR crawlers. Check text, not role.
     expect(
-      screen.getByRole("heading", { name: /carolina classic futon/i }),
+      screen.getByText(/carolina classic futon/i),
     ).toBeInTheDocument();
     expect(screen.getByRole("radiogroup", { name: /size/i })).toBeInTheDocument();
     expect(screen.getByTestId("pdp-main-image")).toHaveAttribute(

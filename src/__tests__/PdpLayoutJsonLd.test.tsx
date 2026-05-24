@@ -101,4 +101,15 @@ describe("PdpLayout JSON-LD", () => {
     ).toBeNull();
     expect(getByTestId("page-child")).toBeTruthy();
   });
+
+  // cf-qzin: <h1> must be in the layout (outside Suspense) so SSR HTML ships
+  // with the product heading. PdpInteractive renders a <p> for visual display;
+  // the layout provides the crawlable <h1> in the static shell.
+  it("renders sr-only <h1> with the product name in the static layout shell (cf-qzin)", async () => {
+    wixMocks.getProductBySlug.mockResolvedValue(PRODUCT);
+    const { container } = await renderLayout("solstice-futon-frame");
+    const h1 = container.querySelector("h1.sr-only");
+    expect(h1).not.toBeNull();
+    expect(h1?.textContent).toBe("Solstice Futon Frame");
+  });
 });

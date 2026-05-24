@@ -85,6 +85,11 @@ export default async function PdpLayout({
     <>
       <JsonLd id="jsonld-product" schema={productSchema} />
       <JsonLd id="jsonld-breadcrumb" schema={breadcrumbSchema} />
+      {/* cf-qzin: h1 must live outside the Suspense boundary so crawlers see
+          it in initial SSR HTML. PdpInteractive's visible product-name heading
+          is an aria-hidden <p> styled identically — screen readers get this
+          sr-only h1 instead, avoiding a double-announce. */}
+      <h1 className="sr-only">{product.name}</h1>
       {children}
     </>
   );
