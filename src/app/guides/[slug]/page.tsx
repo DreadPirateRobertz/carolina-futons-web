@@ -34,7 +34,7 @@ export async function generateMetadata({
   const og = {
     title,
     description: guide.hook,
-    url: `/guides/${guide.slug}`,
+    url: `${resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL)}/guides/${guide.slug}`,
     type: "article" as const,
     // cfw-uc7l: declare 1200×630 on the per-guide cover path so social
     // unfurls pre-size without a HEAD fetch. Editor uploads vary; these

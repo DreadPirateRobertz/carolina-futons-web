@@ -142,6 +142,11 @@ describe("Root layout metadata", () => {
     const protocol = base instanceof URL ? base.protocol : new URL(base as string).protocol;
     expect(protocol).toBe("https:");
   });
+
+  it("has openGraph.url set (cf-djsh: url does not cascade from layout to child pages)", () => {
+    expect(layoutMetadata.openGraph?.url).toBeTruthy();
+    expect(String(layoutMetadata.openGraph?.url)).toMatch(/^https?:\/\//);
+  });
 });
 
 // ── Shop PLP metadata ──────────────────────────────────────────────────────
@@ -208,6 +213,13 @@ describe("Shop category generateMetadata", () => {
     mockFindCategory.mockReturnValue(undefined);
     const meta = await categoryGenerateMeta({ params: Promise.resolve({ category: "unknown" }) });
     expect(meta.title).toBe("Shop — Carolina Futons");
+  });
+
+  it("openGraph.url contains the category slug (cf-djsh)", async () => {
+    mockFindCategory.mockReturnValue(category as never);
+    const meta = await categoryGenerateMeta({ params: Promise.resolve({ category: "futon-frames" }) });
+    expect(String(meta.openGraph?.url)).toMatch(/futon-frames/);
+    expect(String(meta.openGraph?.url)).toMatch(/^https?:\/\//);
   });
 });
 
@@ -282,6 +294,12 @@ describe("PDP generateMetadata", () => {
     mockGetProductBySlug.mockResolvedValue(null);
     const meta = await pdpGenerateMeta({ params: Promise.resolve({ slug: "not-a-product" }) });
     expect(meta.title).toBe("Product — Carolina Futons");
+  });
+
+  it("openGraph.url is an absolute URL containing the product slug (cf-djsh)", async () => {
+    const meta = await pdpGenerateMeta({ params: Promise.resolve({ slug: "monterey-futon" }) });
+    expect(String(meta.openGraph?.url)).toMatch(/monterey-futon/);
+    expect(String(meta.openGraph?.url)).toMatch(/^https?:\/\//);
   });
 });
 
