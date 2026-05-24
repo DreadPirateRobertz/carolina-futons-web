@@ -84,6 +84,7 @@ export function MegaMenuItem({ label, href }: MegaMenuItemProps) {
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
+        onClick={() => setOpen((prev) => !prev)}
         // cf-t19r: see note in Header.tsx sub-nav. Mouse-click focus on a
         // mega-menu trigger should not leave the universal cf-blue outline
         // ring; keyboard focus still gets the focus-visible:text colour cue.
