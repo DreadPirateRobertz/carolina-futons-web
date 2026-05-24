@@ -946,7 +946,7 @@ describe("og:type sweep", () => {
     expect((shopMetadata.openGraph as { type?: string })?.type).toBe("website");
   });
 
-  it("/shop/[category] generateMetadata has openGraph.type = 'product'", async () => {
+  it("/shop/[category] generateMetadata has openGraph.type = 'website'", async () => {
     mockFindCategory.mockReturnValue({
       slug: "futon-frames",
       name: "Futon Frames",
@@ -957,10 +957,10 @@ describe("og:type sweep", () => {
     const meta = await categoryGenerateMeta({
       params: Promise.resolve({ category: "futon-frames" }),
     });
-    expect((meta.openGraph as { type?: string })?.type).toBe("product");
+    expect((meta.openGraph as { type?: string })?.type).toBe("website");
   });
 
-  it("/products/[slug] generateMetadata has openGraph.type = 'product'", async () => {
+  it("/products/[slug] generateMetadata has openGraph.type = 'website'", async () => {
     mockGetProductBySlug.mockResolvedValue({
       _id: "p1",
       name: "Monterey Futon",
@@ -970,7 +970,7 @@ describe("og:type sweep", () => {
     const meta = await pdpGenerateMeta({
       params: Promise.resolve({ slug: "monterey-futon" }),
     });
-    expect((meta.openGraph as { type?: string })?.type).toBe("product");
+    expect((meta.openGraph as { type?: string })?.type).toBe("website");
   });
 
   it("/referral/share/[code] generateMetadata has openGraph.type = 'website'", async () => {

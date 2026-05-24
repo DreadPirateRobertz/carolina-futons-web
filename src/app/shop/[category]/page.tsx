@@ -66,7 +66,7 @@ export async function generateMetadata(props: {
         category.description,
       )) || category.description;
     const openGraph = {
-      type: "product" as const,
+      type: "website" as const,
       title: `${category.name} — Carolina Futons`,
       description,
       images: [ogImage],
