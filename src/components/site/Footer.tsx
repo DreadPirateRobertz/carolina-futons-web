@@ -148,15 +148,6 @@ export function Footer({
       data-slot="site-footer"
       className="relative mt-auto overflow-hidden bg-cf-footer-bg text-cf-cream"
     >
-      {/* Animated mascot divider — sky → ridges → sleeping bear, floats gently */}
-      <motion.div
-        aria-hidden="true"
-        className="relative z-10 h-[200px] w-full"
-        animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
-        transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-      >
-        <MascotFooterDivider className="h-full w-full" />
-      </motion.div>
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-4">
@@ -297,6 +288,15 @@ export function Footer({
           </div>
         </div>
       </div>
+      {/* Animated mascot divider — sky → ridges → sleeping bear, floats gently */}
+      <motion.div
+        aria-hidden="true"
+        className="relative z-10 h-[200px] w-full"
+        animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
+        transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
+      >
+        <MascotFooterDivider className="h-full w-full" />
+      </motion.div>
     </footer>
   );
 }
