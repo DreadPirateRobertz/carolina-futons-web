@@ -15,25 +15,42 @@
  * the server hydrate settles in the background.
  */
 
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 const KINGSTON = "/products/kingston-futon-frame";
 const isFixtureMode = process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS === "1";
+
+// cfw-38ij: same hydration race as the pdp-gallery-zoom helper. The ATC
+// button is rendered SSR-side so the locator resolves immediately, but
+// its React onClick handler isn't attached until the AddToCartButton
+// client island hydrates. Bare `.click()` on a cold page load is a
+// no-op; the drawer never opens; downstream assertions fail. Retry the
+// click → drawer-visible pair until both succeed together.
+async function addKingstonToCart(page: Page) {
+  await page.goto(KINGSTON);
+  // PDP renders TWO Add-to-cart buttons: the main one inside <main> and
+  // the sticky-bottom CTA (PdpStickyCta) that appears when the user
+  // scrolls past the hero. `.first()` pins to the main one — it's the
+  // primary purchase affordance and is always rendered at top of
+  // PdpInteractive regardless of scroll position.
+  const addBtn = page.locator('button:has-text("Add to cart")').first();
+  await expect(addBtn).toBeEnabled({ timeout: 15_000 });
+  await expect(async () => {
+    await addBtn.click();
+    await expect(page.locator('[data-testid="cart-drawer"]')).toBeVisible({
+      timeout: 1_000,
+    });
+  }).toPass({ timeout: 15_000, intervals: [500, 1_000, 2_000] });
+}
 
 test.describe("cart persistence — PDP → /cart (cfw-7so)", () => {
   test.skip(!isFixtureMode, "requires NEXT_PUBLIC_USE_FIXTURE_PRODUCTS=1");
   test.setTimeout(30_000);
 
   test("PDP add to cart → /cart shows the item", async ({ page }) => {
-    await page.goto(KINGSTON);
+    await addKingstonToCart(page);
 
-    const addBtn = page.locator('button:has-text("Add to cart")');
-    await expect(addBtn).toBeEnabled({ timeout: 15_000 });
-    await addBtn.click();
-
-    // Drawer opens with the item.
     const drawer = page.locator('[data-testid="cart-drawer"]');
-    await expect(drawer).toBeVisible({ timeout: 5_000 });
     await expect(drawer.locator('[data-testid="cart-line"]')).toBeVisible();
 
     // Hard nav to /cart — this is the failure case in the original bug.
@@ -44,18 +61,17 @@ test.describe("cart persistence — PDP → /cart (cfw-7so)", () => {
     await expect(cartLine).toBeVisible({ timeout: 5_000 });
     await expect(page.getByText(/your cart is empty/i)).toHaveCount(0);
 
-    // Subtotal reflects Kingston price ($399) — proves the hydrated line is
-    // the same one we added, not a stub.
+    // Subtotal reflects Kingston's default-variant price (Full = $619 in
+    // src/lib/fixtures/products.ts) — proves the hydrated line is the same
+    // one we added, not a stub. cfw-dnf made Kingston a mirror of production
+    // catalog shape: 2 finishes × 3 sizes with size-distinct prices, so
+    // default = first variant = Full size = $619 (was $399 pre-cfw-dnf).
     const subtotal = page.locator('[data-testid="cart-subtotal"]');
-    await expect(subtotal).toContainText("399");
+    await expect(subtotal).toContainText("619");
   });
 
   test("cart persists across a page reload", async ({ page }) => {
-    await page.goto(KINGSTON);
-    await page.locator('button:has-text("Add to cart")').click();
-    await expect(page.locator('[data-testid="cart-drawer"]')).toBeVisible({
-      timeout: 5_000,
-    });
+    await addKingstonToCart(page);
 
     await page.goto("/cart");
     await expect(page.locator('[data-testid="cart-line"]')).toBeVisible();
@@ -68,11 +84,7 @@ test.describe("cart persistence — PDP → /cart (cfw-7so)", () => {
     context,
     page,
   }) => {
-    await page.goto(KINGSTON);
-    await page.locator('button:has-text("Add to cart")').click();
-    await expect(page.locator('[data-testid="cart-drawer"]')).toBeVisible({
-      timeout: 5_000,
-    });
+    await addKingstonToCart(page);
 
     // localStorage is scoped to the browser context, shared across tabs.
     const newTab = await context.newPage();
