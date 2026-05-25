@@ -13,11 +13,11 @@ type TrustItem = {
 };
 
 export const TRUST_BAR_ITEMS: ReadonlyArray<TrustItem> = [
-  { icon: "🚚", label: "Free White-Glove Delivery" },
-  { icon: "⭐", label: "Handcrafted in NC" },
+  { icon: "🚚", label: "Free White-Glove Delivery", href: "/getting-it-home" },
+  { icon: "⭐", label: "Handcrafted in NC", href: "/about" },
   { icon: "💰", label: "0% APR Financing", href: "/financing" },
-  { icon: "🎨", label: "Free Swatch Kit" },
-  { icon: "✓", label: "Satisfaction Guarantee" },
+  { icon: "🎨", label: "Free Swatch Kit", href: "/swatch-request" },
+  { icon: "✓", label: "Satisfaction Guarantee", href: "/returns" },
 ];
 
 export function TrustBar() {
