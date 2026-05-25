@@ -1,7 +1,7 @@
 "use client";
 
 // LivingFooterScene — the footer's one living zone.
-// viewBox: 0 0 1920 260 (bumped from 120 per Stilgar — more room to breathe).
+// viewBox: 0 0 1920 400 (bumped to 400 per Stilgar — show moon + bear fully).
 // Four time-of-day phases, all CSS-driven (no RAF):
 //   night  → star field + moon + fireflies + sleeping bear
 //   dawn   → sunrise rays + horizon glow + sitting bear (waking)
@@ -15,12 +15,12 @@ import { useTimeOfDay } from "@/lib/hooks/useTimeOfDay";
 
 // ── Static data ────────────────────────────────────────────────────────────
 
-// Night star field — 40 stars across the expanded sky (y=5-140).
+// Night star field — 40 stars across the expanded sky (y=5-260).
 const STAR_FIELD: ReadonlyArray<{
   cx: number; cy: number; r: number; dur: string; delay: string;
 }> = Array.from({ length: 40 }, (_, i) => ({
   cx:    20 + ((i * 47) % 1880),
-  cy:     5 + ((i * 37) % 130),
+  cy:     5 + ((i * 37) % 255),
   r:    0.6 + (i % 5) * 0.26,
   dur:  `${2.0 + (i % 6) * 0.45}s`,
   delay: `${((i * 0.41) % 3.6).toFixed(2)}s`,
@@ -31,33 +31,33 @@ const FIREFLY_COLOR = "#F5E89A";
 const FIREFLY_POSITIONS: ReadonlyArray<{
   cx: number; cy: number; dur: string; delay: string;
 }> = [
-  { cx: 240,  cy: 188, dur: "2.8s", delay: "0.0s" },
-  { cx: 520,  cy: 196, dur: "3.2s", delay: "1.1s" },
-  { cx: 800,  cy: 184, dur: "2.5s", delay: "0.5s" },
-  { cx: 1040, cy: 192, dur: "3.0s", delay: "1.8s" },
-  { cx: 1320, cy: 186, dur: "2.7s", delay: "0.3s" },
-  { cx: 1600, cy: 194, dur: "3.4s", delay: "1.4s" },
-  { cx: 680,  cy: 200, dur: "2.9s", delay: "2.1s" },
-  { cx: 1160, cy: 198, dur: "3.1s", delay: "0.8s" },
+  { cx: 240,  cy: 320, dur: "2.8s", delay: "0.0s" },
+  { cx: 520,  cy: 330, dur: "3.2s", delay: "1.1s" },
+  { cx: 800,  cy: 315, dur: "2.5s", delay: "0.5s" },
+  { cx: 1040, cy: 325, dur: "3.0s", delay: "1.8s" },
+  { cx: 1320, cy: 318, dur: "2.7s", delay: "0.3s" },
+  { cx: 1600, cy: 328, dur: "3.4s", delay: "1.4s" },
+  { cx: 680,  cy: 335, dur: "2.9s", delay: "2.1s" },
+  { cx: 1160, cy: 332, dur: "3.1s", delay: "0.8s" },
 ];
 
 const MOON_COLOR = "#FAF2DE";
 
-// Dawn rays fan from left-center horizon (x=460, y=185).
+// Dawn rays fan from left-center horizon (x=460, y=310).
 const DAWN_RAYS = [
-  { x2: -380, y2: -155 },
-  { x2: -190, y2: -175 },
-  { x2:    0, y2: -185 },
-  { x2:  190, y2: -172 },
-  { x2:  380, y2: -150 },
+  { x2: -380, y2: -250 },
+  { x2: -190, y2: -275 },
+  { x2:    0, y2: -290 },
+  { x2:  190, y2: -272 },
+  { x2:  380, y2: -245 },
 ];
-// Dusk rays fan from right-center horizon (x=1460, y=185).
+// Dusk rays fan from right-center horizon (x=1460, y=310).
 const DUSK_RAYS = [
-  { x2: -380, y2: -150 },
-  { x2: -190, y2: -172 },
-  { x2:    0, y2: -185 },
-  { x2:  190, y2: -175 },
-  { x2:  380, y2: -155 },
+  { x2: -380, y2: -245 },
+  { x2: -190, y2: -272 },
+  { x2:    0, y2: -290 },
+  { x2:  190, y2: -275 },
+  { x2:  380, y2: -250 },
 ];
 
 // ── Inline CSS ─────────────────────────────────────────────────────────────
@@ -145,10 +145,10 @@ export function LivingFooterScene() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 left-0 z-10 h-[260px] w-full"
+      className="pointer-events-none absolute top-0 left-0 z-10 h-[400px] w-full"
     >
       <svg
-        viewBox="0 0 1920 260"
+        viewBox="0 0 1920 400"
         xmlns="http://www.w3.org/2000/svg"
         preserveAspectRatio="xMidYMax slice"
         style={{ display: "block", width: "100%", height: "100%" }}
@@ -202,21 +202,21 @@ export function LivingFooterScene() {
 
         {/* ── DAWN: sunrise rays + horizon orb ── */}
         <g style={phaseStyle(isDawn, mounted)}>
-          <ellipse cx="460" cy="190" rx="380" ry="110" fill="url(#lfs-dawn-orb)" />
+          <ellipse cx="460" cy="315" rx="380" ry="120" fill="url(#lfs-dawn-orb)" />
           {DAWN_RAYS.map((r, i) => (
             <line
               key={i}
               className="lfs-ray"
-              x1="460" y1="185"
+              x1="460" y1="310"
               x2={460 + r.x2}
-              y2={185 + r.y2}
+              y2={310 + r.y2}
               stroke="#FFB450"
               strokeWidth={22 - i * 2.5}
               strokeLinecap="round"
               opacity="0.14"
             />
           ))}
-          <circle cx="460" cy="185" r="13" fill="#FFD060" opacity="0.70" />
+          <circle cx="460" cy="310" r="13" fill="#FFD060" opacity="0.70" />
         </g>
 
         {/* ── DAY: sun disc — upper-right sky ── */}
@@ -229,32 +229,32 @@ export function LivingFooterScene() {
 
         {/* ── DUSK: sunset rays + horizon orb ── */}
         <g style={phaseStyle(isDusk, mounted)}>
-          <ellipse cx="1460" cy="190" rx="380" ry="110" fill="url(#lfs-dusk-orb)" />
+          <ellipse cx="1460" cy="315" rx="380" ry="120" fill="url(#lfs-dusk-orb)" />
           {DUSK_RAYS.map((r, i) => (
             <line
               key={i}
               className="lfs-ray"
-              x1="1460" y1="185"
+              x1="1460" y1="310"
               x2={1460 + r.x2}
-              y2={185   + r.y2}
+              y2={310   + r.y2}
               stroke="#FF6020"
               strokeWidth={22 - i * 2.5}
               strokeLinecap="round"
               opacity="0.14"
             />
           ))}
-          <circle cx="1460" cy="185" r="13" fill="#FF8030" opacity="0.65" />
+          <circle cx="1460" cy="310" r="13" fill="#FF8030" opacity="0.65" />
         </g>
 
         {/* ── Bear: sleeping (night + dusk) ── */}
-        <g style={phaseStyle(sleepingBear, mounted)} transform="translate(960 210)">
+        <g style={phaseStyle(sleepingBear, mounted)} transform="translate(960 345)">
           <g className="lfs-bear-breathe">
             <Bear pose="sleeping" scale={1.0} />
           </g>
         </g>
 
         {/* ── Bear: sitting (dawn + day) ── */}
-        <g style={phaseStyle(sittingBear, mounted)} transform="translate(960 205)">
+        <g style={phaseStyle(sittingBear, mounted)} transform="translate(960 340)">
           <g className="lfs-bear-sit">
             <Bear pose="sitting" scale={0.70} />
           </g>

@@ -285,7 +285,7 @@ export function Footer({
           so the transition from copyright strip to sky is seamless at every phase. */}
       <div
         data-slot="site-footer-atmosphere"
-        className="relative z-10 h-[120px] w-full overflow-hidden"
+        className="relative z-10 h-[400px] w-full overflow-hidden"
       >
         <LivingFooterBg />
         {/* top-fade: gradient from solid footer bg → transparent, masks the hard edge */}
