@@ -88,13 +88,23 @@ export type CompareProduct = {
   }> | null;
 };
 
+// cf-qheq: Wix catalog option names don't match the compare attribute
+// labels — "Size" vs "Mattress Size", "Color" vs "Available Fabrics".
+// This alias map lets readProductOption find the right option without
+// renaming Wix options (which would break the PDP variant picker).
+const OPTION_ALIASES: Readonly<Record<string, string>> = {
+  "mattress size": "size",
+  "available fabrics": "color",
+};
+
 /**
  * cf-th74: read a picker attribute from productOptions.
  *
  * Returns the choice values joined as `"Oak, Maple, Cherry"`, or null when
  * no matching option exists / its choices list is empty. Match is
  * case-insensitive so a catalog typo on the option name doesn't surface as
- * "—" in the table.
+ * "—" in the table. cf-qheq adds OPTION_ALIASES to handle Wix catalog
+ * names that differ from the compare attribute labels.
  */
 function readProductOption(
   product: CompareProduct,
@@ -103,7 +113,8 @@ function readProductOption(
   const options = product.productOptions;
   if (!options || options.length === 0) return null;
   const target = label.toLowerCase();
-  const option = options.find((o) => o.name?.toLowerCase() === target);
+  const resolved = OPTION_ALIASES[target] ?? target;
+  const option = options.find((o) => o.name?.toLowerCase() === resolved);
   if (!option) return null;
   const choices = option.choices ?? [];
   const values = choices

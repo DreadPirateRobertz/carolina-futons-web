@@ -63,9 +63,9 @@ describe("/compare/popular-futons — happy path", () => {
     const table = screen.getByRole("table", { name: /product comparison/i });
     expect(table).toBeInTheDocument();
     // Each curated slug appears as a column-head link.
-    expect(within(table).getByText("kingston-futon-frame")).toBeInTheDocument();
-    expect(within(table).getByText("sedona-futon-frame")).toBeInTheDocument();
-    expect(within(table).getByText("alpine-futon-frame")).toBeInTheDocument();
+    expect(within(table).getByText("kingston")).toBeInTheDocument();
+    expect(within(table).getByText("sunrise")).toBeInTheDocument();
+    expect(within(table).getByText("albany")).toBeInTheDocument();
   });
 
   it("requested the 3 popular slugs from the catalog reader", async () => {
@@ -74,9 +74,9 @@ describe("/compare/popular-futons — happy path", () => {
     );
     const ui = await ComparePopularFutonsPage();
     render(ui);
-    expect(mockGet).toHaveBeenCalledWith("kingston-futon-frame");
-    expect(mockGet).toHaveBeenCalledWith("sedona-futon-frame");
-    expect(mockGet).toHaveBeenCalledWith("alpine-futon-frame");
+    expect(mockGet).toHaveBeenCalledWith("kingston");
+    expect(mockGet).toHaveBeenCalledWith("sunrise");
+    expect(mockGet).toHaveBeenCalledWith("albany");
   });
 });
 
@@ -97,7 +97,7 @@ describe("/compare/popular-futons — graceful degradation", () => {
   it("renders the unavailable pane when only 1 slug resolves (< COMPARE_MIN)", async () => {
     mockGet.mockImplementation((slug: string) =>
       Promise.resolve(
-        slug === "kingston-futon-frame" ? (mkProduct(slug, slug) as never) : null,
+        slug === "kingston" ? (mkProduct(slug, slug) as never) : null,
       ),
     );
     const ui = await ComparePopularFutonsPage();
@@ -109,7 +109,7 @@ describe("/compare/popular-futons — graceful degradation", () => {
 
   it("survives a thrown error in one slug fetch (other slugs still render)", async () => {
     mockGet.mockImplementation((slug: string) => {
-      if (slug === "sedona-futon-frame") {
+      if (slug === "sunrise") {
         return Promise.reject(new Error("Wix outage"));
       }
       return Promise.resolve(mkProduct(slug, slug) as never);
@@ -119,9 +119,9 @@ describe("/compare/popular-futons — graceful degradation", () => {
     // 2 of 3 resolved — still >= COMPARE_MIN, so the table renders.
     const table = screen.getByRole("table", { name: /product comparison/i });
     expect(table).toBeInTheDocument();
-    expect(within(table).getByText("kingston-futon-frame")).toBeInTheDocument();
-    expect(within(table).getByText("alpine-futon-frame")).toBeInTheDocument();
-    expect(within(table).queryByText("sedona-futon-frame")).toBeNull();
+    expect(within(table).getByText("kingston")).toBeInTheDocument();
+    expect(within(table).getByText("albany")).toBeInTheDocument();
+    expect(within(table).queryByText("sunrise")).toBeNull();
   });
 });
 
