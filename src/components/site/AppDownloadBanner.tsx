@@ -58,6 +58,7 @@ export function AppDownloadBanner() {
     <div
       role="region"
       aria-label="App download promotion"
+      data-cf-light-scope=""
       className="md:hidden flex items-center gap-3 px-4 py-3 text-cf-espresso"
       style={{ backgroundColor: "#E8D5B7" }}
     >
