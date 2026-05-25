@@ -3,12 +3,25 @@ import type { Metadata } from "next";
 import { BUSINESS } from "@/lib/business/contact-info";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildLocalBusinessSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
+import { DEFAULT_OG_IMAGE } from "@/lib/og";
+import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
+
+const DESCRIPTION =
+  "0% APR financing options for futon frames, mattresses, and Murphy beds. Pay over 4, 8, or 12 weeks through Shop Pay Installments.";
+
+const OG = {
+  type: "website" as const,
+  title: "Financing — Carolina Futons",
+  description: DESCRIPTION,
+  images: [DEFAULT_OG_IMAGE],
+};
 
 export const metadata: Metadata = {
   title: "Financing — Carolina Futons",
-  description:
-    "0% APR financing options for futon frames, mattresses, and Murphy beds. Pay over 4, 8, or 12 weeks through Shop Pay Installments.",
+  description: DESCRIPTION,
   alternates: { canonical: "/financing" },
+  openGraph: OG,
+  twitter: twitterFromOpenGraph(OG),
 };
 
 const FINANCING_FAQS = [

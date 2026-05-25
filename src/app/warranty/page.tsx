@@ -1,17 +1,28 @@
 import type { Metadata } from "next";
 
 import { BUSINESS } from "@/lib/business/contact-info";
+import { DEFAULT_OG_IMAGE } from "@/lib/og";
+import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const DESCRIPTION = `The Carolina Futons ${BUSINESS.warrantyYears}-year warranty: what it covers, how to file a claim, and what we stand behind.`;
 
 const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
+const OG = {
+  type: "website" as const,
+  title: "Warranty — Carolina Futons",
+  description: DESCRIPTION,
+  url: `${SITE_URL}/warranty`,
+  images: [DEFAULT_OG_IMAGE],
+};
+
 export const metadata: Metadata = {
   title: "Warranty — Carolina Futons",
-  description: `The Carolina Futons ${BUSINESS.warrantyYears}-year warranty: what it covers, how to file a claim, and what we stand behind.`,
-  // Self-canonical for the warranty policy. /warranty/claim and /warranty/register are the noindex transactional flows; this overview is
-  // the indexable surface.
+  description: DESCRIPTION,
   alternates: { canonical: "/warranty" },
-  openGraph: { url: `${SITE_URL}/warranty` },
+  openGraph: OG,
+  twitter: twitterFromOpenGraph(OG),
 };
 
 const WARRANTY_FAQS = [
