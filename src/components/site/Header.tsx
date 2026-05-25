@@ -267,6 +267,10 @@ export function Header({ announcementBar }: HeaderProps = {}) {
 
             <div className="ml-auto flex items-center gap-1">
               <HeaderMobileMenu />
+              {/* cf-tdq9: ThemeToggle directly in mobile header bar — visible
+                  without opening the hamburger drawer. Hidden at md+ where the
+                  icon cluster below takes over. */}
+              <ThemeToggle className="inline-flex md:hidden h-11 w-11 items-center justify-center rounded-md text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" />
               {/* cfw-pqt7: the icon cluster used to pack 6 × 44px buttons
                   unconditionally, forcing body.scrollWidth=432 at every mobile
                   viewport (overflow on 320/375/390/414). Theme, search,
