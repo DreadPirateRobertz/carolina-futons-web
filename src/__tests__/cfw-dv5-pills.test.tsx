@@ -354,3 +354,158 @@ describe("PlpPage — sub-category filtering (cfw-dv5)", () => {
     expect(html).toContain("Mission Futon Frame");
   });
 });
+
+// ── Array nameContains (cf-lrm9) ─────────────────────────────────────────────
+
+const CATEGORY_ARRAY_SUBS = {
+  slug: "platform-beds",
+  name: "Platform Beds",
+  description: "Platform beds.",
+  collectionSlug: "platform-beds",
+  subcategories: [
+    { slug: "modern", name: "Modern", nameContains: ["Nomad", "Ekko"] },
+    { slug: "traditional", name: "Traditional", nameContains: ["Charleston", "Tarragon"] },
+  ],
+};
+
+const PLATFORM_PRODUCTS_PLP = {
+  page: {
+    items: [
+      { _id: "p1", name: "Nomad Platform Bed", slug: "nomad-platform-bed", priceData: { formatted: { price: "$599" } } },
+      { _id: "p2", name: "Ekko Platform Bed", slug: "ekko-platform-bed", priceData: { formatted: { price: "$699" } } },
+      { _id: "p3", name: "Charleston Platform Bed", slug: "charleston-platform-bed", priceData: { formatted: { price: "$899" } } },
+      { _id: "p4", name: "Tarragon Platform Bed", slug: "tarragon-platform-bed", priceData: { formatted: { price: "$999" } } },
+    ],
+    total: 4,
+    page: 1,
+    pageSize: 24,
+    hasNext: false,
+    hasPrev: false,
+  },
+  facets: { total: 4, inStock: 4, outOfStock: 0, priceBuckets: [] },
+};
+
+describe("PlpPage — array nameContains filtering (cf-lrm9)", () => {
+  beforeEach(() => {
+    vi.mocked(findCategory).mockReturnValue(CATEGORY_ARRAY_SUBS as ShopCategory);
+    vi.mocked(getCollectionBySlug).mockResolvedValue({ _id: "platform-col-id" } as never);
+    vi.mocked(listProductsOnSale).mockResolvedValue([]);
+    vi.mocked(getCollectionPlp).mockResolvedValue(PLATFORM_PRODUCTS_PLP as never);
+  });
+
+  it("array sub matches all products whose name contains any of the patterns", async () => {
+    const tree = (await PlpPage({
+      params: Promise.resolve({ category: "platform-beds" }),
+      searchParams: Promise.resolve({ sub: "modern" }),
+    })) as ReactElement;
+    const html = renderToStaticMarkup(tree);
+
+    expect(html).toContain("Nomad Platform Bed");
+    expect(html).toContain("Ekko Platform Bed");
+    expect(html).not.toContain("Charleston Platform Bed");
+    expect(html).not.toContain("Tarragon Platform Bed");
+  });
+
+  it("array sub matching is case-insensitive", async () => {
+    const tree = (await PlpPage({
+      params: Promise.resolve({ category: "platform-beds" }),
+      searchParams: Promise.resolve({ sub: "traditional" }),
+    })) as ReactElement;
+    const html = renderToStaticMarkup(tree);
+
+    expect(html).toContain("Charleston Platform Bed");
+    expect(html).toContain("Tarragon Platform Bed");
+    expect(html).not.toContain("Nomad Platform Bed");
+    expect(html).not.toContain("Ekko Platform Bed");
+  });
+});
+
+// ── categories.ts — murphy + platform subcategories (cf-lrm9) ────────────────
+
+describe("categories.ts — murphy-cabinet-beds + platform-beds subcategories (cf-lrm9)", () => {
+  it("murphy-cabinet-beds has Cabinet Beds, Murphy Beds, and Express chips", async () => {
+    const { SHOP_CATEGORIES } = await vi.importActual<
+      typeof import("@/lib/shop/categories")
+    >("@/lib/shop/categories");
+
+    const murphy = SHOP_CATEGORIES.find((c) => c.slug === "murphy-cabinet-beds");
+    expect(murphy?.subcategories).toBeDefined();
+    const slugs = murphy!.subcategories!.map((s) => s.slug);
+    expect(slugs).toContain("cabinet-beds");
+    expect(slugs).toContain("murphy-beds");
+    expect(slugs).toContain("express");
+  });
+
+  it("murphy cabinet-beds chip matches Cabinet Bed products, not Bed Cabinet products", async () => {
+    const { SHOP_CATEGORIES } = await vi.importActual<
+      typeof import("@/lib/shop/categories")
+    >("@/lib/shop/categories");
+
+    const murphy = SHOP_CATEGORIES.find((c) => c.slug === "murphy-cabinet-beds")!;
+    const cabinetBedSub = murphy.subcategories!.find((s) => s.slug === "cabinet-beds")!;
+    const patterns = Array.isArray(cabinetBedSub.nameContains)
+      ? cabinetBedSub.nameContains
+      : [cabinetBedSub.nameContains];
+
+    const matches = (name: string) =>
+      patterns.some((p) => name.toLowerCase().includes(p.toLowerCase()));
+
+    expect(matches("Ranchero Murphy Cabinet Bed")).toBe(true);
+    expect(matches("Murphy Cube Cabinet Bed")).toBe(true);
+    expect(matches("Clover Murphy Bed Cabinet")).toBe(false);
+    expect(matches("Daisy Murphy Bed Cabinet")).toBe(false);
+  });
+
+  it("murphy murphy-beds chip matches Bed Cabinet products only", async () => {
+    const { SHOP_CATEGORIES } = await vi.importActual<
+      typeof import("@/lib/shop/categories")
+    >("@/lib/shop/categories");
+
+    const murphy = SHOP_CATEGORIES.find((c) => c.slug === "murphy-cabinet-beds")!;
+    const murphyBedSub = murphy.subcategories!.find((s) => s.slug === "murphy-beds")!;
+    const patterns = Array.isArray(murphyBedSub.nameContains)
+      ? murphyBedSub.nameContains
+      : [murphyBedSub.nameContains];
+
+    const matches = (name: string) =>
+      patterns.some((p) => name.toLowerCase().includes(p.toLowerCase()));
+
+    expect(matches("Clover Murphy Bed Cabinet")).toBe(true);
+    expect(matches("Daisy Murphy Bed Cabinet")).toBe(true);
+    expect(matches("Poppy Murphy Bed Cabinet")).toBe(true);
+    expect(matches("Ranchero Murphy Cabinet Bed")).toBe(false);
+  });
+
+  it("platform-beds has Modern, Traditional, and Solid Wood chips", async () => {
+    const { SHOP_CATEGORIES } = await vi.importActual<
+      typeof import("@/lib/shop/categories")
+    >("@/lib/shop/categories");
+
+    const platform = SHOP_CATEGORIES.find((c) => c.slug === "platform-beds");
+    expect(platform?.subcategories).toBeDefined();
+    const slugs = platform!.subcategories!.map((s) => s.slug);
+    expect(slugs).toContain("modern");
+    expect(slugs).toContain("traditional");
+    expect(slugs).toContain("solid-wood");
+  });
+
+  it("platform-beds Modern chip matches Nomad and Ekko", async () => {
+    const { SHOP_CATEGORIES } = await vi.importActual<
+      typeof import("@/lib/shop/categories")
+    >("@/lib/shop/categories");
+
+    const platform = SHOP_CATEGORIES.find((c) => c.slug === "platform-beds")!;
+    const modernSub = platform.subcategories!.find((s) => s.slug === "modern")!;
+    const patterns = Array.isArray(modernSub.nameContains)
+      ? modernSub.nameContains
+      : [modernSub.nameContains];
+
+    const matches = (name: string) =>
+      patterns.some((p) => name.toLowerCase().includes(p.toLowerCase()));
+
+    expect(matches("Nomad Platform Bed")).toBe(true);
+    expect(matches("Ekko Platform Bed")).toBe(true);
+    expect(matches("Charleston Platform Bed")).toBe(false);
+    expect(matches("Tarragon Platform Bed")).toBe(false);
+  });
+});

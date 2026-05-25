@@ -238,9 +238,13 @@ export default async function PlpPage(props: {
     ? (category.subcategories ?? []).find((s) => s.slug === sub)
     : undefined;
   const displayItems = matchingSub
-    ? page.items.filter((p) =>
-        (p.name ?? "").toLowerCase().includes(matchingSub.nameContains.toLowerCase()),
-      )
+    ? page.items.filter((p) => {
+        const name = (p.name ?? "").toLowerCase();
+        const patterns = Array.isArray(matchingSub.nameContains)
+          ? matchingSub.nameContains
+          : [matchingSub.nameContains];
+        return patterns.some((pat) => name.includes(pat.toLowerCase()));
+      })
     : page.items;
 
   // cf-3qt.6.B silent-failure fix (blaidd PR #35): an errored scan returns

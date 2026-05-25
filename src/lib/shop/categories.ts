@@ -12,12 +12,13 @@
 export type CategoryFilter = "on-sale";
 
 // cfw-dv5: sub-category pill filter entry. `nameContains` is a case-insensitive
-// substring checked against product.name to determine membership. Kept simple
-// (no regex, no tag system) so the store owner can tune by editing this file.
+// substring (or array of substrings) checked against product.name to determine
+// membership. Array form matches if ANY substring matches. Kept simple (no
+// regex, no tag system) so the store owner can tune by editing this file.
 export type Subcategory = {
   slug: string;
   name: string;
-  nameContains: string;
+  nameContains: string | readonly string[];
 };
 
 /**
@@ -110,6 +111,11 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
       "Murphy cabinet beds that fold a queen-sized bed away without wall hardware — solid hardwood cabinetry in white, vintage, and brown finishes. Free NC delivery.",
     collectionSlug: "murphy-cabinet-beds",
     image: "https://static.wixstatic.com/media/e04e89_818d75df410a41e1a0721207333bc93d~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
+    subcategories: [
+      { slug: "cabinet-beds", name: "Cabinet Beds", nameContains: "Cabinet Bed" },
+      { slug: "murphy-beds", name: "Murphy Beds", nameContains: "Bed Cabinet" },
+      { slug: "express", name: "Express", nameContains: "Express" },
+    ],
   },
   {
     slug: "platform-beds",
@@ -118,6 +124,11 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
       "Low-profile solid-wood platform beds in twin, full, queen, and king. Handcrafted hardwood with slat support — no boxspring needed. 15-year warranty.",
     collectionSlug: "platform-beds",
     image: "https://static.wixstatic.com/media/e04e89_b9d4cf76a1a84bf5bb4821edc53f6df2~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
+    subcategories: [
+      { slug: "modern", name: "Modern", nameContains: ["Nomad", "Ekko"] },
+      { slug: "traditional", name: "Traditional", nameContains: ["Charleston", "Lexington", "Tarragon"] },
+      { slug: "solid-wood", name: "Solid Wood", nameContains: ["Nutmeg", "Thyme", "Basic", "Paprika"] },
+    ],
   },
   {
     slug: "mattresses",
