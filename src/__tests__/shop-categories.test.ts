@@ -51,14 +51,14 @@ describe("SHOP_CATEGORIES manifest", () => {
     }
   });
 
-  it("derived categories (filter set) ALSO have sourceSlug AND emptyStateCopy", () => {
-    // A derived category without sourceSlug falls back to collectionSlug —
-    // which doesn't exist in Wix for derived categories, so the PLP would
-    // 0-product. emptyStateCopy is required because the default copy
-    // ("No products found in this collection yet.") is misleading for
-    // sale-style categories where empty IS a valid state.
+  it("derived categories (filter set) each require sourceSlug AND emptyStateCopy", () => {
+    // cf-ogzg: 'sale' and 'mattresses-sale' are now collection-based (no filter).
+    // This structural guard remains so any *future* derived category added here
+    // is forced to carry both fields — a derived category without sourceSlug
+    // silently falls back to collectionSlug which may not exist in Wix, producing
+    // a permanent empty PLP. Zero derived categories today; the loop is a no-op
+    // but the invariant is preserved for when the next derived category is added.
     const derived = SHOP_CATEGORIES.filter((c) => c.filter !== undefined);
-    expect(derived.length).toBeGreaterThan(0); // sanity — sale + mattresses-sale exist today
     for (const cat of derived) {
       expect(
         cat.sourceSlug,
