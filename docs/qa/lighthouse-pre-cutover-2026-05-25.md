@@ -106,4 +106,9 @@ To complete the baseline with Performance scores, run `npx lighthouse <url> --on
 
 - **No remaining blockers from this audit.** SEO 69 was diagnosed as Vercel preview `x-robots-tag: noindex` (expected, platform-level — see cf-32me). All other metrics are healthy.
 - **Do not block cutover on:** SEO score on preview URL, Accessibility (96–97), CLS (0.00), LCP lab values (all excellent).
-- **Post-cutover:** Re-run this audit against `carolinafutons.com` to capture CrUX-eligible field data, real throttled Performance scores, and confirm SEO score ≥ 92 without the preview noindex header.
+- **Post-cutover:** Re-run this audit against `carolinafutons.com` to capture CrUX-eligible field data and real throttled Performance scores.
+
+## Required post-cutover actions
+
+- [ ] Run `npx lighthouse https://carolinafutons.com/ --only-categories=seo --output=json` and confirm SEO score ≥ 92 (verifies production domain does not carry `x-robots-tag: noindex` or any other indexing block)
+- [ ] Re-run full Lighthouse audit (all categories) against production domain for CrUX-eligible baseline and throttled Performance score
