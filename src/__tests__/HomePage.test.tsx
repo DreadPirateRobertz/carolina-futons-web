@@ -157,7 +157,9 @@ describe("HomePage — light-scope wrapper (cfw-q9f6)", () => {
       props: Record<string, unknown>;
     };
     expect(element.type).toBe("div");
-    expect(element.props["data-cf-light-scope"]).toBeTruthy();
+    // Attribute presence check — value is "" (empty string, falsy) so toBeTruthy
+    // would fail; the CSS selector [data-cf-light-scope] matches any value including "".
+    expect("data-cf-light-scope" in element.props).toBe(true);
   });
 
   it("home content sits inside the wrapper (children array is non-empty)", async () => {
