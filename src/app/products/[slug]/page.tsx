@@ -82,12 +82,16 @@ export const revalidate = 3600;
 // Unblocks once cf-0klm removed layout.tsx's cookies() opt-out (PR #714).
 export async function generateStaticParams() {
   const products = await listAllProducts();
-  return products
+  const slugs = products
     .filter(
       (p): p is typeof p & { slug: string } =>
         typeof p.slug === "string" && p.slug.length > 0,
     )
     .map((p) => ({ slug: p.slug }));
+  // cf-13qz: emits slug count to Vercel build logs so we can confirm
+  // pre-rendering is happening (0 slugs = env var missing at build time).
+  console.info(`[products/generateStaticParams] pre-rendering ${slugs.length} PDP slugs`);
+  return slugs;
 }
 
 // 404 unknown slugs at the edge instead of paying for a runtime SSR

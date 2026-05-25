@@ -82,7 +82,7 @@ describe("SHOP_CATEGORIES murphy-cabinet-beds subcategories (cf-lrm9)", () => {
   });
 
   it("cabinet-beds chip matches Cabinet Bed products, not Bed Cabinet products", () => {
-    const sub = murphy?.subcategories?.find((s) => s.slug === "cabinet-beds")!;
+    const sub = (murphy?.subcategories ?? []).find((s) => s.slug === "cabinet-beds")!;
     const patterns = Array.isArray(sub.nameContains) ? sub.nameContains : [sub.nameContains];
     const match = (n: string) => patterns.some((p) => n.toLowerCase().includes(p.toLowerCase()));
     expect(match("Ranchero Murphy Cabinet Bed")).toBe(true);
@@ -93,7 +93,7 @@ describe("SHOP_CATEGORIES murphy-cabinet-beds subcategories (cf-lrm9)", () => {
   });
 
   it("murphy-beds chip matches Bed Cabinet products only", () => {
-    const sub = murphy?.subcategories?.find((s) => s.slug === "murphy-beds")!;
+    const sub = (murphy?.subcategories ?? []).find((s) => s.slug === "murphy-beds")!;
     const patterns = Array.isArray(sub.nameContains) ? sub.nameContains : [sub.nameContains];
     const match = (n: string) => patterns.some((p) => n.toLowerCase().includes(p.toLowerCase()));
     expect(match("Clover Murphy Bed Cabinet")).toBe(true);
@@ -103,7 +103,7 @@ describe("SHOP_CATEGORIES murphy-cabinet-beds subcategories (cf-lrm9)", () => {
   });
 
   it("express chip matches Murphy Cabinet Express only", () => {
-    const sub = murphy?.subcategories?.find((s) => s.slug === "express")!;
+    const sub = (murphy?.subcategories ?? []).find((s) => s.slug === "express")!;
     const patterns = Array.isArray(sub.nameContains) ? sub.nameContains : [sub.nameContains];
     const match = (n: string) => patterns.some((p) => n.toLowerCase().includes(p.toLowerCase()));
     expect(match("Murphy Cabinet Express")).toBe(true);
@@ -125,7 +125,7 @@ describe("SHOP_CATEGORIES platform-beds subcategories (cf-lrm9)", () => {
   });
 
   it("modern chip matches Nomad and Ekko, not others", () => {
-    const sub = platform?.subcategories?.find((s) => s.slug === "modern")!;
+    const sub = (platform?.subcategories ?? []).find((s) => s.slug === "modern")!;
     const patterns = Array.isArray(sub.nameContains) ? sub.nameContains : [sub.nameContains];
     const match = (n: string) => patterns.some((p) => n.toLowerCase().includes(p.toLowerCase()));
     expect(match("Nomad Platform Bed")).toBe(true);
@@ -136,7 +136,7 @@ describe("SHOP_CATEGORIES platform-beds subcategories (cf-lrm9)", () => {
   });
 
   it("traditional chip matches Charleston, Lexington, Tarragon, not others", () => {
-    const sub = platform?.subcategories?.find((s) => s.slug === "traditional")!;
+    const sub = (platform?.subcategories ?? []).find((s) => s.slug === "traditional")!;
     const patterns = Array.isArray(sub.nameContains) ? sub.nameContains : [sub.nameContains];
     const match = (n: string) => patterns.some((p) => n.toLowerCase().includes(p.toLowerCase()));
     expect(match("Charleston Platform Bed")).toBe(true);
@@ -147,7 +147,7 @@ describe("SHOP_CATEGORIES platform-beds subcategories (cf-lrm9)", () => {
   });
 
   it("solid-wood chip matches Nutmeg, Thyme, Basic, Paprika, not others", () => {
-    const sub = platform?.subcategories?.find((s) => s.slug === "solid-wood")!;
+    const sub = (platform?.subcategories ?? []).find((s) => s.slug === "solid-wood")!;
     const patterns = Array.isArray(sub.nameContains) ? sub.nameContains : [sub.nameContains];
     const match = (n: string) => patterns.some((p) => n.toLowerCase().includes(p.toLowerCase()));
     expect(match("Nutmeg Platform Bed")).toBe(true);

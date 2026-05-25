@@ -21,6 +21,7 @@
 import "server-only";
 
 import { cache } from "react";
+import { unstable_cache } from "next/cache";
 import * as Sentry from "@sentry/nextjs";
 import type { Product as WixProductSDK } from "@wix/auto_sdk_stores_products";
 import type { Collection as WixCollectionSDK } from "@wix/auto_sdk_stores_collections";
@@ -172,16 +173,25 @@ export function mergeProductMedia<T extends WixProduct>(full: T, stub: WixProduc
   };
 }
 
+// cf-13qz: revalidateTag key for individual product entries. Use alongside
+// `wix-product:${slug}` to invalidate a single product or all products at once.
+export const PRODUCT_BY_SLUG_CACHE_TAG = "wix-product";
+
 /**
  * Resolve a full Wix Stores product (with `productOptions`/`variants`/merged
  * media) by its URL slug.
  *
- * Wrapped in React `cache()` for request-scoped memoization: a single PDP
- * request resolves the slug through `generateMetadata`, the
- * `products/[slug]/layout.tsx` JSON-LD layout, and the page component — three
- * consumers that would otherwise each fire the same two-step Wix SDK
- * roundtrip. `cache()` keys by `slug` within one RSC render, so distinct
- * slugs stay independent and the cache clears between requests.
+ * Two-layer cache:
+ *   1. `unstable_cache` (cross-request, revalidate=3600s, tag="wix-product")
+ *      — shared across ISR revalidations so concurrent PDP renders share one
+ *      Wix API result rather than each firing 3 fresh round trips.
+ *   2. React `cache()` (per-request) — deduplicates within a single RSC render
+ *      where `generateMetadata`, the JSON-LD layout, and the page all call
+ *      `getProductBySlug` for the same slug.
+ *
+ * cf-13qz: before the `unstable_cache` layer, every ISR revalidation made
+ * 3 serial Wix API calls (slug→id, getProduct, queryProductVariants) with no
+ * cross-request sharing, driving ~8s PDP TTFB on Vercel.
  *
  * @param slug - The product URL slug (e.g. `solstice-futon-frame`).
  * @returns The merged {@link WixProduct}, or `null` when the slug is unknown
@@ -190,7 +200,9 @@ export function mergeProductMedia<T extends WixProduct>(full: T, stub: WixProduc
 export const getProductBySlug = cache(
   async (slug: string): Promise<WixProduct | null> => {
   if (USE_FIXTURES) return getFixtureProductBySlug(slug) as unknown as WixProduct | null;
-  try {
+  const fetch = unstable_cache(
+    async () => {
+    try {
     const client = getWixClient();
     // Two-step fetch: slug query resolves the _id, then getProduct(_id) returns
     // the full product including productOptions/variants. queryProducts omits
@@ -287,10 +299,15 @@ export const getProductBySlug = cache(
       variantPriceResp?.variants ?? null,
     );
     return mergeVariantMedia(withPrices, storeVariantResp?.variants ?? null);
-  } catch (err) {
-    await logWixFailure("wix", `getProductBySlug(${slug})`, err);
-    return null;
-  }
+    } catch (err) {
+      await logWixFailure("wix", `getProductBySlug(${slug})`, err);
+      return null;
+    }
+    },
+    [`wix-product:${slug}`],
+    { revalidate: 3600, tags: [PRODUCT_BY_SLUG_CACHE_TAG, `wix-product:${slug}`] },
+  );
+  return fetch();
   },
 );
 

@@ -10,6 +10,11 @@ const sentryMock = vi.hoisted(() => ({
 }));
 
 vi.mock("@sentry/nextjs", () => sentryMock);
+// cf-13qz: unstable_cache requires the Next.js incremental cache context
+// which vitest's jsdom env doesn't provide. Stub as pass-through.
+vi.mock("next/cache", () => ({
+  unstable_cache: <T extends () => unknown>(fn: T) => fn,
+}));
 
 type ThrownShape = unknown;
 

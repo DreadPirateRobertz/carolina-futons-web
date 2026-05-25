@@ -5,6 +5,10 @@ const nextConfig: NextConfig = {
   turbopack: {
     root: path.join(__dirname),
   },
+  // cf-13qz: raise the build-time page-generation timeout to 120s so a slow
+  // Wix API response during generateStaticParams doesn't silently abort
+  // pre-rendering and fall back to on-demand ISR (the cause of ~8s PDP TTFB).
+  staticPageGenerationTimeout: 120,
   // cf-r192: keep the Wix SDK + auto_sdk_* sub-packages in the Node server
   // runtime only. Without this, Turbopack lifts wix-client.ts into a client
   // async chunk via the server-action call graph (server-action stubs imported
