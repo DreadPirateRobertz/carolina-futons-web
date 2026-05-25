@@ -1,0 +1,274 @@
+{
+  "_meta": {
+    "bead": "cf-j4ue",
+    "description": "Manufacturer warranty terms for murphy cabinet beds, platform beds, and mattresses in the cfw catalog. Researched 2026-05-25 from official manufacturer sites.",
+    "scope": ["murphy-cabinet-beds", "platform-beds", "mattresses"],
+    "manufacturers_covered": ["Night & Day Furniture", "Sealy", "KD Frames", "Otis Bed"],
+    "caveats": [
+      "Otis Bed Mesa 3000: no manufacturer warranty documentation found. Otis Bed website blocks public access (HTTP 403). Stilgar confirmed Mesa 3000 is a mattress and does not believe Otis Bed warrants it. Documented as 'no warranty' per Stilgar directive 2026-05-25.",
+      "KD Frames transferability not stated in published policy.",
+      "Otis Bed exclusions not publicly documented in machine-readable form (official PDF is image-only).",
+      "Night & Day warranty durations sourced from per-product pages; corporate warranty policy page does not list years explicitly."
+    ],
+    "sources": {
+      "night_and_day": "https://nightanddayfurniture.com/warranty-policy/",
+      "sealy": "https://www.sealy.com/warranty-information/mattress-flat-foundation-warranty/",
+      "kd_frames": "https://www.kdframes.com/pages/about-us",
+      "otis_bed": "https://www.otisbed.com (official PDF image-only; supplemented by retailer listings)"
+    }
+  },
+
+  "manufacturers": {
+    "night-and-day-furniture": {
+      "name": "Night & Day Furniture",
+      "website": "https://nightanddayfurniture.com",
+      "warranty_policy_url": "https://nightanddayfurniture.com/warranty-policy/",
+      "claim_contact_url": "https://nightanddayfurniture.com/support/",
+      "claim_process": "Submit written claim to the authorized retailer where purchased. Retailer contacts Night & Day Furniture. Company may require inspection.",
+      "registration_required": true,
+      "registration_note": "Must register online within 30 days of purchase. If not registered, original sales receipt required as proof of purchase.",
+      "transferable": false,
+      "transferability_note": "Explicitly non-transferable. Warranty is immediately invalidated if the product is resold, transferred, leased, or rented to any third party.",
+      "warranty_tiers": {
+        "murphy-cabinet-beds-standard": {
+          "description": "Murphy Cabinet Beds: Daisy, Clover, Poppy, Ranchero, Sagebrush, Orion, Murphy Cube",
+          "frame_years": 10,
+          "included_mattress_years": 3,
+          "type": "limited"
+        },
+        "murphy-cabinet-express": {
+          "description": "Murphy Cabinet Express model only",
+          "frame_years": 10,
+          "included_mattress_years": 5,
+          "type": "limited"
+        },
+        "san-sebastian-cabinet-frame": {
+          "description": "San Sebastian Sealy Cabinet Bed — cabinet/frame component only. Sealy mattress warranty is separate.",
+          "frame_years": 10,
+          "included_mattress_years": null,
+          "mattress_warranty_note": "Mattress inside is Sealy-branded; Sealy's own 10-year warranty applies to the mattress.",
+          "type": "limited"
+        },
+        "platform-beds-spices-collection": {
+          "description": "Spices Bedroom Collection platform beds: Nomad, Charleston, Nutmeg, Thyme, Ekko, Paprika, Tarragon, Solstice, Haley 110, Rosemary, Tamarind, Black Pepper",
+          "frame_years": 10,
+          "included_mattress_years": null,
+          "type": "limited"
+        },
+        "futon-collection": {
+          "description": "Futon Collection items cataloged as mattresses: Flagstaff, Chandler, Northampton, Gemini, Cambridge, Sedona, Yuma, Alpine, Asheville, Maricopa, Mountainaire, Lexington",
+          "frame_years": 3,
+          "included_mattress_years": 3,
+          "type": "limited"
+        }
+      },
+      "coverage": {
+        "covers": [
+          "Defects in material or workmanship of furniture components",
+          "Imperfections that substantially impair the usability of the product",
+          "Remedy: repair or replacement of defective components at manufacturer's discretion"
+        ],
+        "exclusions": [
+          "Non-household use (commercial, rental, institutional)",
+          "Accident, misuse, abuse, intentional damage",
+          "Fire or flood damage",
+          "Unauthorized modifications or alterations (voids warranty entirely)",
+          "Users over 250 lbs weight limit",
+          "Floor samples or products sold as-is",
+          "Minor color or grain variations from natural materials",
+          "Damage from inadequate maintenance",
+          "Shipping and handling costs not covered"
+        ]
+      }
+    },
+
+    "sealy": {
+      "name": "Sealy",
+      "website": "https://www.sealy.com",
+      "warranty_policy_url": "https://www.sealy.com/warranty-information/mattress-flat-foundation-warranty/",
+      "claim_contact_url": "https://help.sealy.com",
+      "claim_phone": "1-800-697-3259",
+      "claim_process": "If purchased from a retailer, contact the retailer first. If purchased directly from Sealy, file online at help.sealy.com. Documentation required: proof of purchase, law tag photo, photos of defect, full product photo without bedding.",
+      "registration_required": false,
+      "transferable": false,
+      "transferability_note": "Only the original purchaser from an authorized retailer is covered.",
+      "products_in_scope": ["San Sebastian Sealy Cabinet Bed — Sealy mattress component only"],
+      "warranty_tiers": {
+        "mattress-current": {
+          "description": "Sealy mattresses purchased 2021–present",
+          "years": 10,
+          "deductible": false,
+          "warranty_code_note": "Law tag shows two numbers (e.g. '10/10' = 10 years no deductible). Left number = years without deductible; right = total warranty period.",
+          "type": "limited"
+        }
+      },
+      "coverage": {
+        "impression_threshold_quilted_tufted": "Body impressions greater than 1.5 inches",
+        "impression_threshold_flat_top": "Body impressions greater than 0.75 inches",
+        "covers": [
+          "Manufacturing defects due to faulty workmanship or materials",
+          "Body impressions/indentations exceeding stated thresholds",
+          "Structural damage or failure of materials"
+        ],
+        "exclusions": [
+          "Comfort preference (normal softening is not a defect)",
+          "Cover pilling from normal wear",
+          "Burns, cuts, tears, liquid damage, stains",
+          "Damage from improper bed frame or foundation",
+          "Floor models or products from unauthorized resellers",
+          "Products sold as-is, preconditioned, reconditioned, used, or comfort return",
+          "Body impressions below the stated thresholds",
+          "Odors and mildew/mold after 30 days from purchase"
+        ]
+      }
+    },
+
+    "kd-frames": {
+      "name": "KD Frames",
+      "website": "https://www.kdframes.com",
+      "warranty_policy_url": "https://www.kdframes.com/pages/about-us",
+      "claim_contact_url": "https://www.kdframes.com/pages/contact-us",
+      "claim_process": "Contact KD Frames with order number and description of the issue.",
+      "registration_required": false,
+      "transferable": null,
+      "transferability_note": "Not addressed in published policy.",
+      "products_in_scope": ["Basic Platform Bed", "Folding Platform Bed"],
+      "warranty_tiers": {
+        "all-products": {
+          "description": "All KD Frames products",
+          "years": 5,
+          "type": "limited",
+          "exact_language": "KD Frames warrants all of its products for five years against any defects that are due to faulty materials or workmanship or shipping damage."
+        }
+      },
+      "coverage": {
+        "covers": [
+          "Defects due to faulty materials or workmanship",
+          "Shipping damage",
+          "Remedy: replacement of defective or damaged components without charge"
+        ],
+        "exclusions": [
+          "Coverage is for product defects and shipping damage only — all other issues explicitly excluded",
+          "Assembled items are not eligible for return (from return policy)"
+        ]
+      }
+    },
+
+    "otis-bed": {
+      "name": "Otis Bed",
+      "website": "https://www.otisbed.com",
+      "warranty_policy_url": "https://www.otisbed.com",
+      "claim_phone_primary": "(716) 825-2599",
+      "claim_phone_tollfree": "(800) 588-6847",
+      "claim_process": "Contact Otis Bed directly by phone. No online claim form found.",
+      "registration_required": null,
+      "transferable": null,
+      "transferability_note": "Not stated in any publicly accessible source.",
+      "products_in_scope": ["Mesa 1000 Mattress", "Mesa 3000 Mattress", "Mesa 5000 Mattress", "Pulsar Mattress"],
+      "warranty_tiers": {
+        "pulsar": {
+          "product": "Pulsar Mattress",
+          "years": 10,
+          "type": "limited",
+          "confidence": "high",
+          "notes": "Confirmed 10-year from multiple retailer listings citing Otis Bed official spec."
+        },
+        "mesa-1000": {
+          "product": "Mesa 1000 Mattress",
+          "years": 10,
+          "type": "limited",
+          "confidence": "high",
+          "notes": "Otis Bed general policy: all products warranted 10 years."
+        },
+        "mesa-5000": {
+          "product": "Mesa 5000 Mattress",
+          "years": 10,
+          "type": "limited",
+          "confidence": "high",
+          "notes": "Otis Bed general policy: all products warranted 10 years."
+        },
+        "mesa-3000": {
+          "product": "Mesa 3000 Mattress",
+          "warranty": "none",
+          "notes": "No manufacturer warranty documentation found. Otis Bed website blocks public access (HTTP 403). Stilgar confirmed 2026-05-25: Mesa 3000 is a mattress; Otis Bed does not appear to warrant it. Document as 'no warranty' in catalog."
+        }
+      },
+      "coverage": {
+        "covers": [
+          "Defects in materials and workmanship",
+          "Remedy: repair or complete replacement of item"
+        ],
+        "exclusions": [
+          "Full exclusion list not publicly available in machine-readable form (official PDF is image-only)",
+          "Pulsar: designed for platform beds — use on bi-fold frames not recommended and may affect warranty validity"
+        ]
+      }
+    }
+  },
+
+  "product_warranty_map": {
+    "_note": "Maps catalog slugs to applicable manufacturer warranty tier. Use this to populate the 'warranty' field in catalog-MASTER.json.",
+    "murphy-cabinet-beds": {
+      "daisy-murphy-bed-cabinet":     { "manufacturer": "Night & Day Furniture", "tier": "murphy-cabinet-beds-standard", "frame_years": 10, "mattress_years": 3 },
+      "clover-murphy-bed-cabinet":    { "manufacturer": "Night & Day Furniture", "tier": "murphy-cabinet-beds-standard", "frame_years": 10, "mattress_years": 3 },
+      "poppy-murphy-bed-cabinet":     { "manufacturer": "Night & Day Furniture", "tier": "murphy-cabinet-beds-standard", "frame_years": 10, "mattress_years": 3 },
+      "ranchero-murphy-cabinet-bed":  { "manufacturer": "Night & Day Furniture", "tier": "murphy-cabinet-beds-standard", "frame_years": 10, "mattress_years": 3 },
+      "sagebrush-murphy-cabinet-bed": { "manufacturer": "Night & Day Furniture", "tier": "murphy-cabinet-beds-standard", "frame_years": 10, "mattress_years": 3 },
+      "orion-murphy-cabinet-bed":     { "manufacturer": "Night & Day Furniture", "tier": "murphy-cabinet-beds-standard", "frame_years": 10, "mattress_years": 3 },
+      "murphy-cube2":                 { "manufacturer": "Night & Day Furniture", "tier": "murphy-cabinet-beds-standard", "frame_years": 10, "mattress_years": 3 },
+      "murphy-cabinet-express":       { "manufacturer": "Night & Day Furniture", "tier": "murphy-cabinet-express", "frame_years": 10, "mattress_years": 5 },
+      "san-sebastian-sealy-cabinet-bed": {
+        "manufacturer_frame": "Night & Day Furniture",
+        "manufacturer_mattress": "Sealy",
+        "tier_frame": "san-sebastian-cabinet-frame",
+        "tier_mattress": "mattress-current",
+        "frame_years": 10,
+        "mattress_years": 10
+      }
+    },
+    "platform-beds": {
+      "nomad":              { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10 },
+      "charleston":         { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10 },
+      "nutmeg-platform-bed":{ "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10 },
+      "thyme":              { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10 },
+      "ekko":               { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10 },
+      "paprika":            { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10 },
+      "tarragon":           { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10 },
+      "solstice-1":         { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10 },
+      "haley-110":          { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10 },
+      "rosemary":           { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10 },
+      "tamarind":           { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10 },
+      "black-pepper":       { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10 },
+      "basic-bed":          { "manufacturer": "KD Frames", "tier": "all-products", "frame_years": 5 },
+      "folding-platform-bed":{ "manufacturer": "KD Frames", "tier": "all-products", "frame_years": 5 },
+      "mesa-1000":          { "manufacturer": "Otis Bed", "tier": "mesa-1000", "mattress_years": 10 },
+      "mesa-5000":          { "manufacturer": "Otis Bed", "tier": "mesa-5000", "mattress_years": 10 },
+      "pulsar":             { "manufacturer": "Otis Bed", "tier": "pulsar", "mattress_years": 10 },
+      "storage-drawers":    { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10, "note": "Accessory — warranty applies as part of Night & Day general furniture policy" },
+      "leg-length-options-for-nomad-platform-bed":      { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10, "note": "Accessory" },
+      "leg-length-options-for-charleston-platform-bed": { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10, "note": "Accessory" },
+      "leg-length-options-for-lexington-platform-bed":  { "manufacturer": "Night & Day Furniture", "tier": "platform-beds-spices-collection", "frame_years": 10, "note": "Accessory" }
+    },
+    "mattresses": {
+      "flagstaff":          { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "mattress_years": 3, "catalog_note": "Name says 'Futon Frame' but cataloged under mattresses" },
+      "chandler":           { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "mattress_years": 3, "catalog_note": "Name says 'Futon Frame' but cataloged under mattresses" },
+      "northampton":        { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "mattress_years": 3, "catalog_note": "Name says 'Futon Frame' but cataloged under mattresses" },
+      "gemini":             { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "mattress_years": 3, "catalog_note": "Name says 'Futon Frame' but cataloged under mattresses" },
+      "cambridge":          { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "mattress_years": 3, "catalog_note": "Name says 'Futon Frame' but cataloged under mattresses" },
+      "sedona":             { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "mattress_years": 3, "catalog_note": "Name says 'Futon Frame' but cataloged under mattresses" },
+      "yuma":               { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "mattress_years": 3, "catalog_note": "Name says 'Futon Frame' but cataloged under mattresses" },
+      "alpine":             { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "mattress_years": 3, "catalog_note": "Name says 'Futon Frame' but cataloged under mattresses" },
+      "asheville":          { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "mattress_years": 3, "catalog_note": "Name says 'Futon Frame' but cataloged under mattresses" },
+      "maricopa":           { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "mattress_years": 3, "catalog_note": "Name says 'Futon Frame' but cataloged under mattresses" },
+      "mountainaire":       { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "mattress_years": 3 },
+      "lexington-1":        { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "catalog_note": "Name says 'Platform Bed' but cataloged under mattresses" },
+      "mesa-3000":          {
+        "manufacturer": "Otis Bed",
+        "tier": "mesa-3000",
+        "warranty": "none",
+        "catalog_note": "No warranty. Stilgar confirmed 2026-05-25: Otis Bed does not appear to warrant the Mesa 3000 mattress. Manufacturer site not publicly accessible to verify."
+      },
+      "mattress-protector": { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "note": "Accessory — exact warranty coverage for accessories not separately specified by N&D" }
+    }
+  }
+}
