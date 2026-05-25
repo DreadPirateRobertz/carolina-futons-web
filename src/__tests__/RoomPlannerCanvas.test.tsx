@@ -141,4 +141,56 @@ describe("RoomPlannerCanvas", () => {
       expect(screen.queryByTestId("share-feedback")).toBeNull();
     });
   });
+
+  // cfw-w8ee (Melania): /design-a-room horizontal page-scroll on mobile —
+  // the canvas's fixed 600×480 px box overflowed the article's content
+  // column, and the old `<div className="overflow-x-auto">` wrapper had no
+  // `max-w-full` so on layout paths where its parent didn't strictly cap
+  // it the body.scrollWidth leaked past viewport. The site-wide-overflow
+  // e2e spec catches that at real mobile widths; this unit test guards
+  // the classnames so a future refactor that drops the containment trips
+  // here too (no Playwright run required to notice the regression).
+  describe("cfw-w8ee mobile overflow containment", () => {
+    it("wraps the 600px canvas in an overflow-contained scroll wrapper", () => {
+      const { container } = render(<RoomPlannerCanvas />);
+
+      // The canvas itself — the element with role="application" — sits
+      // inside a wrapper that MUST cap to parent width AND scroll its
+      // children, not the page body.
+      const canvas = screen.getByRole("application", {
+        name: /drag furniture pieces into the room/i,
+      });
+      const wrapper = canvas.parentElement;
+      expect(wrapper, "canvas must have a parent scroll wrapper").not.toBeNull();
+      const wrapperCls = wrapper!.className;
+
+      // `max-w-full` anchors the wrapper to its parent's content box on
+      // mobile widths where the canvas is wider than the viewport. Without
+      // it, some layout paths let the wrapper grow with its content and
+      // the body horizontally scrolls.
+      expect(wrapperCls).toMatch(/\bmax-w-full\b/);
+
+      // `overflow-x-auto` keeps the canvas reachable via internal pan
+      // instead of being silently clipped.
+      expect(wrapperCls).toMatch(/\boverflow-x-auto\b/);
+
+      // Sanity: the inner canvas still declares the fixed 600px coordinate
+      // space the drag math depends on. Containment is at the wrapper,
+      // never on the canvas element itself.
+      expect(canvas.getAttribute("style")).toMatch(/width:\s*600(px)?\b/);
+
+      // No other descendant of <RoomPlannerCanvas /> should declare a
+      // fixed `width:` larger than the viewport-typical 600 canvas — that
+      // would re-open the leak by another path.
+      const fixedWidths = Array.from(container.querySelectorAll<HTMLElement>("[style]"))
+        .map((el) => {
+          const m = el.getAttribute("style")?.match(/width:\s*(\d+)(?:px)?\b/);
+          return m ? Number(m[1]) : null;
+        })
+        .filter((n): n is number => n !== null);
+      for (const w of fixedWidths) {
+        expect(w, `unexpected fixed width ${w}px (must be ≤ 600 for mobile containment)`).toBeLessThanOrEqual(600);
+      }
+    });
+  });
 });

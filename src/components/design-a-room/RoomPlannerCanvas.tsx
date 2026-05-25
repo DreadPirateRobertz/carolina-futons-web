@@ -222,8 +222,17 @@ export function RoomPlannerCanvas() {
         </div>
       </div>
 
-      {/* Canvas */}
-      <div className="overflow-x-auto">
+      {/* Canvas — cfw-w8ee: the fixed 600×480 px coordinate space is the
+          source of truth for drag math, so we cannot shrink it on mobile
+          without scaling every drop/clamp call (cfw-w8ee follow-up scope,
+          not this CL). What this CL DOES fix is the containment around it.
+          `max-w-full` anchors the scroll wrapper to its parent's content
+          box at any viewport width so it can't expand to fit its child
+          and propagate body.scrollWidth past the viewport (the cascade
+          morgott's site-wide rollup documented). `touch-pan-x` opts the
+          wrapper into iOS Safari's horizontal-pan gesture so users can
+          actually reach the rest of the canvas on a phone. */}
+      <div className="max-w-full overflow-x-auto touch-pan-x">
         <div
           ref={canvasRef}
           role="application"
