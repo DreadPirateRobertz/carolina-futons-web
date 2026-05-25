@@ -25,7 +25,7 @@ async function gotoVisit(page: Page) {
 test.describe("/visit — page smoke", () => {
   test.setTimeout(30_000);
 
-  test("page title is 'Visit Our Showroom — Carolina Futons'", async ({
+  test("page title is 'Visit Us — Carolina Futons'", async ({
     page,
   }) => {
     await gotoVisit(page);
