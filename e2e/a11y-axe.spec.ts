@@ -184,9 +184,11 @@ test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
       });
       expect(response, "/search?q=kingston did not return a valid HTTP response").not.toBeNull();
       expect(response!.status()).toBe(200);
-      // Wait for the aria-live count paragraph — confirms product results
-      // have rendered and the role="status" live region is in the DOM.
-      await page.getByTestId("search-total-count").waitFor({
+      await page.waitForLoadState("networkidle");
+      // Gate on the products section specifically — search-total-count renders
+      // for both populated and no-results states. [data-slot="search-products"]
+      // is populated-branch-only and proves SearchTabs + product cards rendered.
+      await page.locator('[data-slot="search-products"]').waitFor({
         state: "visible",
         timeout: PAGE_TIMEOUT,
       });
