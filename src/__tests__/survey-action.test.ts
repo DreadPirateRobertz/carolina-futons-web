@@ -15,8 +15,20 @@ import {
   vi,
 } from "vitest";
 
+// cf-y2wg: the survey post path requires a SiteMember Bearer token —
+// the Velo HTTP function rejects unauthenticated POSTs with 401. The
+// action must resolve the member session from cookies and forward the
+// accessToken so logged-in respondents can actually submit. Stubbed
+// here so the unit tests can assert both the authenticated-forward and
+// the no-session early-return without exercising the real cookie/Wix
+// client stack.
+vi.mock("@/lib/auth/member", () => ({
+  getMemberSession: vi.fn(),
+}));
+
 import { submitSurvey } from "@/app/actions/survey";
 import { initialSurveyActionState } from "@/app/survey/survey-state";
+import { getMemberSession } from "@/lib/auth/member";
 
 const fetchMock = vi.fn<typeof fetch>();
 const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
@@ -26,11 +38,19 @@ beforeEach(() => {
   fetchMock.mockReset();
   consoleError.mockClear();
   vi.stubEnv("WIX_VELO_SITE_URL", "https://www.carolinafutons.com");
+  // Default: a happy member session is present. The "no session" path
+  // overrides this per-test.
+  vi.mocked(getMemberSession).mockResolvedValue({
+    tokens: {} as never,
+    accessToken: "member-access-token",
+    memberId: "m-1",
+  });
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
+  vi.mocked(getMemberSession).mockReset();
 });
 
 function fd(fields: Record<string, string>): FormData {
@@ -139,6 +159,21 @@ describe("submitSurvey — fetch contract", () => {
     });
   });
 
+  // cf-y2wg: Velo's post_submitSurvey requires a SiteMember context
+  // (currentMember.getMember() must resolve). Without the Bearer header
+  // every authenticated user's submission was silently 401'd. Pin this
+  // so a future rewrite doesn't drop the header and re-break NPS.
+  it("forwards Authorization: Bearer <accessToken> from the member session", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+
+    await submitSurvey(IDLE, fd({ score: "8", orderId: "ord-1" }));
+
+    const [, init] = fetchMock.mock.calls[0]!;
+    expect((init?.headers as Record<string, string>).authorization).toBe(
+      "Bearer member-access-token",
+    );
+  });
+
   it("trims whitespace from comments + orderId before sending", async () => {
     fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }));
 
@@ -181,6 +216,25 @@ describe("submitSurvey — fetch contract", () => {
     const [, init] = fetchMock.mock.calls[0]!;
     expect(init?.signal).toBeDefined();
     expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+});
+
+// cf-y2wg: when no member session is present, the Velo backend will
+// 401. Short-circuit on the cfw side so the user gets a clear
+// "please sign in to share feedback" message instead of the generic
+// transient-error toast. Also saves a wasted Velo roundtrip.
+describe("submitSurvey — anonymous (no session) short-circuit", () => {
+  it("returns auth-required error WITHOUT calling fetch when getMemberSession is null", async () => {
+    vi.mocked(getMemberSession).mockResolvedValueOnce(null);
+
+    const result = await submitSurvey(IDLE, fd({ score: "8" }));
+
+    expect(result).toEqual({
+      status: "error",
+      error:
+        "Please sign in to share your feedback — your response is tied to your order.",
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
 

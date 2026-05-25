@@ -1,10 +1,16 @@
 "use server";
 
+import { getMemberSession } from "@/lib/auth/member";
 import { logError } from "@/lib/observability/log";
 import type { SurveyActionState } from "@/app/survey/survey-state";
 
 const FETCH_TIMEOUT_MS = 8_000;
 const GENERIC_ERROR = "Couldn't save your response — please try again shortly.";
+// cf-y2wg: distinct from GENERIC_ERROR because anonymous-no-session is
+// a recoverable user-action ("sign in"), not a "try again shortly"
+// transient backend failure. Different copy avoids retry-loop UX.
+const NO_SESSION_ERROR =
+  "Please sign in to share your feedback — your response is tied to your order.";
 
 export async function submitSurvey(
   _prev: SurveyActionState,
@@ -24,12 +30,25 @@ export async function submitSurvey(
     return { status: "error", error: GENERIC_ERROR };
   }
 
+  // cf-y2wg: Velo's post_submitSurvey requires SiteMember context
+  // (currentMember.getMember() must resolve to an _id). Short-circuit
+  // here on missing session so the user gets actionable copy instead
+  // of the generic "try again shortly" toast they used to see while
+  // the backend silently 401'd every submission.
+  const session = await getMemberSession();
+  if (!session) {
+    return { status: "error", error: NO_SESSION_ERROR };
+  }
+
   try {
     const res = await fetch(
       `${base.replace(/\/$/, "")}/_functions/submitSurvey`,
       {
         method: "POST",
-        headers: { "content-type": "application/json" },
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${session.accessToken}`,
+        },
         body: JSON.stringify({ score, comments, orderId }),
         cache: "no-store",
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
