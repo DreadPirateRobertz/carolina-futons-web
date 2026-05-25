@@ -87,7 +87,7 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
     slug: "futon-frames",
     name: "Futon Frames",
     description:
-      "Hardwood futon frames in twin, full, and queen — wall huggers, front-loaders, and rustic log styles. Sold in-store and online from Hendersonville, NC.",
+      "Choose from twin, full, or queen hardwood frames, with varying seat heights, finishes, and conversion mechanisms. Some models offer chair, full, and queen chairs with ottoman options.",
     collectionSlug: "futon-frames",
     image: "https://static.wixstatic.com/media/e04e89_4bea49a709a3470a8315b5acd7309b0f~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
     subcategories: [
@@ -130,7 +130,7 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
     description:
       "Low-profile solid-wood platform beds in twin, full, queen, and king. Handcrafted hardwood with slat support — no boxspring needed. 15-year warranty.",
     collectionSlug: "platform-beds",
-    image: "https://static.wixstatic.com/media/e04e89_b9d4cf76a1a84bf5bb4821edc53f6df2~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
+    image: "https://static.wixstatic.com/media/e04e89_8cd0de059f244e8485a600d4783caa92~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
     subcategories: [
       { slug: "modern", name: "Modern", nameContains: ["Nomad", "Ekko"] },
       { slug: "traditional", name: "Traditional", nameContains: ["Charleston", "Lexington", "Tarragon"] },

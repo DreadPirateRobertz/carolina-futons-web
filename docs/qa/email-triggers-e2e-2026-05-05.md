@@ -32,12 +32,12 @@ Required env vars before running live rows:
 
 ## Pre-run Checklist
 
-- [ ] cf-c6g5 closed — all 28 triggered email templates created and Published in Wix
-- [ ] cf-m3tj merged/published — (post-purchase email queue worker)
-- [ ] cf-fovb merged/published — (winback cron)
-- [ ] cf-hafn merged/published — (contact form auto-reply, prerequisite for row 19)
-- [ ] cf-xdji merged/published — (swatch customer confirmation, prerequisite for row 21)
-- [ ] cf-jmmk merged/published — (delivery confirmation handler, prerequisite for row 8)
+- [x] cf-c6g5 closed — all 28 triggered email templates created and Published in Wix (closed 2026-05-10)
+- [x] cf-m3tj merged/published — (post-purchase email queue worker) (closed 2026-05-21)
+- [x] cf-fovb merged/published — (winback cron) (closed 2026-05-21)
+- [x] cf-hafn merged/published — (contact form auto-reply, prerequisite for row 19) (closed 2026-05-21)
+- [x] cf-xdji merged/published — (swatch customer confirmation, prerequisite for row 21) (closed 2026-05-21)
+- [x] cf-jmmk merged/published — (delivery confirmation handler, prerequisite for row 8) (closed 2026-05-21)
 - [ ] Staging backend published by Stilgar (prerequisite for all BLOCKED rows)
 - [ ] Test member account created with known TEST_MEMBER_ID and TEST_INBOX email
 - [ ] TEST_PRODUCT_ID is stocked and visible on staging
@@ -63,7 +63,7 @@ Required env vars before running live rows:
 | 13 | Re-engagement D+0/7/21 | `POST /_functions/triggerReengagementCron` | `reengagement_1..3` | Inactive member | `email-triggers-blocked.spec.ts` | BLOCKED + TEST_MEMBER_ID |
 | 14 | Winback | `POST /_functions/scanAndTriggerWinbackCron` | CMS-driven winback template | Lapsed customer | `email-triggers-blocked.spec.ts` | BLOCKED |
 | 15 | Review request D+7 | `POST /_functions/runReviewRequestEmailsCron` (order 7d ago) | `post_purchase_2` | Buyer | `email-triggers-blocked.spec.ts` | BLOCKED |
-| 16 | Wishlist price-drop | `checkWishlistAlerts` cron (price reduced on wishlisted product) | `wishlist_price_drop` | Member | `email-triggers-blocked.spec.ts` | BLOCKED + TEST_PRODUCT_ID |
+| 16 | Wishlist price-drop | `checkWishlistAlerts` cron (price reduced on wishlisted product) | `wishlist_price_drop` | Member | `email-triggers-blocked.spec.ts` | BLOCKED |
 | 17 | Tier milestone | Order crossing 500/2000 pts threshold | `tier_*_achieved` / `tier_*_approach` | Member | `email-triggers-blocked.spec.ts` | BLOCKED + TEST_MEMBER_ID |
 | 18 | Contact form: owner notification | Server Action `sendContactForm` → `/_functions/contactSubmissions` (Velo sends to owner) | `OWNER_EMAIL_TEMPLATE` | Site owner | `contact-page.spec.ts` (UI smoke only) | PARTIAL |
 | 19 | Contact form: customer auto-reply | Same submission → Velo sends auto-reply (cf-hafn) | `contact_form_auto_reply` | Submitter | `email-triggers-blocked.spec.ts` | BLOCKED + cf-hafn |
