@@ -31,41 +31,52 @@ test.describe("a11y — /cart (cf-140z)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("checkout button has an accessible name", async ({ page }) => {
+});
+
+// ── Populated-cart tests (requires fixture mode) ────────────────────────────
+
+test.describe("a11y — /cart populated (cf-140z)", () => {
+  const isFixtureMode = process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS === "1";
+  test.skip(!isFixtureMode, "requires NEXT_PUBLIC_USE_FIXTURE_PRODUCTS=1");
+  test.setTimeout(60_000);
+
+  test.beforeEach(async ({ page }) => {
+    // Mesa Foam Mattress has no variant picker — single click adds to cart.
+    await page.goto("/products/mesa-foam-mattress");
+    const addBtn = page.getByRole("button", { name: /add to cart/i }).first();
+    await expect(addBtn).toBeEnabled({ timeout: 15_000 });
+    await addBtn.click();
+    const drawer = page.locator('[data-testid="cart-drawer"]');
+    await expect(drawer).toBeVisible({ timeout: 10_000 });
     await page.goto("/cart");
     await page.waitForLoadState("networkidle");
+  });
 
-    // Checkout button is always rendered (disabled when cart is empty).
+  test("checkout button is visible and has accessible name", async ({ page }) => {
     const checkout = page.getByRole("link", { name: /checkout/i }).or(
       page.getByRole("button", { name: /checkout/i }),
     );
     await expect(checkout.first()).toBeVisible({ timeout: PAGE_TIMEOUT });
-    const name = await checkout.first().getAttribute("aria-label") ??
-      await checkout.first().textContent();
+    const name =
+      (await checkout.first().getAttribute("aria-label")) ??
+      (await checkout.first().textContent());
     expect(name?.trim().length).toBeGreaterThan(0);
   });
 
   test("quantity stepper group has aria-label", async ({ page }) => {
-    // /cart reads from Wix Headless cart; empty state has no steppers.
-    // If steppers are present (e.g. pre-seeded session), each must be labelled.
-    await page.goto("/cart");
-    await page.waitForLoadState("networkidle");
-
     const steppers = page.locator("[role='group'][aria-label]");
     const count = await steppers.count();
+    expect(count).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {
       const label = await steppers.nth(i).getAttribute("aria-label");
       expect(label?.trim().length).toBeGreaterThan(0);
     }
-    // No steppers in empty cart — test trivially passes (0 iterations).
   });
 
   test("remove buttons have accessible names", async ({ page }) => {
-    await page.goto("/cart");
-    await page.waitForLoadState("networkidle");
-
     const removeButtons = page.locator("button[aria-label*='Remove']");
     const count = await removeButtons.count();
+    expect(count).toBeGreaterThan(0);
     for (let i = 0; i < count; i++) {
       const label = await removeButtons.nth(i).getAttribute("aria-label");
       expect(label?.trim().length).toBeGreaterThan(0);
@@ -73,16 +84,9 @@ test.describe("a11y — /cart (cf-140z)", () => {
   });
 
   test("order summary section has accessible heading", async ({ page }) => {
-    await page.goto("/cart");
-    await page.waitForLoadState("networkidle");
-
-    // aria-labelledby="order-summary-heading" — the section must have its anchor.
     const summary = page.locator("[aria-labelledby='order-summary-heading']");
-    const count = await summary.count();
-    if (count > 0) {
-      const heading = page.locator("#order-summary-heading");
-      await expect(heading).toBeVisible({ timeout: PAGE_TIMEOUT });
-    }
-    // Empty cart may not render the order summary — test is advisory.
+    await expect(summary).toBeVisible({ timeout: PAGE_TIMEOUT });
+    const heading = page.locator("#order-summary-heading");
+    await expect(heading).toBeVisible({ timeout: PAGE_TIMEOUT });
   });
 });
