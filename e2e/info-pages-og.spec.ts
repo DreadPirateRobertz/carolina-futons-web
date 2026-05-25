@@ -5,13 +5,15 @@
 //   This spec owns the og:image meta assertion across the three info pages
 //   that were covered by the cf-bfpw sweep (PR #1091). Keeping them
 //   together makes it easy to extend the list when new info pages ship.
+//   /near HTTP-200 and h1 duplicate near-pages.spec.ts intentionally —
+//   this file is the og:image sweep guard, not a navigation spec.
 //
 // ASSERTIONS per page:
 //   1. GET returns HTTP 200
-//   2. h1 visible with correct text
-//   3. og:image meta tag present and non-empty (cf-bfpw sweep landed)
+//   2. h1 contains expected text
+//   3. og:image meta tag present and absolute URL (cf-bfpw sweep landed)
 //   4. No console errors or uncaught JS exceptions
-//   5. WCAG 2.1 AA axe-core scan passes
+//   5. WCAG 2.1 AA axe-core scan passes (45s budget includes axe injection)
 
 import { test, expect, type ConsoleMessage } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
@@ -32,7 +34,8 @@ for (const { path, h1 } of INFO_PAGES) {
 
     test(`GET ${path} returns HTTP 200`, async ({ page }) => {
       const res = await page.goto(path, { timeout: PAGE_TIMEOUT });
-      expect(res?.status()).toBe(200);
+      expect(res, `page.goto(${path}) returned null`).not.toBeNull();
+      expect(res!.status()).toBe(200);
     });
 
     test(`h1 contains "${h1}"`, async ({ page }) => {
@@ -43,12 +46,15 @@ for (const { path, h1 } of INFO_PAGES) {
       );
     });
 
-    test(`og:image meta tag is present and non-empty`, async ({ page }) => {
+    test(`og:image meta tag is present with an absolute URL`, async ({ page }) => {
       await page.goto(path, { timeout: PAGE_TIMEOUT });
       const ogImage = page.locator('meta[property="og:image"]');
       await expect(ogImage).toBeAttached({ timeout: PAGE_TIMEOUT });
       const content = await ogImage.getAttribute("content");
-      expect(content, `og:image content on ${path} should not be empty`).toBeTruthy();
+      expect(
+        content,
+        `og:image on ${path} must be an absolute URL (got: ${content ?? "null"})`,
+      ).toMatch(/^https?:\/\//);
     });
 
     test(`no console errors on ${path}`, async ({ page }) => {
@@ -69,7 +75,10 @@ for (const { path, h1 } of INFO_PAGES) {
 
     test(`WCAG 2.1 AA axe-core scan passes on ${path}`, async ({ page }) => {
       await page.goto(path, { timeout: PAGE_TIMEOUT });
-      await page.waitForLoadState("networkidle");
+      await page.getByRole("heading", { level: 1 }).waitFor({
+        state: "visible",
+        timeout: PAGE_TIMEOUT,
+      });
 
       const results = await new AxeBuilder({ page })
         .withTags(WCAG_AA_TAGS)
