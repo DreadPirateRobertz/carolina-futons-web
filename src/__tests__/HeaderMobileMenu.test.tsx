@@ -38,11 +38,13 @@ describe("HeaderMobileMenu", () => {
     expect(drawer?.className).toContain("-translate-x-full");
   });
 
-  it("nav links are in the DOM even when closed", () => {
+  it("nav links are in the DOM even when closed (aria-hidden from AT)", () => {
     renderMenu();
-    expect(screen.getByRole("link", { name: "Futons" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Mattresses" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Guides" })).toBeInTheDocument();
+    // Drawer is aria-hidden when closed so links are present in DOM but not
+    // in the AT — { hidden: true } bypasses the aria-hidden filter.
+    expect(screen.getByRole("link", { name: "Futons", hidden: true })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mattresses", hidden: true })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Guides", hidden: true })).toBeInTheDocument();
   });
 
   // ── Click to open ──────────────────────────────────────────────────────────
@@ -170,7 +172,7 @@ describe("HeaderMobileMenu", () => {
       ["Sale", "/shop/sale"],
     ] as const;
     expected.forEach(([label, href]) => {
-      expect(screen.getByRole("link", { name: label })).toHaveAttribute(
+      expect(screen.getByRole("link", { name: label, hidden: true })).toHaveAttribute(
         "href",
         href,
       );
@@ -194,7 +196,7 @@ describe("HeaderMobileMenu", () => {
       ["Contact", "/contact"],
     ] as const;
     expected.forEach(([label, href]) => {
-      expect(screen.getByRole("link", { name: label })).toHaveAttribute(
+      expect(screen.getByRole("link", { name: label, hidden: true })).toHaveAttribute(
         "href",
         href,
       );
@@ -203,11 +205,11 @@ describe("HeaderMobileMenu", () => {
 
   it("surfaces Style Quiz and Getting It Home in the drawer (cf-r3yg)", () => {
     renderMenu();
-    expect(screen.getByRole("link", { name: "Style Quiz" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Style Quiz", hidden: true })).toHaveAttribute(
       "href",
       "/style-quiz",
     );
-    expect(screen.getByRole("link", { name: "Getting It Home" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Getting It Home", hidden: true })).toHaveAttribute(
       "href",
       "/getting-it-home",
     );
@@ -218,15 +220,15 @@ describe("HeaderMobileMenu", () => {
     // Compliance net: the mobile drawer must expose the three Phase-2
     // content pages so mobile traffic can reach them without relying on
     // the footer (which is below the fold on long pages).
-    expect(screen.getByRole("link", { name: "About" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "About", hidden: true })).toHaveAttribute(
       "href",
       "/about",
     );
-    expect(screen.getByRole("link", { name: "Blog" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Blog", hidden: true })).toHaveAttribute(
       "href",
       "/blog",
     );
-    expect(screen.getByRole("link", { name: "Contact" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Contact", hidden: true })).toHaveAttribute(
       "href",
       "/contact",
     );
@@ -241,17 +243,27 @@ describe("HeaderMobileMenu", () => {
     expect(drawer).toHaveAttribute("aria-modal", "true");
   });
 
-  it("drawer has accessible name via aria-label", () => {
+  it("drawer has accessible name via aria-label", async () => {
     renderMenu();
+    await userEvent.click(screen.getByRole("button", { name: /open navigation menu/i }));
     expect(
       screen.getByRole("dialog", { name: /navigation menu/i }),
     ).toBeInTheDocument();
   });
 
+  it("drawer is aria-hidden when closed and visible to AT when open", async () => {
+    renderMenu();
+    const drawer = document.getElementById("mobile-nav-drawer");
+    expect(drawer).toHaveAttribute("aria-hidden", "true");
+    await userEvent.click(screen.getByRole("button", { name: /open navigation menu/i }));
+    expect(drawer).not.toHaveAttribute("aria-hidden", "true");
+  });
+
   // ── Portal (cf-mobile-hamburger-portal — Stilgar P0) ───────────────────────
 
-  it("portals the drawer to document.body so it escapes the Header stacking context", () => {
+  it("portals the drawer to document.body so it escapes the Header stacking context", async () => {
     const { container } = renderMenu();
+    await userEvent.click(screen.getByRole("button", { name: /open navigation menu/i }));
     const drawer = screen.getByRole("dialog", { name: /navigation menu/i });
     // The drawer must NOT live inside the same React subtree as the
     // trigger — that's the whole point of the portal. The container

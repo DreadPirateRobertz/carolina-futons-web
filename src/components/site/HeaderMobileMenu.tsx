@@ -200,6 +200,7 @@ function DrawerTree({
         role="dialog"
         aria-modal="true"
         aria-label="Navigation menu"
+        aria-hidden={!open}
         data-state={open ? "open" : "closed"}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
