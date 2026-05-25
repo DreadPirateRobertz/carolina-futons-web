@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 
 import { listCollectionItems, type WixDataItem } from "@/lib/wix/data";
@@ -99,36 +100,46 @@ const CERTIFICATIONS_FALLBACK: readonly Certification[] = [
   },
 ] as const;
 
-const MATERIALS_FALLBACK: readonly Material[] = [
+// Wix CDN base — same split-constant pattern as MrPopsMarquee (w_600,h_400 landscape crop here vs w_640,h_800 portrait there)
+const CDN = "https://static.wixstatic.com/media";
+const CROP = "/v1/fill/w_600,h_400,al_c,q_85/file.jpg";
+
+export const MATERIALS_FALLBACK: readonly Material[] = [
   {
     title: "Plantation rubberwood",
     description: "Harvested from rubber trees at the end of their latex-producing life. Dense grain, minimal waste.",
-    imageAlt: "Close-up of rubberwood grain on a finished futon frame",
+    imageUrl: `${CDN}/e04e89_72d82110638045c39e0f6274363c15f8~mv2.jpg${CROP}`,
+    imageAlt: "Monterey hardwood futon frame — crafted from plantation rubberwood",
   },
   {
     title: "Solid hardwood",
     description: "Oak, maple, and cherry sourced from FSC-certified North American forests. No MDF, no veneer.",
-    imageAlt: "Stacked hardwood boards at our manufacturing partner",
+    imageUrl: `${CDN}/e04e89_4bea49a709a3470a8315b5acd7309b0f~mv2.jpg${CROP}`,
+    imageAlt: "Natural-finish hardwood futon frame on showroom floor",
   },
   {
     title: "Organic cotton batting",
     description: "GOTS-certified organic cotton fill in our natural mattress line. No synthetic pesticides in the supply chain.",
-    imageAlt: "Natural cotton batting layer inside a mattress cross-section",
+    imageUrl: `${CDN}/e04e89_55ecd0dfe1d5498b8a3f8cb583d5089b~mv2.jpg${CROP}`,
+    imageAlt: "Futon mattress in natural cotton cover",
   },
   {
     title: "Recycled steel hardware",
     description: "Bolts, brackets, and sliders use post-industrial recycled steel wherever structural requirements allow.",
-    imageAlt: "Recycled steel bolts and hardware components",
+    imageUrl: `${CDN}/e04e89_b9d4cf76a1a84bf5bb4821edc53f6df2~mv2.jpg${CROP}`,
+    imageAlt: "Solid-wood platform bed — recycled steel hardware at frame joints",
   },
   {
     title: "Low-VOC water-based finishes",
     description: "All stains and topcoats pass GREENGUARD Gold emission limits. No solvent-based lacquers in our finishing line.",
-    imageAlt: "Water-based finish being applied to a futon frame",
+    imageUrl: `${CDN}/e04e89_f010f958f7844c9c83a051312637d02f~mv2.jpg${CROP}`,
+    imageAlt: "Charleston platform bed in smooth water-based natural finish",
   },
   {
     title: "Natural latex",
     description: "Dunlop latex from FSC-certified rubber plantations in our premium mattress cores. Naturally antimicrobial.",
-    imageAlt: "Natural latex mattress core cross-section showing open-cell structure",
+    imageUrl: `${CDN}/e04e89_9a21133f83c3412ebe88d2f232c56cf9~mv2.jpg${CROP}`,
+    imageAlt: "Natural mattress with Dunlop latex core",
   },
 ] as const;
 
@@ -363,10 +374,11 @@ export default async function SustainabilityPage() {
               className="overflow-hidden rounded-md border border-cf-divider bg-white/60 dark:bg-cf-cream dark:border-cf-ink/30"
             >
               {mat.imageUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
+                <Image
                   src={mat.imageUrl}
                   alt={mat.imageAlt}
+                  width={600}
+                  height={400}
                   className="aspect-[3/2] w-full object-cover"
                 />
               ) : (

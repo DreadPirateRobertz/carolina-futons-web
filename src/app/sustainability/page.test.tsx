@@ -14,7 +14,7 @@ vi.mock("@/components/seo/JsonLd", () => ({
   JsonLd: () => null,
 }));
 
-import SustainabilityPage, { metadata } from "./page";
+import SustainabilityPage, { metadata, MATERIALS_FALLBACK } from "./page";
 
 beforeEach(() => {
   mockGetSiteContent.mockReset();
@@ -57,5 +57,20 @@ describe("SustainabilityPage — smoke", () => {
     render(await SustainabilityPage());
     const cta = screen.getByRole("link", { name: /ask about trade-in/i });
     expect(cta.getAttribute("href")).toBe("/contact");
+  });
+
+  it("renders material card images — no blank sand placeholders (cf-q7lm)", async () => {
+    const { container } = render(await SustainabilityPage());
+    // Scope to the repeater section so footer/other img elements don't contaminate.
+    const materialsSection = container.querySelector('[data-slot="materials-repeater"]');
+    if (!materialsSection) throw new Error('[data-slot="materials-repeater"] not found');
+    // All fallback cards must have an <img> — count must match MATERIALS_FALLBACK.
+    const imgs = materialsSection.querySelectorAll("img");
+    expect(imgs.length).toBe(MATERIALS_FALLBACK.length);
+    // Every image must have a non-empty src and alt.
+    for (const img of imgs) {
+      expect(img.getAttribute("src")).toBeTruthy();
+      expect(img.getAttribute("alt")).toBeTruthy();
+    }
   });
 });
