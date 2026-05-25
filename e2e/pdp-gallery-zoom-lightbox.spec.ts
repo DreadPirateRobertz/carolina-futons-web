@@ -33,7 +33,7 @@ async function gotoAndReady(page: Page) {
   await page.waitForLoadState("networkidle");
 }
 
-function dialog(page: Page) {
+function zoomDialog(page: Page) {
   return page.locator('[data-slot="gallery-zoom-lightbox"]');
 }
 
@@ -46,10 +46,10 @@ test.describe("PDP gallery zoom lightbox (cfw-zd8)", () => {
     const trigger = page.getByTestId("pdp-main-image-zoom-trigger");
     await expect(trigger).toBeVisible({ timeout: PAGE_TIMEOUT });
     await trigger.click();
-    const dlg = dialog(page);
+    const dlg = zoomDialog(page);
     await expect(dlg).toBeVisible({ timeout: PAGE_TIMEOUT });
     await expect(dlg).toHaveAttribute("aria-modal", "true");
-    await expect(dlg).toHaveAttribute("data-slot", "gallery-zoom-lightbox");
+    await expect(dlg).toHaveAttribute("role", "dialog");
   });
 
   test("ESC closes the dialog and restores body scroll", async ({ page }) => {
@@ -57,17 +57,21 @@ test.describe("PDP gallery zoom lightbox (cfw-zd8)", () => {
     const trigger = page.getByTestId("pdp-main-image-zoom-trigger");
     await expect(trigger).toBeVisible({ timeout: PAGE_TIMEOUT });
     await trigger.click();
-    const dlg = dialog(page);
+    const dlg = zoomDialog(page);
     await expect(dlg).toBeVisible({ timeout: PAGE_TIMEOUT });
     // body overflow is locked while open
     await expect
-      .poll(() => page.evaluate(() => document.body.style.overflow))
+      .poll(() => page.evaluate(() => document.body.style.overflow), {
+        timeout: PAGE_TIMEOUT,
+      })
       .toBe("hidden");
 
     await page.keyboard.press("Escape");
     await expect(dlg).toBeHidden({ timeout: PAGE_TIMEOUT });
     await expect
-      .poll(() => page.evaluate(() => document.body.style.overflow))
+      .poll(() => page.evaluate(() => document.body.style.overflow), {
+        timeout: PAGE_TIMEOUT,
+      })
       .not.toBe("hidden");
   });
 
@@ -76,7 +80,7 @@ test.describe("PDP gallery zoom lightbox (cfw-zd8)", () => {
     const trigger = page.getByTestId("pdp-main-image-zoom-trigger");
     await expect(trigger).toBeVisible({ timeout: PAGE_TIMEOUT });
     await trigger.click();
-    const dlg = dialog(page);
+    const dlg = zoomDialog(page);
     await expect(dlg).toBeVisible({ timeout: PAGE_TIMEOUT });
     await page.getByTestId("gallery-zoom-close").click();
     await expect(dlg).toBeHidden({ timeout: PAGE_TIMEOUT });
@@ -89,7 +93,7 @@ test.describe("PDP gallery zoom lightbox (cfw-zd8)", () => {
     const trigger = page.getByTestId("pdp-main-image-zoom-trigger");
     await expect(trigger).toBeVisible({ timeout: PAGE_TIMEOUT });
     await trigger.click();
-    await expect(dialog(page)).toBeVisible({ timeout: PAGE_TIMEOUT });
+    await expect(zoomDialog(page)).toBeVisible({ timeout: PAGE_TIMEOUT });
 
     const counter = page.getByTestId("gallery-zoom-counter");
     // Skip the rest of this case if the fixture only has a single image —
@@ -117,7 +121,7 @@ test.describe("PDP gallery zoom lightbox (cfw-zd8)", () => {
     const trigger = page.getByTestId("pdp-main-image-zoom-trigger");
     await expect(trigger).toBeVisible({ timeout: PAGE_TIMEOUT });
     await trigger.click();
-    await expect(dialog(page)).toBeVisible({ timeout: PAGE_TIMEOUT });
+    await expect(zoomDialog(page)).toBeVisible({ timeout: PAGE_TIMEOUT });
     const closeBtn = page.getByTestId("gallery-zoom-close");
     await expect(closeBtn).toBeFocused({ timeout: PAGE_TIMEOUT });
   });
