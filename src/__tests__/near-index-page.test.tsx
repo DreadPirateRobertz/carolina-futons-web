@@ -20,6 +20,10 @@ describe("NearIndexPage — metadata", () => {
   it("has openGraph with images", () => {
     expect(metadata.openGraph?.images).toBeDefined();
   });
+
+  it("has openGraph.type = 'website'", () => {
+    expect(metadata.openGraph?.type).toBe("website");
+  });
 });
 
 describe("NearIndexPage — rendering", () => {
