@@ -132,10 +132,12 @@ export const ABOUT_HERO_PHOTO: HeroPhoto = {
   height: 1080,
 } as const;
 
+// cfw-54au: replaced "portofino" (no cfw catalog entry — was silently dropped)
+// with "fold-platform-bed" (KD Frames Fold, confirmed in video catalog).
 export const ABOUT_HOTSPOT_CONFIGS: ReadonlyArray<HotspotConfig> = [
   { id: "charleston", xPct: 50, yPct: 65, productSlug: "charleston-platform-bed" },
   { id: "nutmeg", xPct: 30, yPct: 70, productSlug: "nutmeg-platform-bed" },
-  { id: "portofino", xPct: 50, yPct: 45, productSlug: "portofino" },
+  { id: "fold", xPct: 50, yPct: 45, productSlug: "fold-platform-bed" },
 ];
 
 export const SHOP_HERO_PHOTO: HeroPhoto = {
