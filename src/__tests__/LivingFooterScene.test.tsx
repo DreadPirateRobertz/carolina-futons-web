@@ -20,7 +20,7 @@ vi.mock("@/components/mascot/MascotPalette", () => ({
 
 // Default: night phase, mounted — exercises moon + firefly paths.
 vi.mock("@/lib/hooks/useTimeOfDay", () => ({
-  useTimeOfDay: vi.fn(() => ({ phase: "night", mounted: true, reduceMotion: false })),
+  useTimeOfDay: vi.fn(() => ({ phase: "night", time: 0, mounted: true, reduceMotion: false })),
 }));
 
 describe("LivingFooterScene", () => {
@@ -172,7 +172,7 @@ describe("LivingFooterScene", () => {
 
 describe("LivingFooterScene — non-night phase", () => {
   it("night group has opacity 0 for day phase", () => {
-    vi.mocked(useTimeOfDay).mockReturnValueOnce({ phase: "day", mounted: true, reduceMotion: false });
+    vi.mocked(useTimeOfDay).mockReturnValueOnce({ phase: "day", time: 0, mounted: true, reduceMotion: false });
 
     const { container } = render(<LivingFooterScene />);
     const svg = container.querySelector("svg")!;
