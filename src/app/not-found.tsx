@@ -3,10 +3,15 @@ import Link from "next/link";
 
 import { NotFoundIllustration } from "@/components/illustrations/NotFoundIllustration";
 
+// cfw-tney: override the root-layout title so 404 SERP listings, browser
+// tabs, and shared-link previews don't masquerade as the homepage. Next
+// already injects `noindex` on 404 status pages; the explicit
+// `robots.index: false` here is defensive (covers cached crawls where
+// status would not be honoured).
 export const metadata: Metadata = {
   title: "Page not found — Carolina Futons",
   description: "That URL did not match anything in our catalog.",
-  robots: { index: false, follow: false },
+  robots: { index: false, follow: true },
   openGraph: {
     title: "Page not found — Carolina Futons",
     description: "That URL did not match anything in our catalog.",
