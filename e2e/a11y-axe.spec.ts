@@ -33,6 +33,13 @@
 //                                      BNPL widget, breadcrumbs — the
 //                                      densest a11y surface on the site.
 //
+// cf-0kbr adds the 14 non-ecommerce static pages called out in the WCAG
+// 2.1 AA mandate: /about, /contact, /faq, /warranty, /shipping, /returns,
+// /sustainability, /getting-it-home, /financing, /videos, /blog, /guides,
+// /near, /reviews. These are primarily text/info pages so they have lower
+// a11y surface area than the PDP, but they still carry forms (/contact),
+// disclosure patterns (/faq accordion), and embedded media (/videos).
+//
 // IF axe surfaces a violation
 //   File each as its own bead (cfw-mny.2 only ships the harness; remediation
 //   lands separately so this PR stays scoped). The test failure message
@@ -41,6 +48,8 @@
 
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
+
+const PAGE_TIMEOUT = 15_000;
 
 // WCAG 2.1 AA is the project's a11y target per cf-7tkf audit. The four tags
 // cover the legal/policy baseline (2.0 A+AA) plus the 2.1 additions
@@ -59,20 +68,20 @@ test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
     // updated) for accurate violation detection.
     await page.waitForLoadState("networkidle");
 
-    // Three known color-contrast violations on the home page are tracked
-    // under dedicated remediation beads; exclude exactly those regions so
-    // the rest of the home page is still regression-guarded by this spec.
+    // One known color-contrast violation on the home page is tracked under
+    // a dedicated remediation bead; exclude exactly that region so the rest
+    // of the home page is still regression-guarded by this spec.
     // When a bead lands a fix, remove the corresponding .exclude() line —
     // axe will then guard that region too. **Do not add new excludes here
     // without a paired bead** — that would silently drop coverage.
     //   cfw-7q40 (P1) — hero 'Shop Collection' CTA contrast 2.66 (primary action)
-    //   cfw-80gx (P2) — Instagram link contrast 4.1 in social-feeds section
-    //   cfw-y1j9 (P2) — gift-card promo eyebrow text contrast 4.13
+    //
+    // Removed exclusions (fixes already merged):
+    //   cfw-80gx → PR #1031: Instagram link contrast fixed (#E1306C → #C01757)
+    //   cfw-y1j9 → PR #1019: GiftCardPromo eyebrow contrast fixed (text-white/50 → /70)
     const results = await new AxeBuilder({ page })
       .withTags(WCAG_AA_TAGS)
       .exclude("[data-slot='site-header-hero']") // cfw-7q40
-      .exclude("section[data-slot='social-feeds']") // cfw-80gx
-      .exclude("section[data-slot='gift-card-promo']") // cfw-y1j9
       .analyze();
 
     // If this fails, the assertion message prints every violation with id,
@@ -89,6 +98,67 @@ test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
 
     const results = await new AxeBuilder({ page })
       .withTags(WCAG_AA_TAGS)
+      .analyze();
+
+    expect(results.violations).toEqual([]);
+  });
+
+  // ── cf-0kbr: non-ecommerce static pages ──────────────────────────────────
+  //
+  // Each test is independent so CI reports the failing page by name.
+  // Known pre-existing violations discovered during the cf-0kbr audit pass
+  // are excluded with a paired bead reference (same policy as / above).
+
+  for (const route of [
+    "/about",
+    "/faq",
+    "/warranty",
+    "/shipping",
+    "/returns",
+    "/sustainability",
+    "/getting-it-home",
+    "/financing",
+    "/videos",
+    "/blog",
+    "/guides",
+    "/near",
+    "/reviews",
+  ]) {
+    test(`${route} has no WCAG 2.1 AA violations`, async ({ page }) => {
+      // Guard: if the route returns non-200, axe would scan the 404 page and
+      // silently pass. Assert status first so any missing route fails loudly.
+      const response = await page.goto(route);
+      expect(response, `${route} did not return a valid HTTP response`).not.toBeNull();
+      expect(response!.status()).toBe(200);
+      await page.waitForLoadState("networkidle");
+
+      const results = await new AxeBuilder({ page })
+        .withTags(WCAG_AA_TAGS)
+        .analyze();
+
+      expect(results.violations).toEqual([]);
+    });
+  }
+
+  test("/contact has no WCAG 2.1 AA violations (cf-0kbr — includes form + JSON-LD from PR #1074)", async ({
+    page,
+  }) => {
+    const response = await page.goto("/contact");
+    expect(response, "/contact did not return a valid HTTP response").not.toBeNull();
+    expect(response!.status()).toBe(200);
+    await page.waitForLoadState("networkidle");
+    // Wait for the contact form specifically (not the first form in DOM order,
+    // which could be AppointmentForm) — matches the selector pattern from
+    // contact-page.spec.ts; Suspense-deferred forms need this gate.
+    await page.getByRole("form", { name: /contact form/i }).waitFor({ state: "visible", timeout: PAGE_TIMEOUT });
+
+    // Exclude the Turnstile CAPTCHA iframe — third-party widget with its
+    // own a11y surface that CF does not control. cf-evt4 ensures it degrades
+    // gracefully on preview domains; the widget itself is out-of-scope.
+    const results = await new AxeBuilder({ page })
+      .withTags(WCAG_AA_TAGS)
+      .exclude("[id^='cf-chl-widget']")
+      .exclude(".cf-turnstile")
       .analyze();
 
     expect(results.violations).toEqual([]);
