@@ -237,6 +237,61 @@ describe("POST /api/auth/login — email+password in-app auth", () => {
       expect(logWixFailure).toHaveBeenCalledTimes(1);
       consoleSpy.mockRestore();
     });
+
+    // cfw-5kdt: prod repro — submitting "@@" returned 502 because the SDK
+    // stripped the code on rethrow, leaving only a message. The classifier
+    // missed it (no code + no response.status), the throw fell through to
+    // failWith502, and Sentry got a noisy capture for a user typo.
+    // Post-fix the message-regex defense catches it as invalidEmail → 422
+    // and the body carries a stable `code: 'invalid_email'` so clients can
+    // route the user back to the email field without parsing the message.
+    it("returns 422 + code:invalid_email when login throws a message-only invalid-email shape (cfw-5kdt)", async () => {
+      loginFn.mockRejectedValue(new Error("Invalid email address"));
+
+      const { POST } = await import("@/app/api/auth/login/route");
+      const res = await POST(
+        makeReq({ email: "@@", password: "pw" }) as never,
+      );
+      const body = (await res.json()) as { error: string; code?: string };
+
+      expect(res.status).toBe(422);
+      expect(body.code).toBe("invalid_email");
+      // Human-readable error stays present for back-compat with AccountSignIn
+      // / SignUpForm which render `data.error` verbatim today.
+      expect(body.error).toMatch(/email/i);
+      expect(logWixFailure).not.toHaveBeenCalled();
+      expect(cookieStore.has("wix-session")).toBe(false);
+    });
+
+    it("carries code:invalid_password on the password-throw 422 path", async () => {
+      loginFn.mockRejectedValue(
+        Object.assign(new Error("invalid password"), {
+          code: "invalidPassword",
+        }),
+      );
+
+      const { POST } = await import("@/app/api/auth/login/route");
+      const res = await POST(
+        makeReq({ email: "a@b.com", password: "x" }) as never,
+      );
+      const body = (await res.json()) as { error: string; code?: string };
+
+      expect(res.status).toBe(422);
+      expect(body.code).toBe("invalid_password");
+    });
+
+    it("carries code:invalid_input on the generic-400 422 path", async () => {
+      loginFn.mockRejectedValue({ response: { status: 400 } });
+
+      const { POST } = await import("@/app/api/auth/login/route");
+      const res = await POST(
+        makeReq({ email: "a@b.com", password: "pw" }) as never,
+      );
+      const body = (await res.json()) as { error: string; code?: string };
+
+      expect(res.status).toBe(422);
+      expect(body.code).toBe("invalid_input");
+    });
   });
 
   // cfw-fpnu: unverified-account THROW path. Wix's SDK throws (rather than
