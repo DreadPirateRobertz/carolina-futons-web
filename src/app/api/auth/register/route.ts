@@ -16,6 +16,7 @@ import {
   AUTH_INPUT_ERROR_MESSAGES,
   classifyAuthInputError,
 } from "@/lib/auth/sdk-error";
+import { callVelo, VeloRpcError } from "@/lib/wix/velo-client";
 
 export const dynamic = "force-dynamic";
 // cfw-fpnu (root cause, godfrey Vercel-log diag): pin Node.js runtime.
@@ -39,6 +40,65 @@ function failWith502(req: NextRequest, err: unknown, userMessage: string) {
   return NextResponse.json(body, { status: 502 });
 }
 
+// cfw-fpnu finish + cfw-75e: server-side welcome-email trigger.
+//
+// Pre-fix the welcome email fired client-side from SignUpForm.tsx ONLY
+// in the `data.ok && redirectTo` branch (immediate-sign-in success). The
+// `email_verification_required` branch — the common path when Wix has
+// email verification enabled for the site — never fired the welcome
+// trigger, so verified-later users never got the welcome email. That's
+// cfw-75e (blaidd's qa-tour-account-flow-live-2026-05-22.md callout).
+//
+// Firing it server-side from the register route closes that gap and
+// runs alongside the cfw-fpnu finish change below — no client coupling.
+// Errors are swallowed by design: the welcome trigger MUST NOT block
+// the primary register response (matches the /api/email/trigger
+// route's "Non-fatal — email triggers must not block the primary
+// user flow" contract).
+async function fireWelcomeTriggerBestEffort(email: string): Promise<void> {
+  // Same fixture-mode skip as /api/email/trigger — there is no Velo
+  // backend in fixture mode to call.
+  if (process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS === "1") return;
+  try {
+    await callVelo({
+      method: "queueWelcomeEmail",
+      args: [{ type: "welcome", email }],
+    });
+  } catch (err) {
+    if (err instanceof VeloRpcError) {
+      logError(
+        "auth/register",
+        "Velo queueWelcomeEmail failed (non-fatal)",
+        err,
+        { status: err.status, body: err.body },
+      );
+    } else {
+      logError(
+        "auth/register",
+        "queueWelcomeEmail unexpected error (non-fatal)",
+        err,
+      );
+    }
+  }
+}
+
+/**
+ * Build the verify-required JSON response AND fire the welcome trigger
+ * in the same step. Used by every code path that returns
+ * `{state: "email_verification_required"}` so cfw-75e cannot regress
+ * via a future branch that forgets the trigger.
+ *
+ * The trigger fire-and-forgets in the background — we do NOT await it
+ * before returning so the user-visible response stays on the fast path.
+ */
+function respondWithVerifyRequired(email: string): NextResponse {
+  void fireWelcomeTriggerBestEffort(email);
+  return NextResponse.json(
+    { state: "email_verification_required" },
+    { status: 200 },
+  );
+}
+
 // After a successful register, Wix returns a one-time `sessionToken` that we
 // exchange for member tokens. That exchange occasionally fails for transient
 // reasons even when the member row is fully created. Falling back to a regular
@@ -58,18 +118,32 @@ async function exchangeOrLoginFallback(
   try {
     const tokens = await client.auth.getMemberTokensForDirectLogin(sessionToken);
     return { tokens };
-  } catch (err) {
-    await logWixFailure(
-      "auth/register",
-      "getMemberTokensForDirectLogin (post-register, falling back to login)",
-      err,
-    );
+  } catch {
+    // cfw-fpnu finish (godfrey Vercel-log diag 2026-05-23):
+    // getMemberTokensForDirectLogin throwing here is the expected
+    // verify-required-disguised-as-SUCCESS path — Wix's registerV2
+    // sometimes returns LoginState.SUCCESS with a sessionToken that
+    // does NOT exchange because email verification is still pending.
+    // That's a documented user state, not an outage — exactly the
+    // same shape as cfw-ipr's "user typos are not 502s" decision.
+    //
+    // Previously this fired logWixFailure → Sentry capture + exit-128
+    // noise on every successful sign-up against a verification-enabled
+    // site (i.e. ~every register). Removing the capture eliminates the
+    // noise. The login fallback below still differentiates the rare
+    // real-outage case (login also throws) from the routine verify-
+    // required case (login returns FAILURE/EMAIL_VERIFICATION_REQUIRED).
   }
 
   let loginState;
   try {
     loginState = await client.auth.login({ email, password });
   } catch (err) {
+    // This catch is the REAL upstream-failure path — login throwing
+    // means something Wix-side is broken, not the verify-required
+    // case (which returns FAILURE state without throwing on Node
+    // runtime per cfw-fpnu #976.2). Keep the Sentry capture here so
+    // genuine outages still alert.
     await logWixFailure("auth/register", "login fallback threw", err);
     return {
       error:
@@ -85,12 +159,9 @@ async function exchangeOrLoginFallback(
         (loginState as { data: { sessionToken: string } }).data.sessionToken,
       );
       return { tokens };
-    } catch (err) {
-      await logWixFailure(
-        "auth/register",
-        "login-fallback getMemberTokensForDirectLogin",
-        err,
-      );
+    } catch {
+      // Same verify-required-disguised-as-SUCCESS path as above —
+      // suppress Sentry capture (cfw-fpnu finish).
       return { state: "email_verification_required" };
     }
   }
@@ -167,17 +238,22 @@ export async function POST(req: NextRequest) {
     }
 
     if ("state" in result) {
-      return NextResponse.json({ state: result.state }, { status: 200 });
+      // cfw-fpnu finish + cfw-75e: fire the welcome trigger on the
+      // verify-required branch — the server-side fire is independent of
+      // the SignUpForm client-side trigger (which only fires on the
+      // direct-sign-in success branch). See respondWithVerifyRequired
+      // for the contract.
+      return respondWithVerifyRequired(email);
     }
 
     return failWith502(req, result.loggedErr, result.error);
   }
 
   if (state.loginState === LoginState.EMAIL_VERIFICATION_REQUIRED) {
-    return NextResponse.json(
-      { state: "email_verification_required" },
-      { status: 200 },
-    );
+    // cfw-fpnu finish + cfw-75e: same verify-required handling for the
+    // direct EMAIL_VERIFICATION_REQUIRED branch (Wix returned the state
+    // explicitly without the SUCCESS-token round-trip).
+    return respondWithVerifyRequired(email);
   }
 
   if (state.loginState === LoginState.OWNER_APPROVAL_REQUIRED) {
