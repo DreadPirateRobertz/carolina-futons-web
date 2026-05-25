@@ -26,19 +26,25 @@ const STAR_FIELD: ReadonlyArray<{
   delay: `${((i * 0.41) % 3.6).toFixed(2)}s`,
 }));
 
-// Night fireflies — scattered in the lower valley.
+// cf-aqk3: xMidYMax slice + viewBox 1920×400 → 375px mobile shows x=[772.5,
+// 1147.5]. Storytelling elements (moon, sun, fireflies) must sit inside that
+// window. Dawn/dusk horizon orbs at x=460/1460 are atmospheric edge-bleeds
+// (the glow gradient extends inward) — acceptable as "sun below the horizon."
+//
+// Night fireflies — 5 inside [772.5, 1147.5] for mobile; 3 wing fill for
+// desktop richness. Same distribution strategy as MascotFooterDivider stars.
 const FIREFLY_COLOR = "#F5E89A";
 const FIREFLY_POSITIONS: ReadonlyArray<{
   cx: number; cy: number; dur: string; delay: string;
 }> = [
-  { cx: 240,  cy: 320, dur: "2.8s", delay: "0.0s" },
-  { cx: 520,  cy: 330, dur: "3.2s", delay: "1.1s" },
-  { cx: 800,  cy: 315, dur: "2.5s", delay: "0.5s" },
-  { cx: 1040, cy: 325, dur: "3.0s", delay: "1.8s" },
-  { cx: 1320, cy: 318, dur: "2.7s", delay: "0.3s" },
-  { cx: 1600, cy: 328, dur: "3.4s", delay: "1.4s" },
-  { cx: 680,  cy: 335, dur: "2.9s", delay: "2.1s" },
-  { cx: 1160, cy: 332, dur: "3.1s", delay: "0.8s" },
+  { cx: 800,  cy: 315, dur: "2.5s", delay: "0.5s" },  // inside [772.5–1147.5]
+  { cx: 880,  cy: 325, dur: "3.2s", delay: "1.1s" },  // inside
+  { cx: 960,  cy: 320, dur: "2.8s", delay: "0.0s" },  // inside (centre)
+  { cx: 1040, cy: 330, dur: "3.0s", delay: "1.8s" },  // inside
+  { cx: 1100, cy: 318, dur: "2.7s", delay: "0.3s" },  // inside
+  { cx: 240,  cy: 328, dur: "3.4s", delay: "1.4s" },  // outside — desktop left wing
+  { cx: 520,  cy: 322, dur: "2.9s", delay: "2.1s" },  // outside — desktop left wing
+  { cx: 1600, cy: 332, dur: "3.1s", delay: "0.8s" },  // outside — desktop right wing
 ];
 
 const MOON_COLOR = "#FAF2DE";
@@ -189,9 +195,10 @@ export function LivingFooterScene() {
           ))}
         </g>
 
-        {/* ── NIGHT: moon — upper-right sky, prominent ── */}
+        {/* ── NIGHT: moon — upper-right-of-centre sky (cf-aqk3: x=1080 keeps
+             glow edge at 1120, inside the 375px mobile window) ── */}
         <g style={phaseStyle(isNight, mounted)}>
-          <g className="lfs-moon" transform="translate(1460 42)">
+          <g className="lfs-moon" transform="translate(1080 42)">
             <circle r="40"  fill="url(#lfs-moon-glow)" />
             <circle r="13"  fill={MOON_COLOR} opacity="0.92" />
             <circle cx="-4"  cy="-3" r="2.5" fill="#1a2a3a" opacity="0.28" />
@@ -219,9 +226,10 @@ export function LivingFooterScene() {
           <circle cx="460" cy="310" r="13" fill="#FFD060" opacity="0.70" />
         </g>
 
-        {/* ── DAY: sun disc — upper-right sky ── */}
+        {/* ── DAY: sun disc — upper-right-of-centre sky (cf-aqk3: x=1080 keeps
+             glow edge at 1152, inside the 375px mobile window) ── */}
         <g style={phaseStyle(isDay, mounted)}>
-          <g transform="translate(1430 48)">
+          <g transform="translate(1080 48)">
             <circle className="lfs-sun" r="72"  fill="url(#lfs-sun-glow)" />
             <circle className="lfs-sun" r="22"  fill="#FFE040" opacity="0.90" />
           </g>
