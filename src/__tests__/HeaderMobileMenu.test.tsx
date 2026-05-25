@@ -167,7 +167,7 @@ describe("HeaderMobileMenu", () => {
       ["Murphy Cabinet Beds", "/shop/murphy-cabinet-beds"],
       ["Platform Beds", "/shop/platform-beds"],
       ["Mattresses", "/shop/mattresses"],
-      ["Sale", "/shop/mattresses-sale"],
+      ["Sale", "/shop/sale"],
     ] as const;
     expected.forEach(([label, href]) => {
       expect(screen.getByRole("link", { name: label })).toHaveAttribute(

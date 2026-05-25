@@ -109,7 +109,7 @@ describe("Header (cf-3qt.1 Phase 1)", () => {
       ["Murphy Cabinet Beds", "/shop/murphy-cabinet-beds"],
       ["Platform Beds", "/shop/platform-beds"],
       ["Mattresses", "/shop/mattresses"],
-      ["Sale", "/shop/mattresses-sale"],
+      ["Sale", "/shop/sale"],
     ] as const;
     expected.forEach(([label, href]) => {
       // Use getAllByRole because links exist in both desktop nav and mobile drawer
