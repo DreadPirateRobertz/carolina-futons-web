@@ -30,8 +30,8 @@ export function CartDrawer() {
     isOpen,
     isCartPending,
     setOpen,
-    removeLine,
-    setQuantity,
+    removeLineAndPersist,
+    setQuantityAndPersist,
   } = useCart();
 
   return (
@@ -146,11 +146,22 @@ export function CartDrawer() {
                           lineId={line.id}
                           productName={line.productName}
                           quantity={line.quantity}
-                          onChange={(q) => setQuantity(line.id, q)}
+                          // cfw-447e: persist qty change to Wix so a reload
+                          // doesn't snap back to the prior server qty.
+                          // Provider owns rollback + logging.
+                          onChange={(q) => {
+                            void setQuantityAndPersist(line.id, q);
+                          }}
                         />
                         <button
                           type="button"
-                          onClick={() => removeLine(line.id)}
+                          // cf-ei7c: persist to Wix so the removal survives
+                          // a page reload (CartHydrator would otherwise pull
+                          // the un-removed server cart back in). Provider
+                          // owns the rollback + logging.
+                          onClick={() => {
+                            void removeLineAndPersist(line.id);
+                          }}
                           aria-label={`Remove ${line.productName} from cart`}
                           className="text-sm text-cf-espresso/70 underline-offset-4 hover:text-cf-error hover:underline focus-visible:outline-none focus-visible:text-cf-error focus-visible:underline"
                         >
