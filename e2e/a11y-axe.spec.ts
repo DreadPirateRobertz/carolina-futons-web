@@ -49,6 +49,8 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+const PAGE_TIMEOUT = 15_000;
+
 // WCAG 2.1 AA is the project's a11y target per cf-7tkf audit. The four tags
 // cover the legal/policy baseline (2.0 A+AA) plus the 2.1 additions
 // (orientation, status messages, etc.). axe maps each rule to one or more
