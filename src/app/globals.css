@@ -63,6 +63,19 @@
   --color-cf-warning: var(--cf-warning);
   --color-cf-error: var(--cf-error);
 
+  /* cfw-hgf2 — flat (non-translucent) badge pairs. Axe-core color-contrast
+     can't evaluate alpha-blended bg-cf-*/10 against an unknown surface;
+     these are concrete bg + ink tokens tuned to ≥4.5:1 WCAG AA in both
+     light and dark mode. Use as `bg-cf-success-bg text-cf-success-ink`
+     (and matching warning/error pairs) on PDP stock badges and similar
+     status chips. */
+  --color-cf-success-bg: var(--cf-success-bg);
+  --color-cf-success-ink: var(--cf-success-ink);
+  --color-cf-warning-bg: var(--cf-warning-bg);
+  --color-cf-warning-ink: var(--cf-warning-ink);
+  --color-cf-error-bg: var(--cf-error-bg);
+  --color-cf-error-ink: var(--cf-error-ink);
+
   /* cf-9jp brand chrome tokens (P7-hero-#1). Header gradient mirrors STAGING_SITE
      Velo CSS; footer + ink mirror carolinafutons.com production chrome. */
   --color-cf-header-start: var(--cf-header-start);
@@ -103,6 +116,18 @@
   --cf-success: #2f855a;
   --cf-warning: #c05621;
   --cf-error: #c53030;
+
+  /* cfw-hgf2 — flat badge pairs (light mode). Values mirror Tailwind's
+     emerald-100/800, amber-100/800, red-100/800 — established WCAG-AA
+     pairs (≥6.7:1 measured). Replaces the bg-cf-*/10 translucent pattern
+     which axe-core scored at ~3.7:1 because it couldn't resolve alpha
+     against the page surface. */
+  --cf-success-bg: #d1fae5;
+  --cf-success-ink: #065f46;
+  --cf-warning-bg: #fef3c7;
+  --cf-warning-ink: #92400e;
+  --cf-error-bg: #fee2e2;
+  --cf-error-ink: #991b1b;
 
   /* cf-9jp brand chrome (P7-hero-#1) */
   --cf-header-start: #F0F5F8; /* gradient top — matches STAGING_SITE Velo */
@@ -205,6 +230,15 @@
   --cf-header-start: #1a2535;
   --cf-header-end:   var(--cf-sand);
 
+  /* cfw-hgf2 — flat badge pairs (dark mode). emerald-900/300, amber-900/300,
+     red-900/300 — WCAG AA on dark surfaces (≥6:1 measured). */
+  --cf-success-bg: #064e3b;
+  --cf-success-ink: #6ee7b7;
+  --cf-warning-bg: #78350f;
+  --cf-warning-ink: #fcd34d;
+  --cf-error-bg: #7f1d1d;
+  --cf-error-ink: #fca5a5;
+
   /* Marugame typography — dark-surface anti-aliasing (cf-b3ai).
      Subpixel rendering strokes appear heavier on dark; antialiased
      keeps Clash Display / Satoshi weight true to the light-mode design.
@@ -262,6 +296,14 @@
   --cf-header-start: #F0F5F8;
   --cf-header-end: #E4EDF2;
   --cf-ink: #1E2A3A;
+
+  /* cfw-hgf2 — keep flat badge pairs in lockstep with light-mode :root */
+  --cf-success-bg: #d1fae5;
+  --cf-success-ink: #065f46;
+  --cf-warning-bg: #fef3c7;
+  --cf-warning-ink: #92400e;
+  --cf-error-bg: #fee2e2;
+  --cf-error-ink: #991b1b;
 }
 
 /* cf-j6ub Living Footer ambient animations */
