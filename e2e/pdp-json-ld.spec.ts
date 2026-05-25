@@ -59,8 +59,8 @@ test.describe("Kingston PDP — Product JSON-LD", () => {
     const schema = JSON.parse((await script.textContent()) ?? "{}");
     expect(typeof schema.sku).toBe("string");
     expect((schema.sku as string).trim().length).toBeGreaterThan(0);
-    expect(schema.brand?.["@type"]).toBe("Brand");
     expect(schema.brand).toBeDefined();
+    expect(schema.brand?.["@type"]).toBe("Brand");
     expect(typeof schema.brand?.name).toBe("string");
     expect((schema.brand.name as string).trim().length).toBeGreaterThan(0);
   });
