@@ -21,6 +21,7 @@ import { PdpFabricSwatches } from "@/components/product/PdpFabricSwatches";
 import { PdpInStoreOnlyCta } from "@/components/product/PdpInStoreOnlyCta";
 import { PdpWhiteGlove } from "@/components/product/PdpWhiteGlove";
 import { PdpWishlistButton } from "@/components/product/PdpWishlistButton";
+import { PdpTrustSignals } from "@/components/product/PdpTrustSignals";
 import { VariantPicker } from "@/components/product/VariantPicker";
 
 // cf-u67q: pull below-the-fold PDP affordances behind next/dynamic so they
@@ -272,10 +273,10 @@ export function PdpInteractive({
             decoding="async"
             // cfw-l0m: contain not cover — match PdpGallery main image and
             // show the whole product at the no-gallery fallback path too.
-            className="aspect-square w-full rounded-lg object-contain"
+            className="aspect-square w-full max-h-[80vw] sm:max-h-none rounded-lg object-contain"
           />
         ) : (
-          <div className="aspect-square w-full rounded-lg bg-cf-sand" />
+          <div className="aspect-square w-full max-h-[80vw] sm:max-h-none rounded-lg bg-cf-sand" />
         )}
       </div>
       <div data-slot="pdp-details" className="lg:col-span-5 space-y-6">
@@ -360,6 +361,7 @@ export function PdpInteractive({
               />
             </div>
             <AddToCompareButton slug={productSlug} />
+            <PdpTrustSignals />
             <PdpWhiteGlove
               unitPriceCents={whiteGlovePriceCents ?? fallbackPriceCents}
             />
