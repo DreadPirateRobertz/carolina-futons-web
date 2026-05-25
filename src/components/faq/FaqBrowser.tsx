@@ -61,9 +61,9 @@ function slugify(input: string): string {
 export function FaqBrowser({ groups }: FaqBrowserProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>(ALL_LABEL);
-  // cf-c4lh0.10: native details/summary toggle is unreliable in Chromium when
-  // the disclosure marker is hidden via CSS. Track open state explicitly so
-  // Playwright (and other programmatic click environments) see the attribute.
+  // cf-c4lh0.10: CDP synthetic mouse events bypass the native <details> toggle
+  // handler in Chromium when summary::marker is removed via CSS (list-none +
+  // marker:hidden). React-controlled open state is the standard workaround.
   const [openItems, setOpenItems] = useState<Set<string>>(new Set());
   const searchId = useId();
 
@@ -147,7 +147,8 @@ export function FaqBrowser({ groups }: FaqBrowserProps) {
               {/* space-y-3: 12px between collapsed disclosures (was 8px). */}
               <ul className="space-y-3">
                 {group.items.map((item, i) => {
-                  const itemKey = `${group.category}-${i}`;
+                  // Use question text (not index) so open state survives search re-filtering.
+                  const itemKey = `${group.category}-${item.question}`;
                   const isOpen = openItems.has(itemKey);
                   return (
                     <li key={`${group.category}-${i}-${item.question}`}>
