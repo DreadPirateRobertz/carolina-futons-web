@@ -49,12 +49,12 @@ export const MEGA_MENU_DATA: Readonly<Record<string, MegaMenuPanel>> = {
       { label: "Buying Guide", href: "/guides" },
     ],
   },
-  "/shop/mattresses-sale": {
+  "/shop/sale": {
     image:
       "https://static.wixstatic.com/media/e04e89_9a21133f83c3412ebe88d2f232c56cf9~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
-    imageAlt: "Mattresses on sale",
+    imageAlt: "Sale — futons, beds, and mattresses",
     subLinks: [
-      { label: "All Sale Items", href: "/spring-sale" },
+      { label: "All Sale Items", href: "/shop/sale" },
       { label: "Mattresses on Sale", href: "/shop/mattresses-sale" },
     ],
   },

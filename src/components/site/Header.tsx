@@ -29,7 +29,7 @@ const PRIMARY_NAV = [
   { label: "Murphy Cabinet Beds", href: "/shop/murphy-cabinet-beds" },
   { label: "Platform Beds", href: "/shop/platform-beds" },
   { label: "Mattresses", href: "/shop/mattresses" },
-  { label: "Sale", href: "/shop/mattresses-sale" },
+  { label: "Sale", href: "/shop/sale" },
 ] as const;
 
 const SUB_NAV = [
