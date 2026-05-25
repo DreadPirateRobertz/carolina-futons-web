@@ -35,7 +35,7 @@
 
 ### ✅ SEO 69 — RESOLVED: Vercel preview platform noindex (expected behavior)
 
-**Root cause diagnosed (cf-32me, 2026-05-25):** Vercel automatically adds `x-robots-tag: noindex` to all non-production preview deployments to prevent them from being indexed by search engines. This header causes Lighthouse's `is-crawlable` audit to fail, which alone accounts for the entire 31-point penalty (weight 4.04 out of ~14 total weighted points).
+**Root cause diagnosed (cf-32me, 2026-05-25):** Vercel automatically adds `x-robots-tag: noindex` to all non-production preview deployments to prevent them from being indexed by search engines. This header causes Lighthouse's `is-crawlable` audit to fail, which alone accounts for the entire 31-point penalty (weight 4.04 out of 13.04 total weighted points: 4.04 + 9×1.00).
 
 **Full Lighthouse SEO audit results** (run against `/` on the preview URL):
 
@@ -106,4 +106,4 @@ To complete the baseline with Performance scores, run `npx lighthouse <url> --on
 
 - **No remaining blockers from this audit.** SEO 69 was diagnosed as Vercel preview `x-robots-tag: noindex` (expected, platform-level — see cf-32me). All other metrics are healthy.
 - **Do not block cutover on:** SEO score on preview URL, Accessibility (96–97), CLS (0.00), LCP lab values (all excellent).
-- **Post-cutover:** Re-run this audit against `carolinafutons.com` to capture CrUX-eligible field data, real throttled Performance scores, and confirm SEO score ≥ 80 without the preview noindex header.
+- **Post-cutover:** Re-run this audit against `carolinafutons.com` to capture CrUX-eligible field data, real throttled Performance scores, and confirm SEO score ≥ 92 without the preview noindex header.
