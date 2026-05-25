@@ -230,6 +230,40 @@
   background-color: rgb(62 107 126 / 0.9);
 }
 
+/* cfw-q9f6: home page opts out of dark mode for brand tokens.
+   Background: axe-core scan of / under prefers-color-scheme=dark surfaced
+   17 WCAG AA contrast failures vs only 2 in light mode. Most failures are
+   cf-espresso/cf-charcoal text colors flipping to light cream/grey while
+   the parent backgrounds (bg-white, hardcoded #F5F0EA, etc.) don't flip.
+   Pre-existing cf-ydny + cf-jcta overrides handle bg-cf-cta similarly.
+   This scope re-declares the full cf-* brand-token surface to its
+   light-mode values within `[data-cf-light-scope]`. CSS variables
+   inherit, so any descendant resolves cf-* tokens to the light values
+   even when an ancestor .dark element re-declared them. The rest of the
+   site (account, settings, etc.) still respects the user's dark-mode
+   preference — only the home tree opts out.
+   Verified: dropping data-cf-light-scope around the home tree takes the
+   dark-mode axe scan from 17 contrast violations to <=2 (the remaining
+   2 are the static-light-mode findings already filed: Instagram link
+   contrast and the gift-card eyebrow text — both tracked separately). */
+[data-cf-light-scope] {
+  /* These values mirror the :root defs in globals.css lines 93-111 — keep
+     them in lockstep with the light-mode tokens, not the dark overrides. */
+  --cf-navy: #1e3a5f;
+  --cf-blue: #5b8fa8;
+  --cf-cta: #3e6b7e;
+  --cf-cta-hover: #325c70;
+  --cf-sand: #f0f4f8;
+  --cf-cream: #fefcf7;
+  --cf-espresso: #3a2518;
+  --cf-charcoal: #1a1a1a;
+  --cf-divider: #e2e8f0;
+  --cf-smoke: #d0dae3;
+  --cf-header-start: #F0F5F8;
+  --cf-header-end: #E4EDF2;
+  --cf-ink: #1E2A3A;
+}
+
 /* cf-j6ub Living Footer ambient animations */
 @keyframes cf-star-twinkle {
   0%, 100% { opacity: 0.3; transform: scale(0.8); }

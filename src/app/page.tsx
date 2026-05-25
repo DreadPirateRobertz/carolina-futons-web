@@ -123,7 +123,15 @@ export default async function HomePage() {
   });
 
   return (
-    <>
+    // cfw-q9f6: scope the home tree to light-mode brand tokens regardless
+    // of the user's prefers-color-scheme / .dark class on <html>. Marketing
+    // pages aren't designed for dark mode — components use hardcoded light
+    // surface colors (bg-[#F5F0EA] etc.) that don't flip, so dark mode
+    // produces 17 WCAG AA contrast failures (most prominently cf-espresso
+    // text on light bgs). The opt-out preserves the user's preference on
+    // every other route. CSS rule: globals.css :selector
+    // [data-cf-light-scope] re-declares cf-* tokens to light values.
+    <div data-cf-light-scope="">
       <EmailCapturePopup />
 
       {/* ── Featured collections grid — v9 dark photo cards ── */}
@@ -212,7 +220,7 @@ export default async function HomePage() {
       >
         <EasterEggBear />
       </div>
-    </>
+    </div>
   );
 }
 
