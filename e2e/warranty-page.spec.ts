@@ -35,11 +35,14 @@ test.describe("/warranty page — smoke", () => {
     page,
   }) => {
     await page.goto("/warranty", { timeout: PAGE_TIMEOUT });
-    await expect(
-      page.getByRole("heading", { name: /common warranty questions/i }),
-    ).toBeVisible({ timeout: PAGE_TIMEOUT });
-    // FAQs render as <dl> term/definition pairs
-    const terms = page.locator("dt");
+    const faqHeading = page.getByRole("heading", {
+      name: /common warranty questions/i,
+    });
+    await expect(faqHeading).toBeVisible({ timeout: PAGE_TIMEOUT });
+    // FAQs render as <dl> term/definition pairs — scope to the section that
+    // follows the heading so page-global <dt> elements (nav, footer) don't
+    // inflate the count.
+    const terms = faqHeading.locator("~ dl dt");
     const count = await terms.count();
     expect(count).toBeGreaterThanOrEqual(3);
   });
