@@ -119,15 +119,16 @@ describe("Header (cf-3qt.1 Phase 1)", () => {
     const expected = [
       // cfw-3ty: hamburger label changed per Brenda's PDF; mobile drawer is
       // what RTL queries see (desktop nav is rendered as buttons, not links).
-      ["Futon Frames", "/shop/futon-frames"],
-      ["Murphy Cabinet Beds", "/shop/murphy-cabinet-beds"],
+      ["Futons", "/shop/futon-frames"],
+      ["Murphy Beds", "/shop/murphy-cabinet-beds"],
       ["Platform Beds", "/shop/platform-beds"],
       ["Mattresses", "/shop/mattresses"],
       ["Sale", "/shop/sale"],
     ] as const;
     expected.forEach(([label, href]) => {
-      // Use getAllByRole because links exist in both desktop nav and mobile drawer
-      const links = screen.getAllByRole("link", { name: label });
+      // { hidden: true } because the mobile drawer links are aria-hidden when
+      // the drawer is closed; desktop nav uses <button> not <a> for these.
+      const links = screen.getAllByRole("link", { name: label, hidden: true });
       expect(links.length).toBeGreaterThanOrEqual(1);
       expect(links[0]).toHaveAttribute("href", href);
     });

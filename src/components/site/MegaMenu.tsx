@@ -7,7 +7,7 @@
 //     at the panel. When expanded, focus can Tab into the panel (sub-links +
 //     featured image are tabbable). Escape closes from anywhere inside.
 //   - The panel is role="region" with an aria-label matching the trigger text,
-//     so screen readers announce "Futon Frames region" when it opens.
+//     so screen readers announce "Futons region" when it opens.
 //   - Mouse: panel opens on mouseenter trigger, closes on mouseleave of the
 //     entire group (trigger + panel together).
 //   - Keyboard: Enter/Space on trigger opens; Tab forward eventually leaves
