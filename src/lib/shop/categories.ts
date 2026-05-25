@@ -110,6 +110,16 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
       "Murphy cabinet beds that fold a queen-sized bed away without wall hardware — solid hardwood cabinetry in white, vintage, and brown finishes. Free NC delivery.",
     collectionSlug: "murphy-cabinet-beds",
     image: "https://static.wixstatic.com/media/e04e89_818d75df410a41e1a0721207333bc93d~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
+    // cf-lrm9: Murphy cabinet beds split by cabinet shape. "Cube" catches the
+    // compact cube-footprint line (Cube Murphy Cabinet Bed, etc.); "Express"
+    // catches the slimmer Murphy Cabinet Express. nameContains is a
+    // case-insensitive product-name substring — unknown slugs fall through
+    // to all-products so a mismatch degrades gracefully rather than 0-results.
+    subcategories: [
+      { slug: "cube-style", name: "Cube", nameContains: "Cube" },
+      { slug: "express-style", name: "Express", nameContains: "Express" },
+      { slug: "grand-cabinet", name: "Grand", nameContains: "Grand" },
+    ],
   },
   {
     slug: "platform-beds",
@@ -118,6 +128,16 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
       "Low-profile solid-wood platform beds in twin, full, queen, and king. Handcrafted hardwood with slat support — no boxspring needed. 15-year warranty.",
     collectionSlug: "platform-beds",
     image: "https://static.wixstatic.com/media/e04e89_b9d4cf76a1a84bf5bb4821edc53f6df2~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
+    // cf-lrm9: Platform beds split by style. QA audit 2026-05-23 (morgott)
+    // found the collection mixes traditional hardwood platform beds (names
+    // contain "Platform") with log-style beds cross-listed from the log/rustic
+    // line (names contain "Log" — denali, mountainaire, northern-exposure,
+    // wilderness, charleston). Two chips surface that distinction without
+    // requiring a Wix CMS taxonomy field.
+    subcategories: [
+      { slug: "hardwood-platform", name: "Hardwood", nameContains: "Platform" },
+      { slug: "log-style", name: "Log Style", nameContains: "Log" },
+    ],
   },
   {
     slug: "mattresses",

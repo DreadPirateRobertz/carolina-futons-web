@@ -107,6 +107,82 @@ describe("SHOP_CATEGORIES manifest", () => {
   });
 });
 
+// cf-lrm9: sub-category chip parity — murphy-cabinet-beds + platform-beds
+// must now expose subcategories matching the futon-frames pattern.
+describe("cf-lrm9: subcategory parity", () => {
+  const find = (slug: string) => SHOP_CATEGORIES.find((c) => c.slug === slug)!;
+
+  describe("futon-frames subcategories (baseline)", () => {
+    it("has at least 2 subcategories", () => {
+      expect(find("futon-frames").subcategories?.length).toBeGreaterThanOrEqual(2);
+    });
+    it("each subcategory has non-empty slug, name, nameContains", () => {
+      for (const sub of find("futon-frames").subcategories ?? []) {
+        expect(sub.slug.length).toBeGreaterThan(0);
+        expect(sub.name.trim().length).toBeGreaterThan(0);
+        expect(sub.nameContains.trim().length).toBeGreaterThan(0);
+      }
+    });
+  });
+
+  describe("murphy-cabinet-beds subcategories (cf-lrm9)", () => {
+    it("has at least 1 subcategory", () => {
+      expect(find("murphy-cabinet-beds").subcategories?.length).toBeGreaterThanOrEqual(1);
+    });
+    it("each subcategory has non-empty slug, name, nameContains", () => {
+      for (const sub of find("murphy-cabinet-beds").subcategories ?? []) {
+        expect(sub.slug.length).toBeGreaterThan(0);
+        expect(sub.name.trim().length).toBeGreaterThan(0);
+        expect(sub.nameContains.trim().length).toBeGreaterThan(0);
+      }
+    });
+    it("subcategory slugs are kebab-case", () => {
+      for (const sub of find("murphy-cabinet-beds").subcategories ?? []) {
+        expect(sub.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      }
+    });
+    it("subcategory slugs are unique within the category", () => {
+      const subs = find("murphy-cabinet-beds").subcategories ?? [];
+      const slugs = subs.map((s) => s.slug);
+      expect(new Set(slugs).size).toBe(slugs.length);
+    });
+  });
+
+  describe("platform-beds subcategories (cf-lrm9)", () => {
+    it("has at least 1 subcategory", () => {
+      expect(find("platform-beds").subcategories?.length).toBeGreaterThanOrEqual(1);
+    });
+    it("each subcategory has non-empty slug, name, nameContains", () => {
+      for (const sub of find("platform-beds").subcategories ?? []) {
+        expect(sub.slug.length).toBeGreaterThan(0);
+        expect(sub.name.trim().length).toBeGreaterThan(0);
+        expect(sub.nameContains.trim().length).toBeGreaterThan(0);
+      }
+    });
+    it("subcategory slugs are kebab-case", () => {
+      for (const sub of find("platform-beds").subcategories ?? []) {
+        expect(sub.slug).toMatch(/^[a-z0-9]+(-[a-z0-9]+)*$/);
+      }
+    });
+    it("subcategory slugs are unique within the category", () => {
+      const subs = find("platform-beds").subcategories ?? [];
+      const slugs = subs.map((s) => s.slug);
+      expect(new Set(slugs).size).toBe(slugs.length);
+    });
+  });
+
+  it("categories with subcategories — each subcategory nameContains is non-empty (guards against a blank filter matching all products)", () => {
+    for (const cat of SHOP_CATEGORIES) {
+      for (const sub of cat.subcategories ?? []) {
+        expect(
+          sub.nameContains.trim().length,
+          `${cat.slug}/${sub.slug} nameContains is blank — would match all products`,
+        ).toBeGreaterThan(0);
+      }
+    }
+  });
+});
+
 describe("findCategory", () => {
   it("returns the matching category for a known slug", () => {
     const cat = findCategory("futon-frames");
