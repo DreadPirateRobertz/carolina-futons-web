@@ -61,6 +61,10 @@ function slugify(input: string): string {
 export function FaqBrowser({ groups }: FaqBrowserProps) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>(ALL_LABEL);
+  // cf-c4lh0.10: native details/summary toggle is unreliable in Chromium when
+  // the disclosure marker is hidden via CSS. Track open state explicitly so
+  // Playwright (and other programmatic click environments) see the attribute.
+  const [openItems, setOpenItems] = useState<Set<string>>(new Set());
   const searchId = useId();
 
   const filtered = useMemo<FaqGroup[]>(() => {
@@ -142,27 +146,45 @@ export function FaqBrowser({ groups }: FaqBrowserProps) {
               </h2>
               {/* space-y-3: 12px between collapsed disclosures (was 8px). */}
               <ul className="space-y-3">
-                {group.items.map((item, i) => (
-                  <li key={`${group.category}-${i}-${item.question}`}>
-                    <details className="group rounded-md border border-cf-divider bg-white dark:bg-cf-cream dark:border-cf-ink/30 px-4 py-3 transition-colors open:border-cf-cta/40 open:bg-cf-cream">
-                      <summary className="cursor-pointer list-none text-base font-medium text-cf-ink marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2">
-                        <span className="flex items-center justify-between gap-3">
-                          <span>{item.question}</span>
-                          <span
-                            aria-hidden="true"
-                            className="shrink-0 text-cf-muted transition-transform group-open:rotate-45"
-                          >
-                            +
+                {group.items.map((item, i) => {
+                  const itemKey = `${group.category}-${i}`;
+                  const isOpen = openItems.has(itemKey);
+                  return (
+                    <li key={`${group.category}-${i}-${item.question}`}>
+                      <details
+                        open={isOpen}
+                        className="group rounded-md border border-cf-divider bg-white dark:bg-cf-cream dark:border-cf-ink/30 px-4 py-3 transition-colors open:border-cf-cta/40 open:bg-cf-cream"
+                      >
+                        <summary
+                          className="cursor-pointer list-none text-base font-medium text-cf-ink marker:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            setOpenItems((prev) => {
+                              const next = new Set(prev);
+                              if (next.has(itemKey)) next.delete(itemKey);
+                              else next.add(itemKey);
+                              return next;
+                            });
+                          }}
+                        >
+                          <span className="flex items-center justify-between gap-3">
+                            <span>{item.question}</span>
+                            <span
+                              aria-hidden="true"
+                              className="shrink-0 text-cf-muted transition-transform group-open:rotate-45"
+                            >
+                              +
+                            </span>
                           </span>
-                        </span>
-                      </summary>
-                      {/* mt-4 separates the answer from the summary line. */}
-                      <p className="mt-4 text-base leading-relaxed text-cf-charcoal/85">
-                        {item.answer}
-                      </p>
-                    </details>
-                  </li>
-                ))}
+                        </summary>
+                        {/* mt-4 separates the answer from the summary line. */}
+                        <p className="mt-4 text-base leading-relaxed text-cf-charcoal/85">
+                          {item.answer}
+                        </p>
+                      </details>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ))}
