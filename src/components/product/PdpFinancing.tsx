@@ -172,7 +172,7 @@ function FinancingModal({
             <p className="text-sm text-cf-espresso/70 mt-1">
               4 interest-free payments of {fmt(installment)} with Afterpay
             </p>
-            <ul className="mt-2 space-y-1 text-xs text-cf-espresso/60">
+            <ul className="mt-2 space-y-1 text-xs text-cf-muted">
               {afterpaySchedule.map(({ label, amount }) => (
                 <li key={label}>
                   {label}: {fmt(amount)}
@@ -195,7 +195,7 @@ function FinancingModal({
                 <p className="text-sm text-cf-espresso/70">
                   {fmt(mo)}/mo · 0% APR
                 </p>
-                <p className="text-xs text-cf-espresso/50 mt-1">
+                <p className="text-xs text-cf-muted mt-1">
                   Total: {fmt(priceDollars)}
                 </p>
               </div>
@@ -203,7 +203,7 @@ function FinancingModal({
           })}
         </div>
 
-        <p className="mt-4 text-xs text-cf-espresso/50">
+        <p className="mt-4 text-xs text-cf-muted">
           Financing subject to approval. Subject to change without notice.
         </p>
       </div>

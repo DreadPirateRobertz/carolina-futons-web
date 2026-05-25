@@ -58,6 +58,7 @@ export function AppDownloadBanner() {
     <div
       role="region"
       aria-label="App download promotion"
+      data-cf-light-scope=""
       className="md:hidden flex items-center gap-3 px-4 py-3 text-cf-espresso"
       style={{ backgroundColor: "#E8D5B7" }}
     >
@@ -87,7 +88,7 @@ export function AppDownloadBanner() {
         type="button"
         aria-label="Dismiss app download banner"
         onClick={dismiss}
-        className="ml-1 shrink-0 rounded p-1 text-cf-espresso/60 hover:bg-black/10 hover:text-cf-espresso focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-espresso"
+        className="ml-1 shrink-0 rounded p-1 text-cf-muted hover:bg-black/10 hover:text-cf-espresso focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-espresso"
       >
         <svg
           width="14"

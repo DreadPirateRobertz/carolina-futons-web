@@ -64,7 +64,7 @@ export function PhotoSubmitForm({ defaultProductSlug }: { defaultProductSlug?: s
           placeholder="https://i.imgur.com/yourphoto.jpg"
           maxLength={2000}
         />
-        <p className="mt-1 text-xs text-cf-espresso/60">
+        <p className="mt-1 text-xs text-cf-muted">
           Upload your photo to Imgur, Google Photos, or similar, then paste the direct link here.
         </p>
       </div>
@@ -98,7 +98,7 @@ export function PhotoSubmitForm({ defaultProductSlug }: { defaultProductSlug?: s
           maxLength={100}
           defaultValue={defaultProductSlug}
         />
-        <p className="mt-1 text-xs text-cf-espresso/60">
+        <p className="mt-1 text-xs text-cf-muted">
           The product slug from the URL, e.g. <code>asheville-futon-frame</code>.
           {defaultProductSlug ? " Pre-filled from the product page you came from." : ""}
         </p>

@@ -200,7 +200,7 @@ function OptionGroup({
       >
         <span>{name}</span>
         {selectedValue ? (
-          <span className="text-cf-espresso/60">: {selectedValue}</span>
+          <span className="text-cf-muted">: {selectedValue}</span>
         ) : null}
       </div>
       <div

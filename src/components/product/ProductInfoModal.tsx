@@ -52,7 +52,7 @@ function CareGuideContent({ guide }: { guide: CareGuide }) {
   return (
     <div className="divide-y divide-cf-divider" data-slot="care-guide-content">
       {guide.material !== "unknown" && (
-        <p className="py-4 text-xs font-semibold uppercase tracking-wide text-cf-espresso/60 capitalize">
+        <p className="py-4 text-xs font-semibold uppercase tracking-wide text-cf-muted capitalize">
           {guide.material} Care
         </p>
       )}

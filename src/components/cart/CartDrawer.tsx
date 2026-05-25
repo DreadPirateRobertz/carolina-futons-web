@@ -58,7 +58,7 @@ export function CartDrawer() {
             <Dialog.Title className="font-heading text-xl font-semibold text-cf-espresso">
               Your cart
               {itemCount > 0 ? (
-                <span className="ml-2 text-sm font-normal text-cf-espresso/60">
+                <span className="ml-2 text-sm font-normal text-cf-muted">
                   {" "}({itemCount} {itemCount === 1 ? "item" : "items"})
                 </span>
               ) : null}
@@ -129,7 +129,7 @@ export function CartDrawer() {
                             </span>
                           )}
                           {line.variantLabel ? (
-                            <p className="truncate text-sm text-cf-espresso/60">
+                            <p className="truncate text-sm text-cf-muted">
                               {line.variantLabel}
                             </p>
                           ) : null}
@@ -220,7 +220,7 @@ export function CartDrawer() {
                     {formatCents(totalCents)}
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-cf-espresso/60">
+                <p className="mt-1 text-xs text-cf-muted">
                   Shipping and taxes calculated at checkout.
                 </p>
                 {/* Plain <a> — not <Link> — so the browser makes a full
@@ -297,7 +297,7 @@ function EmptyCart({ onClose }: { onClose: () => void }) {
         <p className="font-heading text-lg font-semibold text-cf-espresso">
           Your cart is empty
         </p>
-        <p className="text-sm text-cf-espresso/60">
+        <p className="text-sm text-cf-muted">
           Add a futon, mattress, or frame to get started.
         </p>
       </div>

@@ -45,7 +45,7 @@ export default async function GallerySubmitPage({
         <header className="space-y-3">
           <Link
             href="/community-gallery"
-            className="inline-flex items-center gap-1 text-sm text-cf-espresso/60 hover:text-cf-espresso"
+            className="inline-flex items-center gap-1 text-sm text-cf-muted hover:text-cf-espresso"
           >
             <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2} aria-hidden>
               <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />

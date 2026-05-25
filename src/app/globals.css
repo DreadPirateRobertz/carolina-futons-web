@@ -82,6 +82,10 @@
   --color-cf-header-end: var(--cf-header-end);
   --color-cf-footer-bg: var(--cf-footer-bg);
   --color-cf-ink: var(--cf-ink);
+  /* cf-c4lh0.5: muted text token — WCAG AA ≥4.5:1 on bg-background (#eff5f8).
+     Use instead of text-cf-espresso/60 or text-cf-ink/60 (opacity-based muted
+     text) which axe-core flags as 3.9:1. #6e5c50 = 5.56:1 on #eff5f8. */
+  --color-cf-muted: var(--cf-muted);
 
   /* Chrome height tokens (cf-3qt.1 — header 213px / footer 108px live-site-measured) */
   --height-cf-header: var(--cf-header-total);
@@ -134,6 +138,7 @@
   --cf-header-end: #E4EDF2;   /* gradient bottom */
   --cf-footer-bg: #1E2A3A;    /* dark navy — matches carolinafutons.com */
   --cf-ink: #1E2A3A;          /* dark navy primary text */
+  --cf-muted: #6e5c50;       /* warm muted secondary text — WCAG AA 5.56:1 on cf-sand/bg-background */
 
   /* Chrome pixel specs. cfw-3t9 (cfw-y2i §7): announcement trimmed 60→44 so
      the home above-the-fold doesn't open with 540px of chrome before content. */
@@ -218,6 +223,7 @@
      light-on-dark, intended to meet WCAG AA (≥4.5:1) for body text
      and 3:1 for interactive elements against the dark background. */
   --cf-ink:      #e8eef4;   /* primary text on dark — off-white blue-gray */
+  --cf-muted:    #c8ad9a;   /* warm muted text on dark — WCAG AA ≥4.5:1 on dark cf-sand (#1e2a3a) */
   --cf-charcoal: #e2eaf0;   /* body text on dark */
   --cf-espresso: #f0e4d4;   /* heading accent on dark — warm off-white */
   --cf-navy:     #7ab0c8;   /* outline button / accent on dark */
@@ -296,6 +302,7 @@
   --cf-header-start: #F0F5F8;
   --cf-header-end: #E4EDF2;
   --cf-ink: #1E2A3A;
+  --cf-muted: #6e5c50;
 
   /* cfw-hgf2 — keep flat badge pairs in lockstep with light-mode :root */
   --cf-success-bg: #d1fae5;

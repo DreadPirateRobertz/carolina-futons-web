@@ -6,7 +6,7 @@ export function HomeQuizCta() {
       <div className="mx-auto w-full max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col items-center gap-6 text-center sm:flex-row sm:items-center sm:justify-between sm:text-left">
           <div className="max-w-xl">
-            <p className="text-xs font-semibold uppercase tracking-widest text-cf-espresso/60">
+            <p className="text-xs font-semibold uppercase tracking-widest text-cf-muted">
               Not sure where to start?
             </p>
             <h2 className="mt-2 font-heading text-2xl font-bold text-cf-espresso sm:text-3xl">
