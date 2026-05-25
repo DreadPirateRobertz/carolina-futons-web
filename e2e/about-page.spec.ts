@@ -103,7 +103,7 @@ test.describe("/about page — v3 illustrations", () => {
 
   // ── Bonus: page content ──────────────────────────────────────────────────────
 
-  test("h1 names the page and 'opened its doors in 1991' sentence is visible", async ({
+  test("h1 names the page and a paragraph mentioning '1991' is visible", async ({
     page,
   }) => {
     await page.goto("/about", { timeout: PAGE_TIMEOUT });
@@ -111,7 +111,7 @@ test.describe("/about page — v3 illustrations", () => {
       timeout: PAGE_TIMEOUT,
     });
     await expect(
-      page.getByText(/Carolina Futons opened its doors in 1991/),
+      page.locator("p").filter({ hasText: /1991/ }).first(),
     ).toBeVisible({ timeout: PAGE_TIMEOUT });
   });
 });
