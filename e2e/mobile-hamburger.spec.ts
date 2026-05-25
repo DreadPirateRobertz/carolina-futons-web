@@ -22,10 +22,10 @@ test.describe("mobile hamburger (390×844)", () => {
     const drawer = page.getByRole("dialog", { name: /navigation menu/i });
     await expect(drawer).toHaveAttribute("data-state", "open");
     await expect(
-      drawer.getByRole("link", { name: "Futon Frames", exact: true }),
+      drawer.getByRole("link", { name: "Futons", exact: true }),
     ).toBeVisible();
     await expect(
-      drawer.getByRole("link", { name: "Murphy Cabinet Beds", exact: true }),
+      drawer.getByRole("link", { name: "Murphy Beds", exact: true }),
     ).toBeVisible();
   });
 
@@ -48,7 +48,7 @@ test.describe("mobile hamburger (390×844)", () => {
     await page.getByRole("button", { name: /open navigation menu/i }).click();
     const futonsLink = page
       .getByRole("dialog", { name: /navigation menu/i })
-      .getByRole("link", { name: "Futon Frames", exact: true });
+      .getByRole("link", { name: "Futons", exact: true });
     // If the drawer were under the page in stacking, click would land
     // on whatever was at that point in the document instead.
     await futonsLink.click();
