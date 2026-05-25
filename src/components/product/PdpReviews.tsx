@@ -166,7 +166,8 @@ function AggregateRating({ stats }: { stats: { rating: number; count: number } }
   const rounded = stats.rating.toFixed(1);
   const label = `Average rating ${rounded} out of 5 from ${stats.count} reviews`;
   return (
-    <p
+    <div
+      role="img"
       className="text-sm text-cf-espresso/80"
       aria-label={label}
       data-slot="pdp-reviews-aggregate"
@@ -176,7 +177,7 @@ function AggregateRating({ stats }: { stats: { rating: number; count: number } }
         ★
       </span>
       <span>({stats.count})</span>
-    </p>
+    </div>
   );
 }
 
