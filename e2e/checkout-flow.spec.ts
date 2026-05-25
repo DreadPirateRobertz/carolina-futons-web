@@ -301,12 +301,12 @@ for (const band of MATRIX) {
     });
 
     // ── Stage 5: Stripe webhook → Wix order ─────────────────────────────────
-    test("stage 5 — webhook side-effect (cf-oi01.1)", async () => {
+    test("stage 5 — webhook side-effect (cf-mflcc)", async () => {
       // Webhook verification is async + side-effecting. Run as a separate
-      // out-of-band probe after stage 4 — tracked in cf-oi01.1 follow-up.
+      // out-of-band probe after stage 4 — tracked in cf-mflcc follow-up.
       test.fixme(
         true,
-        "cf-oi01.1: poll Wix orders by created-after timestamp from stage 4; not chained inline",
+        "cf-mflcc: poll Wix orders by created-after timestamp from stage 4; not chained inline",
       );
     });
   });
@@ -325,6 +325,7 @@ test.describe("cf-oi01 / PayPal sandbox (G4)", () => {
     page: Page;
     context: BrowserContext;
   }) => {
+    test.slow(); // PayPal popup flow includes redirect + login; triple default timeout
     await addToCart(page, PARCEL.slug);
     await navigateToWixCheckout(page);
 
