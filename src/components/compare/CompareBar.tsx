@@ -48,7 +48,8 @@ export function CompareBar() {
       aria-label="Product comparison"
       data-testid="compare-bar"
       data-enough-to-compare={enoughToCompare ? "true" : "false"}
-      className="fixed bottom-0 left-0 right-0 z-50 border-t border-zinc-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/95"
+      className="fixed bottom-0 left-0 right-0 z-50 border-t border-zinc-200 bg-white/95 px-4 pt-3 shadow-lg backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/95"
+      style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
     >
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
         <p
