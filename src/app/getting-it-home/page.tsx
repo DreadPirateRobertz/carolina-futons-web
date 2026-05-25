@@ -65,7 +65,7 @@ export default function GettingItHomePage() {
           </h2>
           <p className="mt-2 text-sm text-cf-muted">
             Enter a 5-digit ZIP. State is optional — we&rsquo;ll infer it from
-            the ZIP for the four states we cover (NC, SC, GA, TN, VA).
+            the ZIP for the five states we cover (NC, SC, GA, TN, VA).
           </p>
           <div className="mt-6">
             <AddressCheckForm />
