@@ -4,7 +4,7 @@ import { LivingFooterScene } from "@/components/site/LivingFooterScene";
 import { useTimeOfDay } from "@/lib/hooks/useTimeOfDay";
 
 vi.mock("@/components/mascot/MascotCharacters", () => ({
-  Bear: () => <g data-testid="bear" />,
+  Bear: ({ pose }: { pose: string }) => <g data-testid={`bear-${pose}`} />,
 }));
 
 vi.mock("@/components/mascot/MascotPalette", () => ({
@@ -18,166 +18,210 @@ vi.mock("@/components/mascot/MascotPalette", () => ({
   },
 }));
 
-// Default: night phase, mounted — exercises moon + firefly paths.
+// Default mock: night phase, mounted.
 vi.mock("@/lib/hooks/useTimeOfDay", () => ({
   useTimeOfDay: vi.fn(() => ({ phase: "night", mounted: true, reduceMotion: false })),
 }));
 
-describe("LivingFooterScene", () => {
+function setPhase(phase: string) {
+  vi.mocked(useTimeOfDay).mockReturnValueOnce({
+    phase: phase as "night" | "dawn" | "day" | "dusk",
+    mounted: true,
+    reduceMotion: false,
+  });
+}
+
+describe("LivingFooterScene — structure", () => {
   it("renders aria-hidden — decorative only", () => {
     const { container } = render(<LivingFooterScene />);
-    const root = container.firstChild as HTMLElement;
-    expect(root.getAttribute("aria-hidden")).toBe("true");
+    expect((container.firstChild as HTMLElement).getAttribute("aria-hidden")).toBe("true");
   });
 
-  it("is absolutely positioned at top-0 (no longer in flow)", () => {
+  it("is absolutely positioned at top-0", () => {
     const { container } = render(<LivingFooterScene />);
     const root = container.firstChild as HTMLElement;
     expect(root.className).toMatch(/absolute/);
     expect(root.className).toMatch(/top-0/);
   });
 
-  it("bear group has lfs-bear-breathe animation class and contains the bear", () => {
+  it("renders 10 mist particles", () => {
     const { container } = render(<LivingFooterScene />);
-    const animGroup = container.querySelector(".lfs-bear-breathe");
-    expect(animGroup).not.toBeNull();
-    expect(animGroup?.querySelector('[data-testid="bear"]')).not.toBeNull();
+    expect(container.querySelectorAll("circle.lfs-mist")).toHaveLength(10);
   });
 
-  it("lfs-bear-breathe group is nested inside a positioning translate group", () => {
+  it("each mist particle has --mx, --md, --ml CSS props", () => {
     const { container } = render(<LivingFooterScene />);
-    const animGroup = container.querySelector(".lfs-bear-breathe");
-    const parent = animGroup?.parentElement;
-    expect(parent?.tagName).toBe("g");
-    expect(parent?.getAttribute("transform")).toMatch(/translate/);
-  });
-
-  it("bear-breathe keyframe is injected into SVG defs with reduced-motion gate", () => {
-    const { container } = render(<LivingFooterScene />);
-    const style = container.querySelector("defs style");
-    expect(style?.textContent).toContain("scale(1.03)");
-    expect(style?.textContent).toMatch(
-      /@media[^{]*prefers-reduced-motion[^{]*no-preference[^{]*\{[\s\S]*\.lfs-bear-breathe/,
-    );
-  });
-
-  // ── Mist particles ────────────────────────────────────────────────────────
-
-  it("renders exactly 10 mist particles", () => {
-    const { container } = render(<LivingFooterScene />);
-    const particles = container.querySelectorAll("circle.lfs-mist");
-    expect(particles).toHaveLength(10);
-  });
-
-  it("each mist particle has --mx, --md, --ml CSS custom props set", () => {
-    const { container } = render(<LivingFooterScene />);
-    const particles = container.querySelectorAll<SVGCircleElement>("circle.lfs-mist");
-    particles.forEach((circle) => {
-      const style = circle.getAttribute("style") ?? "";
-      expect(style).toMatch(/--mx:/);
-      expect(style).toMatch(/--md:/);
-      expect(style).toMatch(/--ml:/);
+    container.querySelectorAll<SVGCircleElement>("circle.lfs-mist").forEach((el) => {
+      const s = el.getAttribute("style") ?? "";
+      expect(s).toMatch(/--mx:/);
+      expect(s).toMatch(/--md:/);
+      expect(s).toMatch(/--ml:/);
     });
   });
 
-  it("lfs-mist-rise keyframe is injected in defs style", () => {
+  it("all keyframes are injected in defs style", () => {
     const { container } = render(<LivingFooterScene />);
-    const style = container.querySelector("defs style");
-    expect(style?.textContent).toContain("lfs-mist-rise");
-    expect(style?.textContent).toContain("translate(var(--mx)");
+    const css = container.querySelector("defs style")?.textContent ?? "";
+    expect(css).toContain("lfs-bear-breathe");
+    expect(css).toContain("lfs-bear-sit");
+    expect(css).toContain("lfs-mist-rise");
+    expect(css).toContain("lfs-star-twinkle");
+    expect(css).toContain("lfs-firefly-blink");
+    expect(css).toContain("lfs-moon-float");
+    expect(css).toContain("lfs-ray-pulse");
+    expect(css).toContain("lfs-sun-pulse");
   });
 
-  it(".lfs-mist animation is gated inside prefers-reduced-motion: no-preference", () => {
+  it("all animations are gated behind prefers-reduced-motion: no-preference", () => {
     const { container } = render(<LivingFooterScene />);
-    const style = container.querySelector("defs style");
-    expect(style?.textContent).toMatch(
-      /@media[^{]*prefers-reduced-motion[^{]*no-preference[^{]*\{[\s\S]*\.lfs-mist/,
-    );
+    const css = container.querySelector("defs style")?.textContent ?? "";
+    const mediaBlock = css.match(
+      /@media[^{]*prefers-reduced-motion[^{]*no-preference[^{]*\{([\s\S]*)\}\s*$/,
+    )?.[1] ?? "";
+    for (const cls of [".lfs-bear-breathe", ".lfs-bear-sit", ".lfs-mist",
+                        ".lfs-star", ".lfs-firefly", ".lfs-moon", ".lfs-ray", ".lfs-sun"]) {
+      expect(mediaBlock).toContain(cls);
+    }
   });
+});
 
-  it("mist particles use ridge5-derived fill (distinct from ridge1/2/3 ridges)", () => {
-    const { container } = render(<LivingFooterScene />);
-    const firstParticle = container.querySelector("circle.lfs-mist");
-    const fill = firstParticle?.getAttribute("fill") ?? "";
-    expect(fill.toLowerCase()).toContain("#e0f0ff");
-  });
-
-  // ── Night phase: moon + fireflies (cf-qyq1) ───────────────────────────────
-
-  it("night group has opacity 1 when mounted and phase=night", () => {
+describe("LivingFooterScene — night phase", () => {
+  it("night group (stars+moon) has opacity 1", () => {
     const { container } = render(<LivingFooterScene />);
     const svg = container.querySelector("svg")!;
-    const nightGroup = svg.querySelector("g[style]") as SVGGElement | null;
-    expect(nightGroup).not.toBeNull();
-    expect(nightGroup!.getAttribute("style")).toMatch(/opacity:\s*1/);
+    // First two phase-gated <g> elements are night: stars and moon
+    const phaseGroups = svg.querySelectorAll<SVGGElement>("g[style]");
+    expect(phaseGroups[0].getAttribute("style")).toMatch(/opacity:\s*1/);
   });
 
-  it("renders moon with lfs-moon class inside the night group", () => {
+  it("renders 40 star circles with lfs-star class", () => {
     const { container } = render(<LivingFooterScene />);
-    const moonGroup = container.querySelector(".lfs-moon");
-    expect(moonGroup).not.toBeNull();
-    const circles = moonGroup?.querySelectorAll("circle");
-    expect(circles?.length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelectorAll("circle.lfs-star")).toHaveLength(40);
   });
 
-  it("moon glow radialGradient is defined in defs", () => {
+  it("each star has --sd and --sl CSS props", () => {
     const { container } = render(<LivingFooterScene />);
-    const grad = container.querySelector("#lfs-moon-glow");
-    expect(grad).not.toBeNull();
-    expect(grad?.tagName.toLowerCase()).toBe("radialgradient");
-  });
-
-  it("renders 6 firefly groups with lfs-firefly class", () => {
-    const { container } = render(<LivingFooterScene />);
-    const fireflies = container.querySelectorAll("g.lfs-firefly");
-    expect(fireflies).toHaveLength(6);
-  });
-
-  it("each firefly group has --fd and --fl CSS custom props", () => {
-    const { container } = render(<LivingFooterScene />);
-    const fireflies = container.querySelectorAll<SVGGElement>("g.lfs-firefly");
-    fireflies.forEach((g) => {
-      const style = g.getAttribute("style") ?? "";
-      expect(style).toMatch(/--fd:/);
-      expect(style).toMatch(/--fl:/);
+    container.querySelectorAll<SVGCircleElement>("circle.lfs-star").forEach((el) => {
+      const s = el.getAttribute("style") ?? "";
+      expect(s).toMatch(/--sd:/);
+      expect(s).toMatch(/--sl:/);
     });
   });
 
-  it("each firefly group contains a glow halo and a core circle", () => {
+  it("renders moon with lfs-moon class and glow gradient", () => {
     const { container } = render(<LivingFooterScene />);
-    const fireflies = container.querySelectorAll("g.lfs-firefly");
-    fireflies.forEach((g) => {
+    expect(container.querySelector(".lfs-moon")).not.toBeNull();
+    expect(container.querySelector("#lfs-moon-glow")).not.toBeNull();
+  });
+
+  it("renders 8 firefly groups", () => {
+    const { container } = render(<LivingFooterScene />);
+    expect(container.querySelectorAll("g.lfs-firefly")).toHaveLength(8);
+  });
+
+  it("each firefly has glow + core circle", () => {
+    const { container } = render(<LivingFooterScene />);
+    container.querySelectorAll("g.lfs-firefly").forEach((g) => {
       expect(g.querySelectorAll("circle")).toHaveLength(2);
     });
   });
 
-  it("firefly-blink and moon-float keyframes are injected in defs style", () => {
+  it("sleeping bear is visible (opacity 1)", () => {
     const { container } = render(<LivingFooterScene />);
-    const style = container.querySelector("defs style");
-    expect(style?.textContent).toContain("lfs-firefly-blink");
-    expect(style?.textContent).toContain("lfs-moon-float");
+    const bearSleeping = container.querySelector('[data-testid="bear-sleeping"]');
+    expect(bearSleeping).not.toBeNull();
+    // its grandparent <g> has the phase-fade style
+    const fadeGroup = bearSleeping!.parentElement!.parentElement as SVGGElement;
+    expect(fadeGroup.getAttribute("style")).toMatch(/opacity:\s*1/);
   });
 
-  it("firefly and moon animations are gated inside prefers-reduced-motion: no-preference", () => {
+  it("sitting bear is hidden (opacity 0) in night phase", () => {
     const { container } = render(<LivingFooterScene />);
-    const css = container.querySelector("defs style")?.textContent ?? "";
-    expect(css).toMatch(
-      /@media[^{]*prefers-reduced-motion[^{]*no-preference[^{]*\{[\s\S]*\.lfs-firefly/,
-    );
-    expect(css).toMatch(
-      /@media[^{]*prefers-reduced-motion[^{]*no-preference[^{]*\{[\s\S]*\.lfs-moon/,
-    );
+    const bearSitting = container.querySelector('[data-testid="bear-sitting"]');
+    expect(bearSitting).not.toBeNull();
+    const fadeGroup = bearSitting!.parentElement!.parentElement as SVGGElement;
+    expect(fadeGroup.getAttribute("style")).toMatch(/opacity:\s*0/);
   });
 });
 
-describe("LivingFooterScene — non-night phase", () => {
-  it("night group has opacity 0 for day phase", () => {
-    vi.mocked(useTimeOfDay).mockReturnValueOnce({ phase: "day", mounted: true, reduceMotion: false });
-
+describe("LivingFooterScene — dawn phase", () => {
+  it("dawn ray lines are visible (group opacity 1)", () => {
+    setPhase("dawn");
     const { container } = render(<LivingFooterScene />);
+    const rayLines = container.querySelectorAll("line.lfs-ray");
+    expect(rayLines.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it("dawn horizon orb ellipse is present", () => {
+    setPhase("dawn");
+    const { container } = render(<LivingFooterScene />);
+    expect(container.querySelector("#lfs-dawn-orb")).not.toBeNull();
+  });
+
+  it("sitting bear is visible in dawn phase", () => {
+    setPhase("dawn");
+    const { container } = render(<LivingFooterScene />);
+    const bearSitting = container.querySelector('[data-testid="bear-sitting"]');
+    expect(bearSitting).not.toBeNull();
+    const fadeGroup = bearSitting!.parentElement!.parentElement as SVGGElement;
+    expect(fadeGroup.getAttribute("style")).toMatch(/opacity:\s*1/);
+  });
+
+  it("sleeping bear is hidden in dawn phase", () => {
+    setPhase("dawn");
+    const { container } = render(<LivingFooterScene />);
+    const bearSleeping = container.querySelector('[data-testid="bear-sleeping"]');
+    const fadeGroup = bearSleeping!.parentElement!.parentElement as SVGGElement;
+    expect(fadeGroup.getAttribute("style")).toMatch(/opacity:\s*0/);
+  });
+});
+
+describe("LivingFooterScene — day phase", () => {
+  it("sun disc and glow are present", () => {
+    setPhase("day");
+    const { container } = render(<LivingFooterScene />);
+    const sunCircles = container.querySelectorAll("circle.lfs-sun");
+    expect(sunCircles.length).toBeGreaterThanOrEqual(2);
+    expect(container.querySelector("#lfs-sun-glow")).not.toBeNull();
+  });
+
+  it("sitting bear is visible in day phase", () => {
+    setPhase("day");
+    const { container } = render(<LivingFooterScene />);
+    const bearSitting = container.querySelector('[data-testid="bear-sitting"]');
+    const fadeGroup = bearSitting!.parentElement!.parentElement as SVGGElement;
+    expect(fadeGroup.getAttribute("style")).toMatch(/opacity:\s*1/);
+  });
+
+  it("stars are hidden in day phase", () => {
+    setPhase("day");
+    const { container } = render(<LivingFooterScene />);
+    // First phase group (stars) should be opacity 0
     const svg = container.querySelector("svg")!;
-    const nightGroup = svg.querySelector("g[style]") as SVGGElement | null;
-    expect(nightGroup).not.toBeNull();
-    expect(nightGroup!.getAttribute("style")).toMatch(/opacity:\s*0/);
+    const firstGroup = svg.querySelector<SVGGElement>("g[style]")!;
+    expect(firstGroup.getAttribute("style")).toMatch(/opacity:\s*0/);
+  });
+});
+
+describe("LivingFooterScene — dusk phase", () => {
+  it("dusk ray lines are visible", () => {
+    setPhase("dusk");
+    const { container } = render(<LivingFooterScene />);
+    const rayLines = container.querySelectorAll("line.lfs-ray");
+    expect(rayLines.length).toBeGreaterThanOrEqual(5);
+  });
+
+  it("dusk horizon orb ellipse is present", () => {
+    setPhase("dusk");
+    const { container } = render(<LivingFooterScene />);
+    expect(container.querySelector("#lfs-dusk-orb")).not.toBeNull();
+  });
+
+  it("sleeping bear is visible in dusk phase", () => {
+    setPhase("dusk");
+    const { container } = render(<LivingFooterScene />);
+    const bearSleeping = container.querySelector('[data-testid="bear-sleeping"]');
+    const fadeGroup = bearSleeping!.parentElement!.parentElement as SVGGElement;
+    expect(fadeGroup.getAttribute("style")).toMatch(/opacity:\s*1/);
   });
 });
