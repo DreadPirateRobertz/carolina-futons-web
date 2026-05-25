@@ -142,8 +142,17 @@ test.describe("/about page — smoke + WCAG (cf-68j16)", () => {
     page,
   }) => {
     await page.goto("/about", { timeout: PAGE_TIMEOUT });
+    // The email link appears in BOTH the page body and the global footer
+    // (sitewide contact-info trailer). The assertion is "at least one
+    // mailto: link is visible on /about," not "exactly one" — scope to
+    // <main> so this test is about the /about page's own contact CTA
+    // rather than the footer's sitewide one. If the page intentionally
+    // drops its in-body email link in the future, the failure surface
+    // identifies the right component to investigate.
     await expect(
-      page.getByRole("link", { name: /carolinafutons@gmail\.com/i }),
+      page
+        .locator("main")
+        .getByRole("link", { name: /carolinafutons@gmail\.com/i }),
     ).toBeVisible({ timeout: PAGE_TIMEOUT });
   });
 
