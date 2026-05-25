@@ -109,6 +109,13 @@ test.describe("/about page — v3 illustrations", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible({
       timeout: PAGE_TIMEOUT,
     });
-    await expect(page.getByText(/1991/)).toBeVisible({ timeout: PAGE_TIMEOUT });
+    // .first() — 1991 appears in the body copy, the timeline SVG, the
+    // founded-in tagline, and the footer wordmark. The assertion is "the
+    // year is rendered somewhere visible," not "exactly one element
+    // contains it" — .first() makes that intent explicit and survives
+    // additions of further 1991 references.
+    await expect(page.getByText(/1991/).first()).toBeVisible({
+      timeout: PAGE_TIMEOUT,
+    });
   });
 });
