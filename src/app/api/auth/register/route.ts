@@ -13,6 +13,7 @@ import {
 import { logWixFailure } from "@/lib/wix/errors";
 import { buildAuthDiag, diagAuthorized } from "@/lib/auth/diag";
 import {
+  AUTH_INPUT_ERROR_CODES,
   AUTH_INPUT_ERROR_MESSAGES,
   classifyAuthInputError,
 } from "@/lib/auth/sdk-error";
@@ -207,12 +208,18 @@ export async function POST(req: NextRequest) {
   try {
     state = await client.auth.register({ email, password });
   } catch (err) {
-    // cfw-ipr: classify malformed-input throws (invalidEmail/invalidPassword
-    // or generic 400) as 422 user-input errors instead of 502 + Sentry noise.
+    // cfw-ipr + cfw-5kdt: classify malformed-input throws (invalidEmail/
+    // invalidPassword or generic 400) as 422 user-input errors instead of
+    // 502 + Sentry noise. Body carries both `error` (human string the
+    // existing UI renders verbatim) and `code` (snake_case stable signal
+    // for clients that branch). Sibling fix lives in /api/auth/login.
     const kind = classifyAuthInputError(err);
     if (kind) {
       return NextResponse.json(
-        { error: AUTH_INPUT_ERROR_MESSAGES[kind] },
+        {
+          error: AUTH_INPUT_ERROR_MESSAGES[kind],
+          code: AUTH_INPUT_ERROR_CODES[kind],
+        },
         { status: 422 },
       );
     }

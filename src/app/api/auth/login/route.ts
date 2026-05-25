@@ -11,6 +11,7 @@ import {
 import { logWixFailure } from "@/lib/wix/errors";
 import { buildAuthDiag, diagAuthorized } from "@/lib/auth/diag";
 import {
+  AUTH_INPUT_ERROR_CODES,
   AUTH_INPUT_ERROR_MESSAGES,
   classifyAuthInputError,
   classifyEmailVerificationThrow,
@@ -78,13 +79,20 @@ export async function POST(req: NextRequest) {
   try {
     state = await client.auth.login({ email, password });
   } catch (err) {
-    // cfw-ipr: malformed input (e.g. "@@") makes Wix's client-side validation
-    // throw. Surface 422 with a user-facing message and skip Sentry capture
-    // — user typos are not actionable and pollute 502-rate alerts.
+    // cfw-ipr + cfw-5kdt: malformed input (e.g. "@@") makes Wix's
+    // client-side validation throw. Surface 422 with a user-facing message
+    // AND a stable snake_case `code` (per cfw-5kdt spec) and skip Sentry
+    // capture — user typos are not actionable and pollute 502-rate alerts.
+    // The classifier now also catches the message-only TypeError-after-
+    // rethrow case where the SDK stripped top-level `code` + `response`
+    // before the throw reached us (cfw-5kdt prod repro).
     const kind = classifyAuthInputError(err);
     if (kind) {
       return NextResponse.json(
-        { error: AUTH_INPUT_ERROR_MESSAGES[kind] },
+        {
+          error: AUTH_INPUT_ERROR_MESSAGES[kind],
+          code: AUTH_INPUT_ERROR_CODES[kind],
+        },
         { status: 422 },
       );
     }

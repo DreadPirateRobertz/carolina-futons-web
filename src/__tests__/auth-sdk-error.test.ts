@@ -59,6 +59,76 @@ describe("classifyAuthInputError (cfw-ipr)", () => {
     expect(AUTH_INPUT_ERROR_MESSAGES.invalidPassword).toMatch(/password/i);
     expect(AUTH_INPUT_ERROR_MESSAGES.invalidInput).toMatch(/email|password/i);
   });
+
+  // cfw-5kdt: production hit a malformed-email sign-in (`@@`) that surfaced
+  // as a 502 because Wix's SDK re-threw a Error whose `code` and
+  // `response.status` had been stripped — only the message survived (the
+  // TypeError-after-rethrow pattern the cfw-fpnu sibling already defends
+  // against for the verification-required path). Mirror that defense here
+  // so user typos stay on the 422 + no-Sentry path instead of polluting
+  // 502-rate alerts and dead-ending the user with a generic failure.
+  describe("classifyAuthInputError — message-only fallbacks (cfw-5kdt)", () => {
+    it("classifies a message-only 'Invalid email' throw as 'invalidEmail'", () => {
+      // The SDK rethrow strips top-level code, response, and details.
+      // Only the human-readable message remains.
+      expect(
+        classifyAuthInputError(new Error("Invalid email address")),
+      ).toBe("invalidEmail");
+    });
+
+    it("classifies a message-only 'email is not valid' throw as 'invalidEmail'", () => {
+      expect(
+        classifyAuthInputError(new Error("The email is not a valid email")),
+      ).toBe("invalidEmail");
+    });
+
+    it("classifies a message-only 'malformed email' throw as 'invalidEmail'", () => {
+      expect(
+        classifyAuthInputError(new Error("Malformed email format")),
+      ).toBe("invalidEmail");
+    });
+
+    it("classifies a message-only 'Invalid password' throw as 'invalidPassword'", () => {
+      expect(
+        classifyAuthInputError(new Error("Invalid password supplied")),
+      ).toBe("invalidPassword");
+    });
+
+    it("classifies via details.applicationError.description for invalid email", () => {
+      const err = {
+        message: "x",
+        details: {
+          applicationError: { description: "Invalid email address" },
+        },
+      };
+      expect(classifyAuthInputError(err)).toBe("invalidEmail");
+    });
+
+    it("does NOT classify a generic 'verification required' message as invalid email", () => {
+      // Disjointness against cfw-fpnu: messages that name verification go to
+      // classifyEmailVerificationThrow, not here. A message of "Email
+      // verification required" contains 'email' but must NOT be treated as
+      // an invalid-email throw.
+      expect(
+        classifyAuthInputError(
+          new Error("Email verification required for this account"),
+        ),
+      ).toBe(null);
+    });
+
+    it("does NOT classify a plain 'network error' message", () => {
+      expect(classifyAuthInputError(new Error("network timeout"))).toBe(null);
+    });
+
+    it("does NOT classify when message merely mentions email without an invalidity signal", () => {
+      // The message-regex needs to be tight enough that random mentions of
+      // 'email' don't bleed real upstream failures into the 422 + no-Sentry
+      // bucket. "Failed to send email" should still 502 with Sentry capture.
+      expect(
+        classifyAuthInputError(new Error("Failed to send email confirmation")),
+      ).toBe(null);
+    });
+  });
 });
 
 // cfw-fpnu: sibling classifier for the unverified-account throw path.
