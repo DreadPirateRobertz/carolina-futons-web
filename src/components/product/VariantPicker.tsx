@@ -52,27 +52,25 @@ export function VariantPicker({
 
   const selectChoice = useCallback(
     (optionName: string, value: string) => {
-      setSelection((prev) => {
-        const next = { ...prev, [optionName]: value };
-        const variant = findMatchingVariant(variants, next);
-        onSelectionChange?.(next, variant);
-        // cf-pdv4: sync the URL so deep-links remain shareable.
-        // scroll:false preserves the shopper's scroll position on the PDP.
-        if (pathname) {
-          const params = new URLSearchParams(searchParams?.toString() ?? "");
-          // Remove any other-cased variants of the same key so we
-          // don't accumulate ?Size=Full&size=Queen duplicates.
-          const lowerKey = optionName.toLowerCase();
-          for (const k of Array.from(params.keys())) {
-            if (k.toLowerCase() === lowerKey) params.delete(k);
-          }
-          params.set(lowerKey, value);
-          router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+      const next = { ...selection, [optionName]: value };
+      const variant = findMatchingVariant(variants, next);
+      setSelection(next);
+      onSelectionChange?.(next, variant);
+      // cf-pdv4: sync the URL so deep-links remain shareable.
+      // scroll:false preserves the shopper's scroll position on the PDP.
+      if (pathname) {
+        const params = new URLSearchParams(searchParams?.toString() ?? "");
+        // Remove any other-cased variants of the same key so we
+        // don't accumulate ?Size=Full&size=Queen duplicates.
+        const lowerKey = optionName.toLowerCase();
+        for (const k of Array.from(params.keys())) {
+          if (k.toLowerCase() === lowerKey) params.delete(k);
         }
-        return next;
-      });
+        params.set(lowerKey, value);
+        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+      }
     },
-    [variants, onSelectionChange, pathname, router, searchParams],
+    [selection, variants, onSelectionChange, pathname, router, searchParams],
   );
 
   if (productOptions.length === 0) {
