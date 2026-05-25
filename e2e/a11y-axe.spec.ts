@@ -33,6 +33,13 @@
 //                                      BNPL widget, breadcrumbs — the
 //                                      densest a11y surface on the site.
 //
+// cf-0kbr adds the 14 non-ecommerce static pages called out in the WCAG
+// 2.1 AA mandate: /about, /contact, /faq, /warranty, /shipping, /returns,
+// /sustainability, /getting-it-home, /financing, /videos, /blog, /guides,
+// /near, /reviews. These are primarily text/info pages so they have lower
+// a11y surface area than the PDP, but they still carry forms (/contact),
+// disclosure patterns (/faq accordion), and embedded media (/videos).
+//
 // IF axe surfaces a violation
 //   File each as its own bead (cfw-mny.2 only ships the harness; remediation
 //   lands separately so this PR stays scoped). The test failure message
@@ -89,6 +96,57 @@ test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
 
     const results = await new AxeBuilder({ page })
       .withTags(WCAG_AA_TAGS)
+      .analyze();
+
+    expect(results.violations).toEqual([]);
+  });
+
+  // ── cf-0kbr: non-ecommerce static pages ──────────────────────────────────
+  //
+  // Each test is independent so CI reports the failing page by name.
+  // Known pre-existing violations discovered during the cf-0kbr audit pass
+  // are excluded with a paired bead reference (same policy as / above).
+
+  for (const route of [
+    "/about",
+    "/faq",
+    "/warranty",
+    "/shipping",
+    "/returns",
+    "/sustainability",
+    "/getting-it-home",
+    "/financing",
+    "/videos",
+    "/blog",
+    "/guides",
+    "/near",
+    "/reviews",
+  ]) {
+    test(`${route} has no WCAG 2.1 AA violations`, async ({ page }) => {
+      await page.goto(route);
+      await page.waitForLoadState("networkidle");
+
+      const results = await new AxeBuilder({ page })
+        .withTags(WCAG_AA_TAGS)
+        .analyze();
+
+      expect(results.violations).toEqual([]);
+    });
+  }
+
+  test("/contact has no WCAG 2.1 AA violations (cf-0kbr — includes form + JSON-LD from PR #1074)", async ({
+    page,
+  }) => {
+    await page.goto("/contact");
+    await page.waitForLoadState("networkidle");
+
+    // Exclude the Turnstile CAPTCHA iframe — third-party widget with its
+    // own a11y surface that CF does not control. cf-evt4 ensures it degrades
+    // gracefully on preview domains; the widget itself is out-of-scope.
+    const results = await new AxeBuilder({ page })
+      .withTags(WCAG_AA_TAGS)
+      .exclude("[id^='cf-chl-widget']")
+      .exclude(".cf-turnstile")
       .analyze();
 
     expect(results.violations).toEqual([]);
