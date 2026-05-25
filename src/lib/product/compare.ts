@@ -113,8 +113,10 @@ function readProductOption(
   const options = product.productOptions;
   if (!options || options.length === 0) return null;
   const target = label.toLowerCase();
-  const resolved = OPTION_ALIASES[target] ?? target;
-  const option = options.find((o) => o.name?.toLowerCase() === resolved);
+  const aliased = OPTION_ALIASES[target];
+  const option =
+    options.find((o) => o.name?.toLowerCase() === target) ??
+    (aliased ? options.find((o) => o.name?.toLowerCase() === aliased) : undefined);
   if (!option) return null;
   const choices = option.choices ?? [];
   const values = choices
