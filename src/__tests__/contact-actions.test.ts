@@ -218,6 +218,53 @@ describe("sendContactForm — Velo handoff", () => {
     const body = JSON.parse(init.body as string);
     expect(body.sizeOfInterest).toBeUndefined();
   });
+
+  // ── cfw-b65n: Velo success body must be inspected ──────────────────────
+
+  it("treats 200 { success: false } as transport failure (cf-tusv root cause)", async () => {
+    // Velo wraps 200 with { success, error? } for app-level rejections.
+    // Before cfw-b65n the action ignored the body and showed success UI,
+    // silently dropping the contact form submission. After the fix this
+    // must surface as a transport error so the customer knows to retry.
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ success: false, error: "duplicate submission" }),
+        { status: 200 },
+      ),
+    );
+    const result = await sendContactForm(null, fd(VALID));
+    expect(result.status).toBe("error");
+    if (result.status !== "error") return;
+    expect(result.transportError).toBeTruthy();
+    // The 200-success-false path uses GENERIC copy (not the 4xx/5xx
+    // surfaced-Velo-error path), so the raw error string is not echoed.
+    expect(result.transportError).not.toContain("duplicate");
+    expect(result.values.email).toBe(VALID.email);
+  });
+
+  it("treats 200 with unparseable body as transport failure", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response("{ broken", { status: 200 }),
+    );
+    const result = await sendContactForm(null, fd(VALID));
+    expect(result.status).toBe("error");
+    if (result.status !== "error") return;
+    expect(result.transportError).toBeTruthy();
+    expect(result.transportError).not.toMatch(/broken/i);
+  });
+
+  it("strips trailing slash from WIX_VELO_SITE_URL when building endpoint", async () => {
+    // A deploy with a trailing slash in WIX_VELO_SITE_URL would produce
+    // a double-slash URL — sibling Velo clients (velo-client.ts,
+    // product-qa.ts, community-gallery) already strip; this asserts
+    // contact/actions matches.
+    vi.stubEnv("WIX_VELO_SITE_URL", "https://www.carolinafutons.com/");
+    fetchMock.mockResolvedValueOnce(ok());
+    await sendContactForm(null, fd(VALID));
+    const [url] = fetchMock.mock.calls[0]! as [string, RequestInit];
+    expect(url).toBe(ENDPOINT);
+    vi.unstubAllEnvs();
+  });
 });
 
 describe("sendContactForm — Turnstile CAPTCHA", () => {

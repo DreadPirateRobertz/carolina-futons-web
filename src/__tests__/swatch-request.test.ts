@@ -15,8 +15,13 @@ vi.mock("@/lib/wix/data", () => ({
     mockListCollectionItems(...args),
 }));
 
+// cfw-b65n: hoisted mutable ref so individual tests can override the Velo
+// site URL (e.g. to verify trailing-slash strip in endpoint construction).
+const envMocks = vi.hoisted(() => ({
+  siteUrl: "https://www.carolinafutons.com",
+}));
 vi.mock("@/lib/env", () => ({
-  optionalEnv: () => "https://www.carolinafutons.com",
+  optionalEnv: () => envMocks.siteUrl,
   env: (k: string) => k,
 }));
 
@@ -310,10 +315,11 @@ describe("submitSwatchRequestAction", () => {
     }
   });
 
-  it("returns success on 200 from Velo", async () => {
+  it("returns success on 200 from Velo when body.success === true", async () => {
     mockFetch.mockResolvedValueOnce({
       ok: true,
       status: 200,
+      json: async () => ({ success: true }),
     } as Response);
     const { submitSwatchRequestAction } = await import(
       "@/app/actions/swatch-request"
@@ -323,7 +329,11 @@ describe("submitSwatchRequestAction", () => {
   });
 
   it("posts correct shape to Velo endpoint", async () => {
-    mockFetch.mockResolvedValueOnce({ ok: true, status: 200 } as Response);
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true }),
+    } as Response);
     const { submitSwatchRequestAction } = await import(
       "@/app/actions/swatch-request"
     );
@@ -473,7 +483,11 @@ describe("submitSwatchRequestAction", () => {
   });
 
   it("skips Turnstile when secret key not configured outside production", async () => {
-    mockFetch.mockResolvedValueOnce({ ok: true, status: 200 } as Response);
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true }),
+    } as Response);
     const { submitSwatchRequestAction } = await import(
       "@/app/actions/swatch-request"
     );
@@ -528,7 +542,11 @@ describe("submitSwatchRequestAction", () => {
   });
 
   it("includes productSlug in payload when provided", async () => {
-    mockFetch.mockResolvedValueOnce({ ok: true, status: 200 } as Response);
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true }),
+    } as Response);
     const fd = makeFormData();
     fd.set("productSlug", "bamboo-cotton-twist");
     const { submitSwatchRequestAction } = await import(
@@ -537,5 +555,67 @@ describe("submitSwatchRequestAction", () => {
     await submitSwatchRequestAction(null, fd);
     const body = JSON.parse(mockFetch.mock.calls[0][1].body as string);
     expect(body.productSlug).toBe("bamboo-cotton-twist");
+  });
+
+  // ── cfw-b65n: Velo success body must be inspected ──────────────────────
+
+  it("treats 200 { success: false } as transport failure (cf-tusv root cause)", async () => {
+    // Velo wraps 200 with { success, error? } for app-level rejections
+    // (duplicate, throttle, downstream failure). Before cfw-b65n the
+    // action ignored the body and showed success UI, silently losing the
+    // request. After the fix this must surface as a transport error so
+    // the customer knows to retry.
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: false, error: "duplicate request" }),
+    } as Response);
+    const { submitSwatchRequestAction } = await import(
+      "@/app/actions/swatch-request"
+    );
+    const result = await submitSwatchRequestAction(null, makeFormData());
+    expect(result.status).toBe("error");
+    if (result.status === "error") {
+      expect(result.transportError).toBeTruthy();
+      // Raw Velo error string never echoed — generic copy only.
+      expect(result.transportError).not.toContain("duplicate");
+    }
+  });
+
+  it("treats 200 with unparseable body as transport failure", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => { throw new Error("not json"); },
+    } as unknown as Response);
+    const { submitSwatchRequestAction } = await import(
+      "@/app/actions/swatch-request"
+    );
+    const result = await submitSwatchRequestAction(null, makeFormData());
+    expect(result.status).toBe("error");
+    if (result.status === "error") {
+      expect(result.transportError).toMatch(/couldn't submit/i);
+    }
+  });
+
+  it("strips trailing slash from WIX_VELO_SITE_URL when building endpoint", async () => {
+    // A deploy with a trailing slash in WIX_VELO_SITE_URL would produce
+    // a double-slash URL — some HTTP layers normalize that differently
+    // than Velo expects. Sibling Velo clients (velo-client.ts,
+    // product-qa.ts, community-gallery) already strip; this asserts
+    // swatch-request matches.
+    envMocks.siteUrl = "https://www.carolinafutons.com/";
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true }),
+    } as Response);
+    const { submitSwatchRequestAction } = await import(
+      "@/app/actions/swatch-request"
+    );
+    await submitSwatchRequestAction(null, makeFormData());
+    const [url] = mockFetch.mock.calls[0];
+    expect(url).toBe("https://www.carolinafutons.com/_functions/sampleRequests");
+    envMocks.siteUrl = "https://www.carolinafutons.com";
   });
 });
