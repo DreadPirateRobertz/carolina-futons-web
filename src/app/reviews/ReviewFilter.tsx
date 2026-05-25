@@ -57,7 +57,10 @@ export function ReviewFilter({ reviews }: ReviewFilterProps) {
           {filtered.map((review) => (
             <li key={review.id}>
               <article className="space-y-3 rounded-lg border border-cf-ink/10 bg-white dark:bg-cf-cream dark:border-cf-ink/30 p-6">
+                {/* role="img" required: aria-label on a plain div is prohibited (WCAG 4.1.2).
+                    Inner spans are aria-hidden so AT announces the label, not each glyph. */}
                 <div
+                  role="img"
                   aria-label={`${review.rating} out of 5 stars`}
                   className="flex gap-1"
                 >
