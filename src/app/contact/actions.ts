@@ -198,6 +198,8 @@ async function trySMTPContact(req: ContactRequest): Promise<ContactActionState |
     port: env.port,
     secure: env.port === 465,
     auth: { user: env.user, pass: env.pass },
+    connectionTimeout: FETCH_TIMEOUT_MS,
+    socketTimeout: FETCH_TIMEOUT_MS,
   });
   try {
     await transport.sendMail({

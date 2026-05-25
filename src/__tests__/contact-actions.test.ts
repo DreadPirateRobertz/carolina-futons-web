@@ -451,6 +451,8 @@ describe("sendContactForm — SMTP fallback (cf-ousj)", () => {
     expect(result.status).toBe("error");
     if (result.status !== "error") return;
     expect(result.transportError).toBeTruthy();
+    expect(result.values.email).toBe(VALID.email);
+    expect(result.values.message).toBe(VALID.message);
   });
 
   it("does NOT use SMTP fallback for Velo 4xx client errors", async () => {
