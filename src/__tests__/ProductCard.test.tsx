@@ -482,3 +482,93 @@ describe("ProductCard — discount strikethrough decimal normalization (cf-6zba)
     ).toBe("$499.95");
   });
 });
+
+// cf-7ofg (PR #998): Compare button `bottom-12 right-2` overlapped <h2> on
+// tall cards. Fixed by anchoring an aspect-square overlay to card top-0, so
+// the button's bottom-2/right-2 is relative to the image zone, not the card.
+//
+// cf-7ofg (PR #1008, this PR): PR #998's overlay carried `aria-hidden="true"`,
+// silently hiding AddToCompareButton from the screen-reader tree. Fix: remove
+// aria-hidden; the overlay is layout-only and must not suppress its children.
+describe("ProductCard — Compare overlay a11y + positioning contract", () => {
+  it("renders the compare overlay with data-slot='compare-overlay'", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ slug: "kingston" })} />,
+    );
+    const overlay = container.querySelector("[data-slot='compare-overlay']");
+    expect(overlay).not.toBeNull();
+  });
+
+  it("compare overlay is aspect-square and anchored to card top-0 (not bottom-N)", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ slug: "kingston" })} />,
+    );
+    const overlay = container.querySelector("[data-slot='compare-overlay']");
+    const classes = (overlay?.className ?? "").split(/\s+/);
+    expect(classes).toContain("aspect-square");
+    expect(classes).toContain("top-0");
+    // Guard against reverting to bottom-N anchor (the PR #998 positioning fix)
+    expect(overlay?.className).not.toMatch(/\bbottom-\d/);
+  });
+
+  it("compare overlay does NOT carry aria-hidden", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ slug: "kingston" })} />,
+    );
+    const overlay = container.querySelector("[data-slot='compare-overlay']");
+    expect(overlay?.getAttribute("aria-hidden")).toBeNull();
+  });
+
+  it("compare overlay renders outside the <Link> to avoid button-in-anchor nesting", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ slug: "kingston" })} />,
+    );
+    const link = container.querySelector("a[href]");
+    const overlayInsideLink = link?.querySelector("[data-slot='compare-overlay']");
+    expect(overlayInsideLink).toBeNull();
+  });
+
+  it("compare overlay has pointer-events-none so card clicks pass through to the Link", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ slug: "kingston" })} />,
+    );
+    const overlay = container.querySelector("[data-slot='compare-overlay']");
+    expect(overlay?.className).toMatch(/pointer-events-none/);
+  });
+
+  it("AddToCompareButton wrapper restores pointer-events-auto so the button is clickable", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ slug: "kingston" })} />,
+    );
+    const overlay = container.querySelector("[data-slot='compare-overlay']");
+    const btnWrapper = overlay?.querySelector("[data-testid='add-to-compare']")?.parentElement;
+    expect(btnWrapper?.className).toMatch(/pointer-events-auto/);
+  });
+
+  it("AddToCompareButton is a descendant of the compare overlay", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ slug: "kingston" })} />,
+    );
+    const overlay = container.querySelector("[data-slot='compare-overlay']");
+    const btn = overlay?.querySelector("[data-testid='add-to-compare']");
+    expect(btn).not.toBeNull();
+  });
+
+  it("compare overlay renders under reduced-motion and still has no aria-hidden", () => {
+    mockedReducedMotion.mockReturnValue(true);
+    const { container } = render(
+      <ProductCard product={buildProduct({ slug: "kingston" })} />,
+    );
+    const overlay = container.querySelector("[data-slot='compare-overlay']");
+    expect(overlay).not.toBeNull();
+    expect(overlay?.getAttribute("aria-hidden")).toBeNull();
+  });
+
+  it("omits compare overlay when product has no slug", () => {
+    const { container } = render(
+      <ProductCard product={buildProduct({ slug: undefined })} />,
+    );
+    const overlay = container.querySelector("[data-slot='compare-overlay']");
+    expect(overlay).toBeNull();
+  });
+});
