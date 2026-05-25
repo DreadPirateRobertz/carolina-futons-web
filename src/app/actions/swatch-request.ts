@@ -144,7 +144,12 @@ export async function submitSwatchRequestAction(
   }
 
   const productSlug = formData.get("productSlug");
-  const endpoint = `${optionalEnv("WIX_VELO_SITE_URL")}/_functions/sampleRequests`;
+  // cfw-b65n: strip trailing slash before joining the path — without it a
+  // deploy with WIX_VELO_SITE_URL=".../" produces a double-slash URL that
+  // some HTTP layers normalize differently than Velo expects. Sibling
+  // velo-client.ts / product-qa.ts / community-gallery already strip; bring
+  // this one in line.
+  const endpoint = `${optionalEnv("WIX_VELO_SITE_URL").replace(/\/$/, "")}/_functions/sampleRequests`;
 
   let res: Response;
   try {
@@ -168,7 +173,30 @@ export async function submitSwatchRequestAction(
   }
 
   if (res.ok) {
-    return { status: "success" };
+    // cfw-b65n (cf-tusv root cause): Velo wraps 200 responses with
+    // `{success, error?}`. App-level rejections (duplicate, throttle,
+    // downstream failure) come back as 200 { success: false, error: '...' }
+    // — without inspecting the body the user saw success UI but no
+    // swatches ever shipped. Trust 204 No Content as-is (some Velo
+    // handlers return that on success); otherwise require body.success
+    // === true.
+    if (res.status === 204) {
+      return { status: "success" };
+    }
+    try {
+      const body = (await res.json()) as VeloResponse;
+      if (body && body.success === true) {
+        return { status: "success" };
+      }
+      logError(
+        "swatch-request",
+        `Velo 200 but body.success !== true`,
+        new Error(`Velo body: ${JSON.stringify(body).slice(0, 500)}`),
+      );
+    } catch (parseErr) {
+      logError("swatch-request", "Velo 200 but body unparseable", parseErr);
+    }
+    return transportFailure(contactInfo, selectedIds, TRANSPORT_ERROR_GENERIC);
   }
 
   if (res.status === 429) {

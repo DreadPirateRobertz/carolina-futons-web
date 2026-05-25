@@ -98,7 +98,11 @@ export async function sendContactForm(
     }
   }
 
-  const endpoint = `${optionalEnv("WIX_VELO_SITE_URL")}/_functions/contactSubmissions`;
+  // cfw-b65n: strip trailing slash before joining the path — sibling
+  // velo-client.ts / product-qa.ts / community-gallery already do this;
+  // bring this one in line so a deploy with WIX_VELO_SITE_URL=".../"
+  // doesn't produce a double-slash URL.
+  const endpoint = `${optionalEnv("WIX_VELO_SITE_URL").replace(/\/$/, "")}/_functions/contactSubmissions`;
   let res: Response;
   try {
     res = await fetch(endpoint, {
@@ -114,7 +118,30 @@ export async function sendContactForm(
   }
 
   if (res.ok) {
-    return { status: "success" };
+    // cfw-b65n (cf-tusv root cause): Velo wraps 200 responses with
+    // `{success, error?}`. App-level rejections (duplicate, throttle,
+    // downstream failure) come back as 200 { success: false, error: '...' }
+    // — without inspecting the body the user saw success UI but the
+    // contact form never delivered. 204 No Content is trusted as-is
+    // (some Velo handlers return that on success); otherwise require
+    // body.success === true.
+    if (res.status === 204) {
+      return { status: "success" };
+    }
+    try {
+      const body = (await res.json()) as VeloResponse;
+      if (body && body.success === true) {
+        return { status: "success" };
+      }
+      logError(
+        "contact-form",
+        `Velo 200 but body.success !== true`,
+        new Error(`Velo body: ${JSON.stringify(body).slice(0, 500)}`),
+      );
+    } catch (parseErr) {
+      logError("contact-form", "Velo 200 but body unparseable", parseErr);
+    }
+    return transportFailure(req, TRANSPORT_ERROR_GENERIC);
   }
 
   if (res.status === 429) {
