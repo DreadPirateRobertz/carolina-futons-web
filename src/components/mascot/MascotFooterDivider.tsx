@@ -18,6 +18,7 @@
 
 import { motion, useReducedMotion } from "framer-motion";
 import { V3_NIGHT as n } from "./MascotPalette";
+import { Heron } from "./MascotCharacters";
 
 // Mirrors --cf-footer-bg in globals.css; if that token moves, this must too.
 const FOOTER_BG = "#1E2A3A";
@@ -67,6 +68,24 @@ export function MascotFooterDivider({ className }: { className?: string }) {
           <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves={3} seed={2} />
           <feColorMatrix values="0 0 0 0 0.06  0 0 0 0 0.08  0 0 0 0 0.14  0 0 0 0.10 0" />
         </filter>
+        {/* cfw-7svm: crush the daytime-palette Heron to the deepest night
+            ridge tone (n.r1 = #06091A) so a single bird reads as a true
+            silhouette against the moonlit sky. The feColorMatrix zeros all
+            input RGB contributions and emits a constant target color via
+            the 5th-column offsets; alpha is preserved so the heron's
+            sub-shapes stay rasterized. Computed values:
+              #06 / 255 ≈ 0.024
+              #09 / 255 ≈ 0.035
+              #1A / 255 ≈ 0.102 */}
+        <filter id="v3fd-night-silhouette" colorInterpolationFilters="sRGB">
+          <feColorMatrix
+            type="matrix"
+            values={`0 0 0 0 0.024
+                     0 0 0 0 0.035
+                     0 0 0 0 0.102
+                     0 0 0 1 0`}
+          />
+        </filter>
       </defs>
 
       <rect width="1920" height="200" fill="url(#v3fd-sky)" />
@@ -101,6 +120,24 @@ export function MascotFooterDivider({ className }: { className?: string }) {
             }}
           />
         ))}
+      </g>
+
+      {/* cfw-7svm: distant Heron silhouette flying through the moonlit sky
+          band. Positioned at (750, 60): well left of the moon at (1100, 50)
+          so the bird and moon read as separate focal beats without
+          overlapping. scale=0.45 → Heron's native ~35×80 bounds compress
+          to ~16×36 — fits the "small distant bird" reading per cfw-7svm
+          spec (the ~35×20 target couldn't be hit verbatim without
+          distorting the component, so we kept aspect-correct and small).
+          opacity=0.7 + the night-silhouette filter together render as a
+          recognizable bird shape in n.r1 tone against the sky. */}
+      <g
+        data-slot="footer-heron"
+        transform="translate(750 60) scale(0.45)"
+        filter="url(#v3fd-night-silhouette)"
+        opacity="0.7"
+      >
+        <Heron scale={1} />
       </g>
 
       {/* Distant ridge (deepest blue) */}

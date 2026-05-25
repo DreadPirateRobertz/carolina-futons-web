@@ -3,12 +3,12 @@ import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 // cf-3qt.16.4 / cf-qyq1: Footer integration — structural rendering contract.
-// Covers: data-slot presence, LivingFooterBg + LivingFooterScene in atmosphere slot,
+// Covers: data-slot presence, LivingFooterScene in atmosphere slot (cfw-7svm
+// dropped LivingFooterBg per Stilgar directive — atmosphere now hosts the
+// scene alone over cf-footer-bg),
 // and footer content sections (logo, nav, contact).
 
-vi.mock("@/components/site/LivingFooterBg", () => ({
-  LivingFooterBg: () => <div data-testid="living-footer-bg" />,
-}));
+// cfw-7svm: LivingFooterBg was removed from Footer.tsx; no longer mocked.
 
 vi.mock("@/components/site/LivingFooterScene", () => ({
   LivingFooterScene: () => <div data-testid="living-footer-scene" />,
@@ -63,11 +63,9 @@ describe("Footer — atmosphere slot (cf-qyq1)", () => {
     ).not.toBeNull();
   });
 
-  it("LivingFooterBg renders inside the atmosphere slot", () => {
-    const { container } = renderFooter();
-    const atm = container.querySelector("[data-slot='site-footer-atmosphere']")!;
-    expect(atm.querySelector("[data-testid='living-footer-bg']")).not.toBeNull();
-  });
+  // cfw-7svm: dropped the "LivingFooterBg renders inside the atmosphere slot"
+  // assertion — that layer was removed from Footer.tsx. The atmosphere slot
+  // now hosts LivingFooterScene alone over cf-footer-bg.
 
   it("LivingFooterScene renders inside the atmosphere slot", () => {
     const { container } = renderFooter();

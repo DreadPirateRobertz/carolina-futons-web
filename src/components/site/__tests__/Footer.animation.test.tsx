@@ -2,13 +2,12 @@ import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-// cf-qyq1: Footer atmosphere contract — LivingFooterBg + LivingFooterScene
+// cf-qyq1 + cfw-7svm: Footer atmosphere contract — LivingFooterScene
+// (LivingFooterBg removed per Stilgar directive)
 // inside site-footer-atmosphere slot, below newsletter AND copyright (very bottom).
 // Replaces the old MascotFooterDivider/motion.div tests (cf-3qt.16.1).
 
-vi.mock("@/components/site/LivingFooterBg", () => ({
-  LivingFooterBg: () => <div data-testid="living-footer-bg" />,
-}));
+// cfw-7svm: LivingFooterBg no longer rendered by Footer.tsx; no mock needed.
 
 vi.mock("@/components/site/LivingFooterScene", () => ({
   LivingFooterScene: () => <div data-testid="living-footer-scene" />,
@@ -50,11 +49,8 @@ describe("Footer — atmosphere slot (cf-qyq1)", () => {
     ).not.toBeNull();
   });
 
-  it("LivingFooterBg renders inside the atmosphere slot", () => {
-    const { container } = render(<Footer />);
-    const atm = container.querySelector("[data-slot='site-footer-atmosphere']")!;
-    expect(atm.querySelector("[data-testid='living-footer-bg']")).not.toBeNull();
-  });
+  // cfw-7svm: dropped the LivingFooterBg-renders assertion — that layer was
+  // removed from Footer.tsx.
 
   it("LivingFooterScene renders inside the atmosphere slot", () => {
     const { container } = render(<Footer />);
