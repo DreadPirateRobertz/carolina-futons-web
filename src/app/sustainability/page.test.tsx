@@ -58,4 +58,18 @@ describe("SustainabilityPage — smoke", () => {
     const cta = screen.getByRole("link", { name: /ask about trade-in/i });
     expect(cta.getAttribute("href")).toBe("/contact");
   });
+
+  it("renders 6 material card images — no blank sand placeholders (cf-q7lm)", async () => {
+    const { container } = render(await SustainabilityPage());
+    const materialsSection = container.querySelector('[data-slot="materials-repeater"]');
+    expect(materialsSection).not.toBeNull();
+    // All 6 fallback cards must have an <img> — no sand-placeholder divs.
+    const imgs = materialsSection!.querySelectorAll("img");
+    expect(imgs.length).toBe(6);
+    // Every image must have a non-empty src and alt.
+    for (const img of imgs) {
+      expect(img.getAttribute("src")).toBeTruthy();
+      expect(img.getAttribute("alt")).toBeTruthy();
+    }
+  });
 });
