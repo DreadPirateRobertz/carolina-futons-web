@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
+
 import { getWixClient } from "@/lib/wix-client";
 import { optionalEnv } from "@/lib/env";
+
+export const metadata: Metadata = {
+  title: "Smoke — Carolina Futons",
+  robots: { index: false, follow: false },
+};
 
 interface SmokeResult {
   ok: boolean;

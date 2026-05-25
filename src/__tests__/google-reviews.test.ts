@@ -187,14 +187,14 @@ describe("loadReviews", () => {
     expect(result.averageRating).toBeGreaterThan(0);
   });
 
-  it("returns an empty source in production when env is unset (no fake reviews leak)", async () => {
+  it("falls back to fixture in production when env is unset (cfw-gpde: never show empty reviews)", async () => {
     const result = await loadReviews({
       env: { NODE_ENV: "production" },
     });
-    expect(result.source).toBe("empty");
-    expect(result.reviews).toEqual([]);
-    expect(result.averageRating).toBeNull();
-    expect(result.totalReviewCount).toBeNull();
+    expect(result.source).toBe("fixture");
+    expect(result.reviews).toEqual(REVIEWS);
+    expect(result.averageRating).toBeGreaterThan(0);
+    expect(result.totalReviewCount).toBe(REVIEWS.length);
   });
 
   it("returns google data when env is configured and the fetch succeeds", async () => {

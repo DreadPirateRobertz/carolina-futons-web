@@ -7,16 +7,28 @@ import {
   buildLocalBusinessSchema,
   resolveSiteUrl,
 } from "@/lib/seo/json-ld";
+import { DEFAULT_OG_IMAGE } from "@/lib/og";
+import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
+
+const DESCRIPTION =
+  "How Carolina Futons ships frames, mattresses, and Murphy beds — lead times, carriers, and in-home delivery options.";
 
 const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
+const OG = {
+  type: "website" as const,
+  title: "Shipping — Carolina Futons",
+  description: DESCRIPTION,
+  url: `${SITE_URL}/shipping`,
+  images: [DEFAULT_OG_IMAGE],
+};
+
 export const metadata: Metadata = {
   title: "Shipping — Carolina Futons",
-  description:
-    "How Carolina Futons ships frames, mattresses, and Murphy beds — lead times, carriers, and in-home delivery options.",
-  // Self-canonical for the shipping policy. PDP/checkout flow links here with ?from=… params; keep one canonical for indexing.
+  description: DESCRIPTION,
   alternates: { canonical: "/shipping" },
-  openGraph: { url: `${SITE_URL}/shipping` },
+  openGraph: OG,
+  twitter: twitterFromOpenGraph(OG),
 };
 
 const SHIPPING_FAQS = [

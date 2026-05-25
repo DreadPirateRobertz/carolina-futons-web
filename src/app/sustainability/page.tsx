@@ -4,17 +4,29 @@ import Link from "next/link";
 import { listCollectionItems, type WixDataItem } from "@/lib/wix/data";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getSiteContent } from "@/lib/cms/site-content";
+import { DEFAULT_OG_IMAGE } from "@/lib/og";
+import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const DESCRIPTION =
+  "How Carolina Futons builds furniture that lasts decades — responsibly sourced wood, low-VOC finishes, durable construction, and a trade-in program.";
 
 const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
+const OG = {
+  type: "website" as const,
+  title: "Sustainability — Carolina Futons",
+  description: DESCRIPTION,
+  url: `${SITE_URL}/sustainability`,
+  images: [DEFAULT_OG_IMAGE],
+};
+
 export const metadata: Metadata = {
   title: "Sustainability — Carolina Futons",
-  description:
-    "How Carolina Futons builds furniture that lasts decades — responsibly sourced wood, low-VOC finishes, durable construction, and a trade-in program.",
-  // Self-canonical for the sustainability story page so press + partner inbound links with ?utm_source=… don't fragment link equity.
+  description: DESCRIPTION,
   alternates: { canonical: "/sustainability" },
-  openGraph: { url: `${SITE_URL}/sustainability` },
+  openGraph: OG,
+  twitter: twitterFromOpenGraph(OG),
 };
 
 // ── CMS types ──────────────────────────────────────────────────────

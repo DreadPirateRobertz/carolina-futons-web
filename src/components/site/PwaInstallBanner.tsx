@@ -125,14 +125,14 @@ export function PwaInstallBanner() {
         <button
           type="button"
           onClick={handleDismiss}
-          className="rounded-md px-3 py-1.5 text-sm text-cf-muted hover:text-cf-ink"
+          className="inline-flex min-h-[44px] items-center rounded-md px-3 text-sm text-cf-muted hover:text-cf-ink"
         >
           Not now
         </button>
         <button
           type="button"
           onClick={handleInstall}
-          className="rounded-md bg-cf-cta px-3 py-1.5 text-sm font-medium text-white hover:bg-cf-cta/90"
+          className="inline-flex min-h-[44px] items-center rounded-md bg-cf-cta px-3 text-sm font-medium text-white hover:bg-cf-cta/90"
         >
           Install
         </button>

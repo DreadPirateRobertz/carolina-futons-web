@@ -4,15 +4,18 @@
 // "brand promises" band. Emoji glyphs are decorative (aria-hidden) — the
 // text label is the accessible name, not the icon.
 
+import Link from "next/link";
+
 type TrustItem = {
   icon: string;
   label: string;
+  href?: string;
 };
 
 export const TRUST_BAR_ITEMS: ReadonlyArray<TrustItem> = [
   { icon: "🚚", label: "Free White-Glove Delivery" },
   { icon: "⭐", label: "Handcrafted in NC" },
-  { icon: "💰", label: "0% APR Financing" },
+  { icon: "💰", label: "0% APR Financing", href: "/financing" },
   { icon: "🎨", label: "Free Swatch Kit" },
   { icon: "✓", label: "Satisfaction Guarantee" },
 ];
@@ -30,22 +33,38 @@ export function TrustBar() {
         data-testid="trust-bar-list"
         className="mx-auto grid w-full max-w-7xl grid-cols-1 gap-4 px-4 py-5 sm:grid-cols-5 sm:gap-6 sm:px-6 lg:px-8"
       >
-        {TRUST_BAR_ITEMS.map((item) => (
-          <li
-            key={item.label}
-            data-testid="trust-bar-item"
-            className="flex items-center justify-center gap-2 text-center text-sm font-medium"
-          >
-            <span
-              data-testid="trust-bar-icon"
-              aria-hidden="true"
-              className="text-base"
+        {TRUST_BAR_ITEMS.map((item) => {
+          const content = (
+            <>
+              <span
+                data-testid="trust-bar-icon"
+                aria-hidden="true"
+                className="text-base"
+              >
+                {item.icon}
+              </span>
+              <span>{item.label}</span>
+            </>
+          );
+          return (
+            <li
+              key={item.label}
+              data-testid="trust-bar-item"
+              className="flex items-center justify-center gap-2 text-center text-sm font-medium"
             >
-              {item.icon}
-            </span>
-            <span>{item.label}</span>
-          </li>
-        ))}
+              {item.href ? (
+                <Link
+                  href={item.href}
+                  className="flex items-center gap-2 underline-offset-2 hover:underline"
+                >
+                  {content}
+                </Link>
+              ) : (
+                content
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
