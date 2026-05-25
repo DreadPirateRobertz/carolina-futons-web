@@ -69,6 +69,20 @@ describe("generateMetadata", () => {
     });
     expect(meta.alternates).toBeUndefined();
   });
+
+  it("includes openGraph with city name in title", async () => {
+    const meta = await generateMetadata({
+      params: Promise.resolve({ "city-slug": "asheville" }),
+    });
+    expect(meta.openGraph?.title).toMatch(/asheville/i);
+  });
+
+  it("includes twitter card metadata", async () => {
+    const meta = await generateMetadata({
+      params: Promise.resolve({ "city-slug": "asheville" }),
+    });
+    expect(meta.twitter).toBeDefined();
+  });
 });
 
 describe("CityPage — Asheville", () => {
