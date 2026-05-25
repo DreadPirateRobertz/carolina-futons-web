@@ -156,7 +156,7 @@ export function Footer({
                 height={56}
                 className="rounded-md bg-cf-cream/5"
               />
-              <span className="font-heading text-lg font-semibold text-cf-blue">
+              <span className="font-heading text-lg font-semibold text-cf-cream">
                 Carolina Futons
               </span>
             </Link>
