@@ -13,9 +13,9 @@
 // on the same page without requiring a full reload.
 //
 // For returning users whose stored cookie is "granted", getClientSnapshot()
-// returns "granted" immediately on hydration — React detects the mismatch
-// with the server snapshot ("unknown") and re-renders, injecting the pixel
-// scripts within the first frame.
+// returns "granted" on hydration — React detects the mismatch with the
+// server snapshot ("unknown") and schedules a re-render, injecting the pixel
+// scripts without a full page reload.
 
 import { useSyncExternalStore } from "react";
 

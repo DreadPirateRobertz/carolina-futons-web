@@ -33,9 +33,12 @@ vi.mock("next/navigation", () => ({
 
 beforeEach(() => {
   vi.resetModules();
+  // cf-lmix: consent gate must pass for pixel-specific tests to reach script rendering.
+  document.cookie = "cf_consent=granted";
 });
 
 afterEach(() => {
+  document.cookie = "cf_consent=; max-age=0";
   vi.unstubAllEnvs();
 });
 

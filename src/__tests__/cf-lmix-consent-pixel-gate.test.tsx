@@ -113,6 +113,45 @@ describe("cf-lmix — consent pixel gate", () => {
 
         expect(container.firstChild).not.toBeNull();
       });
+
+      it("returns null after revoke: granted→denied via CONSENT_CHANGED_EVENT", async () => {
+        // Simulate a user revoking consent mid-session (e.g. via preferences
+        // page). Pixel should disappear without a reload.
+        document.cookie = "cf_consent=granted";
+        const mod = (await import(pixel.importPath)) as Record<
+          string,
+          () => React.ReactNode
+        >;
+        const Component = mod[pixel.name];
+        const { container } = render(<Component />);
+        expect(container.firstChild).not.toBeNull();
+
+        document.cookie = "cf_consent=denied";
+        act(() => {
+          window.dispatchEvent(new CustomEvent(CONSENT_CHANGED_EVENT));
+        });
+
+        expect(container.firstChild).toBeNull();
+      });
+
+      it("renders when cf_consent is a valid granular JSON grant map (cf-yt6r format)", async () => {
+        // The cf-yt6r extension stores per-signal consent as JSON. Ensure pixels
+        // treat a fully-granted JSON map as "granted" (not "unknown").
+        const grantMap = JSON.stringify({
+          analytics_storage: "granted",
+          ad_storage: "granted",
+          ad_user_data: "granted",
+          ad_personalization: "granted",
+        });
+        document.cookie = `cf_consent=${encodeURIComponent(grantMap)}`;
+        const mod = (await import(pixel.importPath)) as Record<
+          string,
+          () => React.ReactNode
+        >;
+        const Component = mod[pixel.name];
+        const { container } = render(<Component />);
+        expect(container.firstChild).not.toBeNull();
+      });
     });
   }
 });
