@@ -28,7 +28,23 @@ import { test, expect } from "@playwright/test";
 // Lenis note: html.lenis intercepts window.scrollTo, but for these
 // invariants we only need DOM ready + an unscrolled measurement.
 
-const ROUTES = ["/", "/account", "/shop/futon-frames", "/cart"] as const;
+// cfw-w8ee (follow-up, this CL): /design-a-room was missing from the route
+// list even though its RoomPlannerCanvas renders a fixed 600×480 px child.
+// The existing `<div className="overflow-x-auto">` wrapper appears to
+// contain horizontal scroll on desktop, but on the narrowest mobile widths
+// (320×568, 375×667) body.scrollWidth was leaking past the viewport because
+// the wrapper has no explicit `max-w-full` and `overflow-x: clip` on <html>
+// only clips paint, not the underlying scrollWidth metric the cluster
+// reachability cascade depends on. Add the route here so this CL's
+// containment fix in RoomPlannerCanvas is regression-protected at every
+// mobile width morgott's site-wide rollup already exercises.
+const ROUTES = [
+  "/",
+  "/account",
+  "/shop/futon-frames",
+  "/cart",
+  "/design-a-room",
+] as const;
 const WIDTHS = [
   { name: "320×568-se1", width: 320, height: 568 },
   { name: "375×667-se2", width: 375, height: 667 },
