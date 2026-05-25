@@ -57,8 +57,8 @@ const FOOTER_COLUMNS: ReadonlyArray<FooterColumn> = [
   {
     heading: "Shop",
     links: [
-      { label: "Futon Frames", href: "/shop/futon-frames" },
-      { label: "Murphy Cabinet Beds", href: "/shop/murphy-cabinet-beds" },
+      { label: "Futons", href: "/shop/futon-frames" },
+      { label: "Murphy Beds", href: "/shop/murphy-cabinet-beds" },
       { label: "Mattresses", href: "/shop/mattresses" },
       { label: "Platform Beds", href: "/shop/platform-beds" },
     ],

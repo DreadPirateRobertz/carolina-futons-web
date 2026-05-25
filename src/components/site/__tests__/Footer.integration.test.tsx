@@ -98,10 +98,10 @@ describe("Footer — navigation columns", () => {
     renderFooter();
     const shopNav = screen.getByRole("navigation", { name: "Shop" });
     expect(
-      within(shopNav).getByRole("link", { name: "Futon Frames" }),
+      within(shopNav).getByRole("link", { name: "Futons" }),
     ).toHaveAttribute("href", "/shop/futon-frames");
     expect(
-      within(shopNav).getByRole("link", { name: "Murphy Cabinet Beds" }),
+      within(shopNav).getByRole("link", { name: "Murphy Beds" }),
     ).toHaveAttribute("href", "/shop/murphy-cabinet-beds");
   });
 

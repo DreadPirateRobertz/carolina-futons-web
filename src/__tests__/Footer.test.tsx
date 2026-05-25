@@ -159,8 +159,8 @@ describe("Footer — Phase 3 rebrand", () => {
     render(<Footer />);
     const shopNav = screen.getByRole("navigation", { name: "Shop" });
     const expected = [
-      ["Futon Frames", "/shop/futon-frames"],
-      ["Murphy Cabinet Beds", "/shop/murphy-cabinet-beds"],
+      ["Futons", "/shop/futon-frames"],
+      ["Murphy Beds", "/shop/murphy-cabinet-beds"],
       ["Mattresses", "/shop/mattresses"],
       ["Platform Beds", "/shop/platform-beds"],
     ] as const;
