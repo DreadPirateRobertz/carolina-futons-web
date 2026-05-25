@@ -20,12 +20,13 @@ vi.mock("@/components/mascot/MascotPalette", () => ({
 
 // Default mock: night phase, mounted.
 vi.mock("@/lib/hooks/useTimeOfDay", () => ({
-  useTimeOfDay: vi.fn(() => ({ phase: "night", mounted: true, reduceMotion: false })),
+  useTimeOfDay: vi.fn(() => ({ phase: "night", time: 0, mounted: true, reduceMotion: false })),
 }));
 
 function setPhase(phase: string) {
   vi.mocked(useTimeOfDay).mockReturnValueOnce({
     phase: phase as "night" | "dawn" | "day" | "dusk",
+    time: 0,
     mounted: true,
     reduceMotion: false,
   });
