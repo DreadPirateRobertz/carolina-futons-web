@@ -1,0 +1,96 @@
+// cfw-mny.2: @axe-core/playwright runtime a11y scan on key routes.
+//
+// WHY this scope
+//   The cf-7tkf P2 audit (docs/qa/a11y-audit-2026-05-10.md) flagged three
+//   runtime checks that static analysis could not verify. Item 1 was the
+//   axe-core / Lighthouse runtime pass; cf-ukc6 (Vercel-credit conservation)
+//   gated the Lighthouse half because that half wants a Vercel-preview URL
+//   for accurate LCP/CLS interactions. The axe-core half does NOT need
+//   Vercel — axe runs in-page against any rendered DOM, so we can scan
+//   locally against the same dev-server the existing Playwright suite
+//   already boots (playwright.config.ts:48-57).
+//
+//   cfw-mny.1 (e2e/a11y-smoke.spec.ts) locked the structural primitives
+//   (skip-link / lang / main / headers). This spec extends that pattern
+//   with axe-core's WCAG 2.1 AA rule pack so a future change that, e.g.,
+//   introduces a button-name violation on the home page or a missing
+//   alt-text on the Kingston PDP gallery fails CI before merge.
+//
+// WHAT axe-core covers (and doesn't)
+//   axe covers programmatic violations: missing labels, color-contrast on
+//   resolved CSS, ARIA misuse, heading order, landmark uniqueness, focusable
+//   element accessibility names, etc. It does NOT cover screen-reader
+//   announcement order, real keyboard sequencing across pages, or anything
+//   that requires user action (focus trap escape, modal close-on-Esc). Those
+//   remain owed to cfw-mny (parent) under separate child beads.
+//
+// ROUTE choice
+//   - "/"                              top of funnel; layout shell + hero
+//   - "/products/kingston-futon-frame" canonical PDP fixture used by
+//                                      pdp-bnpl.spec.ts, rewards.spec.ts,
+//                                      cf-lsv4-overlay-path-aware, etc.;
+//                                      exercises gallery, variant picker,
+//                                      BNPL widget, breadcrumbs — the
+//                                      densest a11y surface on the site.
+//
+// IF axe surfaces a violation
+//   File each as its own bead (cfw-mny.2 only ships the harness; remediation
+//   lands separately so this PR stays scoped). The test failure message
+//   already includes the violation id, impact, and selectors — paste that
+//   into the new bead.
+
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+// WCAG 2.1 AA is the project's a11y target per cf-7tkf audit. The four tags
+// cover the legal/policy baseline (2.0 A+AA) plus the 2.1 additions
+// (orientation, status messages, etc.). axe maps each rule to one or more
+// of these tags; restricting to these four keeps the scan to the rules the
+// audit committed to, not best-practice rules that add noise.
+const WCAG_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+
+test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
+  test("home page (/) has no WCAG 2.1 AA violations", async ({ page }) => {
+    await page.goto("/");
+    // Wait for the hero/CTA region to settle. networkidle is the right gate
+    // for Next.js client-hydration finishing because hydration completes
+    // synchronously after the last hydration RSC payload finishes streaming;
+    // axe needs the post-hydration DOM (event handlers attached, ARIA
+    // updated) for accurate violation detection.
+    await page.waitForLoadState("networkidle");
+
+    // Three known color-contrast violations on the home page are tracked
+    // under dedicated remediation beads; exclude exactly those regions so
+    // the rest of the home page is still regression-guarded by this spec.
+    // When a bead lands a fix, remove the corresponding .exclude() line —
+    // axe will then guard that region too. **Do not add new excludes here
+    // without a paired bead** — that would silently drop coverage.
+    //   cfw-7q40 (P1) — hero 'Shop Collection' CTA contrast 2.66 (primary action)
+    //   cfw-80gx (P2) — Instagram link contrast 4.1 in social-feeds section
+    //   cfw-y1j9 (P2) — gift-card promo eyebrow text contrast 4.13
+    const results = await new AxeBuilder({ page })
+      .withTags(WCAG_AA_TAGS)
+      .exclude("[data-slot='site-header-hero']") // cfw-7q40
+      .exclude("section[data-slot='social-feeds']") // cfw-80gx
+      .exclude("section[data-slot='gift-card-promo']") // cfw-y1j9
+      .analyze();
+
+    // If this fails, the assertion message prints every violation with id,
+    // impact, help URL, and the selector(s) — paste that into a new bead
+    // and remediate there, not by relaxing this test.
+    expect(results.violations).toEqual([]);
+  });
+
+  test("Kingston PDP (/products/kingston-futon-frame) has no WCAG 2.1 AA violations", async ({
+    page,
+  }) => {
+    await page.goto("/products/kingston-futon-frame");
+    await page.waitForLoadState("networkidle");
+
+    const results = await new AxeBuilder({ page })
+      .withTags(WCAG_AA_TAGS)
+      .analyze();
+
+    expect(results.violations).toEqual([]);
+  });
+});
