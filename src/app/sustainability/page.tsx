@@ -100,11 +100,11 @@ const CERTIFICATIONS_FALLBACK: readonly Certification[] = [
   },
 ] as const;
 
-// Wix CDN base — same pattern used throughout the site (MrPopsMarquee, categories, etc.)
+// Wix CDN base — same split-constant pattern as MrPopsMarquee (w_600,h_400 landscape crop here vs w_640,h_800 portrait there)
 const CDN = "https://static.wixstatic.com/media";
 const CROP = "/v1/fill/w_600,h_400,al_c,q_85/file.jpg";
 
-const MATERIALS_FALLBACK: readonly Material[] = [
+export const MATERIALS_FALLBACK: readonly Material[] = [
   {
     title: "Plantation rubberwood",
     description: "Harvested from rubber trees at the end of their latex-producing life. Dense grain, minimal waste.",
