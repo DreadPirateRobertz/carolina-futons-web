@@ -9,6 +9,7 @@ import {
   PRIVACY_EXCLUDED_ROUTES,
   PRIVACY_EXCLUDED_PREFIXES,
 } from "@/lib/hooks/useHiddenOnRoutes";
+import { useConsentState } from "@/lib/hooks/useConsentState";
 
 // cf-3qt.7.2: GA4 — pageview + ecommerce event surface.
 //
@@ -66,8 +67,12 @@ export function GA4Tag() {
     PRIVACY_EXCLUDED_ROUTES,
     PRIVACY_EXCLUDED_PREFIXES,
   );
+  // cf-lmix: consent gate — no pixel scripts until user accepts the banner.
+  // Hook called before early returns to maintain consistent hook order.
+  const consent = useConsentState();
   if (!MEASUREMENT_ID) return null;
   if (hiddenOnPrivacyRoute) return null;
+  if (consent !== "granted") return null;
 
   const snippet =
     "window.dataLayer = window.dataLayer || [];\n" +

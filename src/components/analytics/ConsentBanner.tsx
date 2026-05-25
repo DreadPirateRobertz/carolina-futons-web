@@ -15,6 +15,7 @@ import {
   useHiddenOnRoutes,
   OVERLAY_EXCLUDED_ROUTES,
 } from "@/lib/hooks/useHiddenOnRoutes";
+import { CONSENT_CHANGED_EVENT } from "@/lib/hooks/useConsentState";
 
 // cf-zhkr / cfw-pa1: bottom-anchored full-width sticky bar for first-time
 // visitors. Renders only when the parsed cookie choice is "unknown" —
@@ -90,6 +91,12 @@ export function ConsentBanner() {
       const result = await setConsentChoice(next);
       if (!result.ok) return;
       setChoice(next);
+      // Notify pixel components (GA4Tag / MetaPixel / etc.) so they can
+      // inject their scripts on the current page without a reload. The
+      // useConsentState hook subscribes to this event via
+      // useSyncExternalStore, causing a synchronous re-render that reads
+      // the now-updated cookie and returns "granted" → scripts appear.
+      window.dispatchEvent(new CustomEvent(CONSENT_CHANGED_EVENT));
       // Update gtag for the current page so any pixels already on the
       // page see the new state. window.gtag is shimmed by ConsentMode's
       // beforeInteractive snippet, so it's always callable here.
