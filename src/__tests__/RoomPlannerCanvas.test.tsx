@@ -1,8 +1,9 @@
-import { describe, it, expect } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 
 import { RoomPlannerCanvas } from "@/components/design-a-room/RoomPlannerCanvas";
 import { DEFAULT_FUTON_IDX, FUTON_OPTIONS } from "@/lib/design-a-room/steps";
+import { encodeLayout } from "@/lib/design-a-room/planner-logic";
 
 describe("RoomPlannerCanvas", () => {
   it("renders dimension inputs with numeric defaults", () => {
@@ -64,7 +65,80 @@ describe("RoomPlannerCanvas", () => {
     const w = screen.getByLabelText(/room width/i) as HTMLInputElement;
     fireEvent.change(w, { target: { value: "abc" } });
     fireEvent.blur(w);
-    // Should not be NaN — either fallback (12) or unchanged
     expect(Number.isFinite(Number(w.value))).toBe(true);
+  });
+
+  describe("cf-f5e5: Share layout feedback (visible, aria-live)", () => {
+    // Seed URL with a layout that has 1 item so the Share button is enabled.
+    const seededLayout = encodeLayout({
+      roomWFt: 12,
+      roomDFt: 10,
+      items: [{ id: "seed-1", futonIdx: 0, xIn: 24, yIn: 24, rotated: false }],
+    });
+
+    beforeEach(() => {
+      Object.defineProperty(window, "location", {
+        value: { ...window.location, search: `?layout=${seededLayout}`, href: `http://localhost/?layout=${seededLayout}` },
+        configurable: true,
+        writable: true,
+      });
+    });
+
+    afterEach(() => {
+      Object.defineProperty(window, "location", {
+        value: { ...window.location, search: "", href: "http://localhost/" },
+        configurable: true,
+        writable: true,
+      });
+      vi.restoreAllMocks();
+      vi.unstubAllGlobals();
+    });
+
+    it("shows 'Link copied!' with role=status after clipboard success", async () => {
+      vi.stubGlobal("navigator", {
+        ...window.navigator,
+        clipboard: { writeText: vi.fn().mockResolvedValue(undefined) },
+      });
+      render(<RoomPlannerCanvas />);
+      const btn = screen.getByRole("button", { name: /share layout/i });
+      expect(btn).not.toBeDisabled();
+      fireEvent.click(btn);
+      await waitFor(() => {
+        const feedback = screen.getByTestId("share-feedback");
+        expect(feedback).toHaveTextContent("Link copied!");
+        expect(feedback.getAttribute("role")).toBe("status");
+      });
+    });
+
+    it("success feedback has visible (non-muted) styling", async () => {
+      vi.stubGlobal("navigator", {
+        ...window.navigator,
+        clipboard: { writeText: vi.fn().mockResolvedValue(undefined) },
+      });
+      render(<RoomPlannerCanvas />);
+      fireEvent.click(screen.getByRole("button", { name: /share layout/i }));
+      await waitFor(() => {
+        const feedback = screen.getByTestId("share-feedback");
+        expect(feedback.className).toContain("emerald");
+      });
+    });
+
+    it("shows fallback URL when clipboard write is denied", async () => {
+      vi.stubGlobal("navigator", {
+        ...window.navigator,
+        clipboard: { writeText: vi.fn().mockRejectedValue(new Error("denied")) },
+      });
+      render(<RoomPlannerCanvas />);
+      fireEvent.click(screen.getByRole("button", { name: /share layout/i }));
+      await waitFor(() => {
+        const feedback = screen.getByTestId("share-feedback");
+        expect(feedback.textContent).toMatch(/layout=/);
+      });
+    });
+
+    it("no share-feedback visible before button is clicked", () => {
+      render(<RoomPlannerCanvas />);
+      expect(screen.queryByTestId("share-feedback")).toBeNull();
+    });
   });
 });

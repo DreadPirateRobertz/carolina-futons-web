@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+
+import { logError } from "@/lib/observability/log";
 
 import {
   FUTON_OPTIONS,
@@ -58,10 +60,13 @@ export function RoomPlannerCanvas() {
     return l ? String(l.roomDFt) : String(ROOM_DEFAULT_D);
   });
   const [items, setItems] = useState<PlacedItem[]>(() => readUrlLayout()?.items ?? []);
-  const [shareMsg, setShareMsg] = useState("");
+  const [shareMsg, setShareMsg] = useState<{ text: string; isSuccess: boolean } | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const dragPayload = useRef<DragPayload | null>(null);
   const dragOffsetInRoom = useRef({ xIn: 0, yIn: 0 });
+  const shareMsgTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => () => { if (shareMsgTimer.current) clearTimeout(shareMsgTimer.current); }, []);
 
   const roomW = parseRoomFt(roomWStr, ROOM_DEFAULT_W);
   const roomD = parseRoomFt(roomDStr, ROOM_DEFAULT_D);
@@ -145,15 +150,19 @@ export function RoomPlannerCanvas() {
   }
 
   async function handleShare() {
+    if (shareMsgTimer.current) clearTimeout(shareMsgTimer.current);
     const state: LayoutState = { roomWFt: roomW, roomDFt: roomD, items };
     const url = buildShareUrl(window.location.href, state);
     try {
       await navigator.clipboard.writeText(url);
-      setShareMsg("Link copied!");
-    } catch {
-      setShareMsg(url);
+      setShareMsg({ text: "Link copied!", isSuccess: true });
+    } catch (err) {
+      if (!(err instanceof DOMException)) {
+        logError("design-a-room", "unexpected clipboard error in handleShare", err);
+      }
+      setShareMsg({ text: url, isSuccess: false });
     }
-    setTimeout(() => setShareMsg(""), 5000);
+    shareMsgTimer.current = setTimeout(() => setShareMsg(null), 5000);
   }
 
   return (
@@ -313,7 +322,18 @@ export function RoomPlannerCanvas() {
           Share layout
         </button>
         {shareMsg && (
-          <span className="break-all text-xs text-cf-muted">{shareMsg}</span>
+          <span
+            role="status"
+            aria-live="polite"
+            data-testid="share-feedback"
+            className={
+              shareMsg.isSuccess
+                ? "text-sm font-medium text-emerald-600"
+                : "break-all text-xs text-cf-muted"
+            }
+          >
+            {shareMsg.text}
+          </span>
         )}
       </div>
 
