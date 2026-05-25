@@ -1,8 +1,21 @@
 // Pipeline integration tests: wixCartToLines mapping + cartReducer hydrate action.
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 
 import { cartReducer, EMPTY_CART, type CartState } from "@/lib/cart/cart-state";
 import { resolveWixMediaUrl } from "@/lib/wix/media";
+
+// cfw-j064 coverage: the inline replica describes the contract but doesn't
+// touch the real `src/lib/wix/cart.ts` — so its new resolveWixMediaUrl +
+// extractVariantLabel branches landed at 53% line coverage and tripped the
+// 84% threshold. The two mocks below neutralise the file's server-only
+// guard + Wix visitor client so we can import the real `wixCartToLines`
+// and hit the production branches directly (see the "production module"
+// describe block at the bottom).
+vi.mock("server-only", () => ({}));
+vi.mock("@/lib/wix/wix-visitor-client", () => ({
+  getExistingVisitorCartClient: vi.fn(),
+  getVisitorCartClient: vi.fn(),
+}));
 
 // ── wixCartToLines ──────────────────────────────────────────────────────────
 
@@ -360,6 +373,107 @@ describe("wixCartToLines", () => {
     });
     expect(lines[0].imageUrl).toBeUndefined();
     expect(lines[1].imageUrl).toBeUndefined();
+  });
+});
+
+// ── wixCartToLines: production-module coverage (cfw-j064) ───────────────────
+//
+// Imports the real `wixCartToLines` from `@/lib/wix/cart` (not the inline
+// replica) so the new resolveWixMediaUrl + extractVariantLabel branches
+// register as covered. The inline replica describes the contract; this
+// block proves the production implementation matches it. Cast the cart
+// fixture to `WixCart` so we don't have to satisfy the full SDK type.
+describe("wixCartToLines (production module, cfw-j064 coverage)", () => {
+  it("resolves a wix:image:// URI to a static.wixstatic.com CDN URL", async () => {
+    const { wixCartToLines: real } = await import("@/lib/wix/cart");
+    type WixCart = Parameters<typeof real>[0];
+    const lines = real({
+      lineItems: [
+        {
+          catalogReference: { catalogItemId: "prod-solstice" },
+          productName: { original: "Solstice Futon Frame" },
+          quantity: 1,
+          price: { amount: "420.00", formattedAmount: "$420.00" },
+          image:
+            "wix:image://v1/abc123~mv2.jpg/solstice.jpg#originWidth=1920&originHeight=1080",
+        },
+      ],
+    } as unknown as WixCart);
+    expect(lines[0].imageUrl).toBe(
+      "https://static.wixstatic.com/media/abc123~mv2.jpg/v1/fill/w_1920,h_1080/solstice.jpg",
+    );
+  });
+
+  it("drops a non-Wix image URL to undefined", async () => {
+    const { wixCartToLines: real } = await import("@/lib/wix/cart");
+    type WixCart = Parameters<typeof real>[0];
+    const lines = real({
+      lineItems: [
+        {
+          catalogReference: { catalogItemId: "prod-x" },
+          productName: "Stray host",
+          quantity: 1,
+          price: { amount: "10.00", formattedAmount: "$10.00" },
+          image: "https://example.com/img/x.jpg",
+        },
+      ],
+    } as unknown as WixCart);
+    expect(lines[0].imageUrl).toBeUndefined();
+  });
+
+  it("builds variantLabel from descriptionLines plainText (joining with ' · ')", async () => {
+    const { wixCartToLines: real } = await import("@/lib/wix/cart");
+    type WixCart = Parameters<typeof real>[0];
+    const lines = real({
+      lineItems: [
+        {
+          catalogReference: { catalogItemId: "prod-kingston" },
+          productName: "Kingston Frame",
+          quantity: 1,
+          price: { amount: "1299.00", formattedAmount: "$1,299.00" },
+          descriptionLines: [
+            { name: { original: "Size" }, plainText: { original: "Queen" } },
+            { name: { original: "Color" }, plainText: { original: "Walnut" } },
+          ],
+        },
+      ],
+    } as unknown as WixCart);
+    expect(lines[0].variantLabel).toBe("Queen · Walnut");
+  });
+
+  it("returns variantLabel: undefined when descriptionLines is missing OR an empty array", async () => {
+    const { wixCartToLines: real } = await import("@/lib/wix/cart");
+    type WixCart = Parameters<typeof real>[0];
+    const lines = real({
+      lineItems: [
+        {
+          catalogReference: { catalogItemId: "p-no-dlines" },
+          productName: "No descriptionLines",
+          quantity: 1,
+          price: { amount: "10.00", formattedAmount: "$10.00" },
+        },
+        {
+          catalogReference: { catalogItemId: "p-empty-dlines" },
+          productName: "Empty descriptionLines array",
+          quantity: 1,
+          price: { amount: "10.00", formattedAmount: "$10.00" },
+          descriptionLines: [],
+        },
+        {
+          catalogReference: { catalogItemId: "p-blank-dlines" },
+          productName: "Blank plainText values",
+          quantity: 1,
+          price: { amount: "10.00", formattedAmount: "$10.00" },
+          descriptionLines: [
+            { plainText: { original: "" } },
+            { plainText: { original: "   " } },
+          ],
+        },
+      ],
+    } as unknown as WixCart);
+    expect(lines[0].variantLabel).toBeUndefined();
+    expect(lines[1].variantLabel).toBeUndefined();
+    expect(lines[2].variantLabel).toBeUndefined();
   });
 });
 
