@@ -50,8 +50,8 @@ The `is-crawlable` audit carries weight ~4.04/13.04 total → 9/13.04 ≈ **69**
 $ curl -sI https://carolina-futons-1fqz9we43-dreadpiraterobertzs-projects.vercel.app | grep x-robots
 x-robots-tag: noindex
 
-# Production domain — no noindex header
-$ curl -sI https://carolinafutons.com | grep -i x-robots
+# Production domain — no noindex header (follow redirect to www.)
+$ curl -sIL https://carolinafutons.com | grep -i x-robots
 (none)
 ```
 
