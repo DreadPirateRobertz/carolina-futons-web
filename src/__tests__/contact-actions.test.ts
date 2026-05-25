@@ -4,6 +4,17 @@ vi.mock("@sentry/nextjs", () => ({
   captureException: vi.fn(),
 }));
 
+// cf-ousj: nodemailer mock so SMTP fallback tests don't need a real mailer.
+type SendMail = (opts: unknown) => Promise<{ accepted: string[] }>;
+const mailMocks = vi.hoisted(() => ({
+  sendMail: vi.fn<SendMail>(),
+  createTransport: vi.fn<(opts: unknown) => { sendMail: SendMail }>(),
+}));
+vi.mock("nodemailer", () => ({
+  default: { createTransport: mailMocks.createTransport },
+  createTransport: mailMocks.createTransport,
+}));
+
 import { sendContactForm } from "@/app/contact/actions";
 
 // Endpoint mirrors the WIX_VELO_SITE_URL default in src/lib/env.ts; if that
@@ -30,11 +41,25 @@ beforeEach(() => {
   fetchMock = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
   vi.spyOn(console, "error").mockImplementation(() => {});
+  // Reset nodemailer mocks; default sendMail resolves (SMTP configured).
+  mailMocks.sendMail.mockReset();
+  mailMocks.sendMail.mockResolvedValue({ accepted: ["carolinafutons@gmail.com"] });
+  mailMocks.createTransport.mockReset();
+  mailMocks.createTransport.mockImplementation(() => ({ sendMail: mailMocks.sendMail }));
+  // Provide SMTP env so trySMTPContact can build a transport in fallback tests.
+  process.env.SMTP_HOST = "smtp.example.com";
+  process.env.SMTP_PORT = "587";
+  process.env.SMTP_USER = "mailer@example.com";
+  process.env.SMTP_PASS = "hunter2";
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+  delete process.env.SMTP_HOST;
+  delete process.env.SMTP_PORT;
+  delete process.env.SMTP_USER;
+  delete process.env.SMTP_PASS;
 });
 
 describe("sendContactForm — validation (no network)", () => {
@@ -114,7 +139,24 @@ describe("sendContactForm — Velo handoff", () => {
     expect(result.status).toBe("success");
   });
 
-  it("returns generic transportError + echoes values when fetch rejects", async () => {
+  it("falls back to SMTP and returns success when fetch rejects (cf-ousj)", async () => {
+    fetchMock.mockRejectedValueOnce(new Error("ECONNRESET"));
+    const result = await sendContactForm(null, fd(VALID));
+    expect(result.status).toBe("success");
+    expect(mailMocks.sendMail).toHaveBeenCalledTimes(1);
+  });
+
+  it("falls back to SMTP and returns success when fetch times out (AbortError) (cf-ousj)", async () => {
+    fetchMock.mockRejectedValueOnce(
+      Object.assign(new Error("The operation was aborted."), { name: "AbortError" }),
+    );
+    const result = await sendContactForm(null, fd(VALID));
+    expect(result.status).toBe("success");
+    expect(mailMocks.sendMail).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns generic transportError + echoes values when fetch rejects AND SMTP is unconfigured", async () => {
+    delete process.env.SMTP_HOST;
     fetchMock.mockRejectedValueOnce(new Error("ECONNRESET"));
     const result = await sendContactForm(null, fd(VALID));
     expect(result.status).toBe("error");
@@ -122,18 +164,6 @@ describe("sendContactForm — Velo handoff", () => {
     expect(result.transportError).toBeTruthy();
     expect(result.values.email).toBe(VALID.email);
     expect(result.values.message).toBe(VALID.message);
-  });
-
-  it("returns generic transportError when fetch times out (AbortError)", async () => {
-    fetchMock.mockRejectedValueOnce(
-      Object.assign(new Error("The operation was aborted."), {
-        name: "AbortError",
-      }),
-    );
-    const result = await sendContactForm(null, fd(VALID));
-    expect(result.status).toBe("error");
-    if (result.status !== "error") return;
-    expect(result.transportError).toBeTruthy();
   });
 
   it("returns rate-limit copy + echoes values when Velo responds 429", async () => {
@@ -164,7 +194,20 @@ describe("sendContactForm — Velo handoff", () => {
     expect(result.values.email).toBe(VALID.email);
   });
 
-  it("surfaces Velo error on 500 (non-rate-limit infra failure)", async () => {
+  it("falls back to SMTP and returns success on Velo 500 (cf-ousj)", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ success: false, error: "Internal server error" }),
+        { status: 500 },
+      ),
+    );
+    const result = await sendContactForm(null, fd(VALID));
+    expect(result.status).toBe("success");
+    expect(mailMocks.sendMail).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns generic transportError on Velo 500 when SMTP is also unconfigured (cf-ousj)", async () => {
+    delete process.env.SMTP_HOST;
     fetchMock.mockResolvedValueOnce(
       new Response(
         JSON.stringify({ success: false, error: "Internal server error" }),
@@ -174,20 +217,16 @@ describe("sendContactForm — Velo handoff", () => {
     const result = await sendContactForm(null, fd(VALID));
     expect(result.status).toBe("error");
     if (result.status !== "error") return;
-    expect(result.transportError).toBe("Internal server error");
+    expect(result.transportError).toBeTruthy();
     expect(result.values.email).toBe(VALID.email);
   });
 
-  it("falls back to generic copy + echoes values when Velo body is unparseable", async () => {
-    fetchMock.mockResolvedValueOnce(
-      new Response("{ broken", { status: 502 }),
-    );
+  it("falls back to SMTP on Velo 502 with unparseable body (cf-ousj)", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("{ broken", { status: 502 }));
     const result = await sendContactForm(null, fd(VALID));
-    expect(result.status).toBe("error");
-    if (result.status !== "error") return;
-    expect(result.transportError).toBeTruthy();
-    expect(result.transportError).not.toMatch(/broken/i);
-    expect(result.values.email).toBe(VALID.email);
+    // 502 is a 5xx — SMTP fallback kicks in; with SMTP configured returns success.
+    expect(result.status).toBe("success");
+    expect(mailMocks.sendMail).toHaveBeenCalledTimes(1);
   });
 
   it("truncates pathologically-long Velo error strings", async () => {
@@ -292,13 +331,18 @@ describe("sendContactForm — Turnstile CAPTCHA", () => {
     ).toContain("contactSubmissions");
   });
 
-  it("hard-fails in production when TURNSTILE_SECRET_KEY is absent", async () => {
+  it("proceeds to Velo (not hard-fail) in production when TURNSTILE_SECRET_KEY is absent (cf-ousj degraded-UI mode)", async () => {
+    // cf-ousj: removed hard-fail guard. When NEXT_PUBLIC_TURNSTILE_SITE_KEY is
+    // absent the widget renders DegradedUI and the server must allow submission.
     vi.stubEnv("NODE_ENV", "production");
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: true }), { status: 200 }),
+    );
     const result = await sendContactForm(null, fd(VALID));
-    expect(result.status).toBe("error");
-    if (result.status !== "error") return;
-    expect(result.transportError).toBeTruthy();
-    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result.status).toBe("success");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url] = fetchMock.mock.calls[0]! as [string];
+    expect(url).toContain("contactSubmissions");
   });
 
   it("blocks submission when token is missing and secret is set", async () => {
@@ -359,5 +403,84 @@ describe("sendContactForm — Turnstile CAPTCHA", () => {
     expect(
       (fetchMock.mock.calls[1]! as [string])[0],
     ).toContain("contactSubmissions");
+  });
+});
+
+// ── SMTP fallback (cf-ousj) ─────────────────────────────────────────────────
+
+describe("sendContactForm — SMTP fallback (cf-ousj)", () => {
+  it("sends to BUSINESS.email with [Contact] subject on Velo 503", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: false, error: "Service unavailable" }), { status: 503 }),
+    );
+    const result = await sendContactForm(null, fd(VALID));
+    expect(result.status).toBe("success");
+    expect(mailMocks.sendMail).toHaveBeenCalledTimes(1);
+    const call = mailMocks.sendMail.mock.calls[0]![0] as {
+      to: string;
+      subject: string;
+      text: string;
+      replyTo: { name: string; address: string };
+    };
+    expect(call.to).toBe("carolinafutons@gmail.com");
+    expect(call.subject).toBe(`[Contact] ${VALID.subject}`);
+    expect(call.text).toContain(VALID.name);
+    expect(call.text).toContain(VALID.email);
+    expect(call.text).toContain(VALID.message);
+    expect(call.replyTo.address).toBe(VALID.email);
+  });
+
+  it("includes phone in SMTP body when provided", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("err", { status: 500 }));
+    await sendContactForm(null, fd({ ...VALID, phone: "828-555-0100" }));
+    const call = mailMocks.sendMail.mock.calls[0]![0] as { text: string };
+    expect(call.text).toContain("828-555-0100");
+  });
+
+  it("includes sizeOfInterest in SMTP body when provided", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("err", { status: 500 }));
+    await sendContactForm(null, fd({ ...VALID, sizeOfInterest: "queen" }));
+    const call = mailMocks.sendMail.mock.calls[0]![0] as { text: string };
+    expect(call.text).toContain("queen");
+  });
+
+  it("returns generic error when SMTP sendMail throws after Velo 500", async () => {
+    fetchMock.mockResolvedValueOnce(new Response("err", { status: 500 }));
+    mailMocks.sendMail.mockRejectedValueOnce(new Error("ECONNREFUSED"));
+    const result = await sendContactForm(null, fd(VALID));
+    expect(result.status).toBe("error");
+    if (result.status !== "error") return;
+    expect(result.transportError).toBeTruthy();
+    expect(result.values.email).toBe(VALID.email);
+    expect(result.values.message).toBe(VALID.message);
+  });
+
+  it("does NOT use SMTP fallback for Velo 4xx client errors", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: false, error: "Bad request" }), { status: 400 }),
+    );
+    const result = await sendContactForm(null, fd(VALID));
+    expect(result.status).toBe("error");
+    expect(mailMocks.sendMail).not.toHaveBeenCalled();
+  });
+
+  it("does NOT use SMTP fallback for Velo 429 rate-limit", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: false }), { status: 429 }),
+    );
+    const result = await sendContactForm(null, fd(VALID));
+    expect(result.status).toBe("error");
+    if (result.status !== "error") return;
+    expect(result.transportError).toMatch(/few minutes/i);
+    expect(mailMocks.sendMail).not.toHaveBeenCalled();
+  });
+
+  it("does NOT use SMTP fallback for Velo 200 { success: false } (app-level rejection)", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: false, error: "duplicate" }), { status: 200 }),
+    );
+    const result = await sendContactForm(null, fd(VALID));
+    expect(result.status).toBe("error");
+    expect(mailMocks.sendMail).not.toHaveBeenCalled();
   });
 });
