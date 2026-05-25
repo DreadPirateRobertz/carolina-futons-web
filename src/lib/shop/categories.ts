@@ -110,6 +110,10 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
       "Murphy cabinet beds that fold a queen-sized bed away without wall hardware — solid hardwood cabinetry in white, vintage, and brown finishes. Free NC delivery.",
     collectionSlug: "murphy-cabinet-beds",
     image: "https://static.wixstatic.com/media/e04e89_818d75df410a41e1a0721207333bc93d~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
+    subcategories: [
+      { slug: "cube-style", name: "Cube Style", nameContains: "Cube" },
+      { slug: "ranchero", name: "Ranchero", nameContains: "Ranchero" },
+    ],
   },
   {
     slug: "platform-beds",
@@ -118,6 +122,10 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
       "Low-profile solid-wood platform beds in twin, full, queen, and king. Handcrafted hardwood with slat support — no boxspring needed. 15-year warranty.",
     collectionSlug: "platform-beds",
     image: "https://static.wixstatic.com/media/e04e89_b9d4cf76a1a84bf5bb4821edc53f6df2~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
+    subcategories: [
+      { slug: "low-profile", name: "Low Profile", nameContains: "Low Profile" },
+      { slug: "monterey", name: "Monterey", nameContains: "Monterey" },
+    ],
   },
   {
     slug: "mattresses",
