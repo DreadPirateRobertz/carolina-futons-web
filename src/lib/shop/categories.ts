@@ -22,7 +22,7 @@ export type Subcategory = {
   nameContains: string | readonly string[];
 };
 
-export function subcategoryMatches(name: string | undefined, sub: Subcategory): boolean {
+export function subcategoryMatches(name: string | null | undefined, sub: Subcategory): boolean {
   const lower = (name ?? "").toLowerCase();
   const patterns = Array.isArray(sub.nameContains) ? sub.nameContains : [sub.nameContains];
   return patterns.some((p) => lower.includes(p.toLowerCase()));
