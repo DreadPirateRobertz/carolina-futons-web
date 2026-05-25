@@ -121,7 +121,7 @@ export async function applyCouponAction(code: string): Promise<CartActionResult>
     // worth a breadcrumb — without the tag, an email-campaign coupon
     // glitch looks identical in Sentry to a Wix outage.
     void logWixFailure("cart", "applyCouponAction", err);
-    return { ok: false, error: toMessage(err) };
+    return { ok: false, error: toCouponMessage(err) };
   }
 }
 
@@ -172,4 +172,27 @@ export async function hydrateCartAction(): Promise<HydrateCartResult> {
 function toMessage(err: unknown): string {
   if (err instanceof Error) return err.message;
   return "Unknown cart error";
+}
+
+const COUPON_ERROR_MESSAGES: Record<string, string> = {
+  ERROR_COUPON_DOES_NOT_EXIST: "That code isn't valid. Check the spelling and try again.",
+  ERROR_COUPON_EXPIRED: "That code has expired.",
+  ERROR_COUPON_ALREADY_USED: "That code has already been used.",
+  ERROR_COUPON_NOT_APPLICABLE: "That code doesn't apply to your cart items.",
+  ERROR_COUPON_LIMIT_PER_CUSTOMER_EXCEEDED: "You've already used this code the maximum number of times.",
+  ERROR_COUPON_MINIMUM_SUBTOTAL_NOT_MET: "Your cart total doesn't meet the minimum for this code.",
+};
+
+function toCouponMessage(err: unknown): string {
+  if (typeof err === "object" && err !== null) {
+    const e = err as { details?: { applicationError?: { code?: unknown } }; code?: unknown };
+    const code =
+      (typeof e.details?.applicationError?.code === "string" && e.details.applicationError.code) ||
+      (typeof e.code === "string" && e.code) ||
+      "";
+    if (code && Object.prototype.hasOwnProperty.call(COUPON_ERROR_MESSAGES, code)) {
+      return COUPON_ERROR_MESSAGES[code];
+    }
+  }
+  return "Could not apply that code. Please try again.";
 }

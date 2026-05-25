@@ -221,29 +221,71 @@ describe("cart server actions", () => {
       expect(result).toEqual({ ok: true, cart: fakeCart });
     });
 
-    it("surfaces invalid-code error message verbatim", async () => {
-      applyCoupon.mockRejectedValueOnce(new Error("Coupon code not valid"));
+    // cf-kuc9: toCouponMessage maps Wix error codes to friendly copy —
+    // raw err.message (which contains Wix JSON payload) is never shown.
+    it("maps ERROR_COUPON_DOES_NOT_EXIST to friendly message", async () => {
+      applyCoupon.mockRejectedValueOnce({
+        details: { applicationError: { code: "ERROR_COUPON_DOES_NOT_EXIST" } },
+      });
       const { applyCouponAction } = await import("@/app/actions/cart");
       const result = await applyCouponAction("BOGUS");
-      expect(result).toEqual({ ok: false, error: "Coupon code not valid" });
+      expect(result).toEqual({
+        ok: false,
+        error: "That code isn't valid. Check the spelling and try again.",
+      });
     });
 
-    it("returns generic error for non-Error rejection (defense in depth)", async () => {
+    it("maps ERROR_COUPON_EXPIRED to friendly message", async () => {
+      applyCoupon.mockRejectedValueOnce({
+        details: { applicationError: { code: "ERROR_COUPON_EXPIRED" } },
+      });
+      const { applyCouponAction } = await import("@/app/actions/cart");
+      const result = await applyCouponAction("OLDCODE");
+      expect(result).toEqual({ ok: false, error: "That code has expired." });
+    });
+
+    it("maps ERROR_COUPON_NOT_APPLICABLE to friendly message", async () => {
+      applyCoupon.mockRejectedValueOnce({
+        details: { applicationError: { code: "ERROR_COUPON_NOT_APPLICABLE" } },
+      });
+      const { applyCouponAction } = await import("@/app/actions/cart");
+      const result = await applyCouponAction("FRAMES20");
+      expect(result).toEqual({
+        ok: false,
+        error: "That code doesn't apply to your cart items.",
+      });
+    });
+
+    it("returns generic fallback for unrecognised error shape (no raw message exposed)", async () => {
+      applyCoupon.mockRejectedValueOnce(new Error('{"applicationError":{"code":"UNKNOWN"},"details":{}}'));
+      const { applyCouponAction } = await import("@/app/actions/cart");
+      const result = await applyCouponAction("ANY");
+      expect(result).toEqual({
+        ok: false,
+        error: "Could not apply that code. Please try again.",
+      });
+      expect((result as { error: string }).error).not.toMatch(/applicationError/);
+    });
+
+    it("returns generic fallback for non-object rejection", async () => {
       applyCoupon.mockRejectedValueOnce("string rejection");
       const { applyCouponAction } = await import("@/app/actions/cart");
       const result = await applyCouponAction("ANY");
-      expect(result).toEqual({ ok: false, error: "Unknown cart error" });
+      expect(result).toEqual({
+        ok: false,
+        error: "Could not apply that code. Please try again.",
+      });
     });
 
     // cf-h78k: catch was missing logWixFailure post-cf-8ys6. Coupon
     // failures (invalid code, Wix outage, expired session) were
     // surfaced to the user but left no Sentry breadcrumb to triage.
     it("Sentry-tags applyCoupon failure via logWixFailure", async () => {
-      const err = new Error("Coupon service down");
+      const err = { details: { applicationError: { code: "ERROR_COUPON_EXPIRED" } } };
       applyCoupon.mockRejectedValueOnce(err);
       const { applyCouponAction } = await import("@/app/actions/cart");
       const result = await applyCouponAction("SUMMER15");
-      expect(result).toEqual({ ok: false, error: "Coupon service down" });
+      expect((result as { error: string }).error).toBe("That code has expired.");
       expect(logWixFailure).toHaveBeenCalledWith(
         "cart",
         "applyCouponAction",
