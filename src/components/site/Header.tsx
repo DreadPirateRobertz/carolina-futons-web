@@ -353,11 +353,16 @@ export function Header({ announcementBar }: HeaderProps = {}) {
             ].join(" ")}
           >
             <div className="max-w-xl text-left">
-              <h1 className="font-heading text-2xl font-bold leading-[1.05] tracking-tight text-[#E8845C] drop-shadow-[0_3px_14px_rgba(0,0,0,0.65)] sm:text-5xl lg:text-[56px]">
+              {/* cf-kxij: this used to be <h1>, but the page-content <h1>
+                  on / is FilterFirst's theme-d-heading. Two competing
+                  <h1>s violate the single-h1 rule (SEO + a11y outline).
+                  Demoted to <h2> so the tagline keeps its heading shape
+                  without stealing the canonical page heading. */}
+              <h2 className="font-heading text-2xl font-bold leading-[1.05] tracking-tight text-[#E8845C] drop-shadow-[0_3px_14px_rgba(0,0,0,0.65)] sm:text-5xl lg:text-[56px]">
                 Handcrafted Comfort,
                 <br />
                 Mountain Inspired.
-              </h1>
+              </h2>
               <p className="mt-3 hidden max-w-lg text-base text-[#F0A882] drop-shadow-[0_2px_8px_rgba(0,0,0,0.7)] sm:mt-6 sm:block sm:text-lg lg:text-xl">
                 Premium futons and furniture from the Blue Ridge Mountains of
                 North Carolina.

@@ -97,6 +97,20 @@ describe("Header (cf-3qt.1 Phase 1)", () => {
     ).toBeInTheDocument();
   });
 
+  it("hero copy renders as <h2>, not <h1> (cf-kxij: single-h1 rule on /)", () => {
+    // The page-content <h1> on / is FilterFirst's theme-d-heading. The
+    // Header's hero tagline used to ALSO render as <h1>, shipping the
+    // home page with two competing <h1>s — an SEO + a11y outline
+    // violation. Demoted to <h2> so the header tagline stays in the
+    // outline (it's a heading-shaped piece of chrome) without competing
+    // with the canonical page heading.
+    renderHeader();
+    const headlineNode = screen.getByText(/handcrafted comfort,/i);
+    const heading = headlineNode.closest("h1, h2");
+    expect(heading, "headline should be inside a heading element").not.toBeNull();
+    expect(heading?.tagName).toBe("H2");
+  });
+
   it("renders the primary nav with shop destinations", () => {
     renderHeader();
     // Two "Primary" navs exist: desktop (hidden md:flex) + mobile drawer
