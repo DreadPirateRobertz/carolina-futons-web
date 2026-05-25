@@ -11,6 +11,39 @@ export function getPhase(h: number): Phase {
   return "dusk";
 }
 
+// cfw-yz7j: dev/qa hatch — when a page is opened with ?debug_hour=N
+// the hook treats the hour as N instead of new Date().getHours(). Lets
+// Stilgar QA the dawn scene (h<7) outside the 7-8am window without
+// waiting for wall-clock or fiddling with the system clock.
+//
+// Production is unaffected: absent / malformed / out-of-range params
+// fall back to the real clock. The regex anchors on `\b` so similar
+// names (debug_hours, xdebug_hour) don't pin the hook to whatever the
+// last query carried.
+export function parseDebugHour(
+  search: string | null | undefined,
+): number | null {
+  if (typeof search !== "string" || search.length === 0) return null;
+  const m = search.match(/[?&]debug_hour=(\d+)\b/);
+  if (!m) return null;
+  const n = Number.parseInt(m[1], 10);
+  if (!Number.isInteger(n) || n < 0 || n > 23) return null;
+  return n;
+}
+
+// Resolve the hour the hook should use right now — debug override wins,
+// otherwise real time. Kept out of the React closure so both the mount
+// read and the 60s interval tick share one source of truth and a future
+// path-changing override (e.g. via history.replaceState) is picked up
+// on the next tick without a remount.
+function readCurrentHour(): number {
+  if (typeof window !== "undefined") {
+    const override = parseDebugHour(window.location.search);
+    if (override !== null) return override;
+  }
+  return new Date().getHours();
+}
+
 export type TimeOfDayState = {
   phase: Phase;
   time: number;
@@ -31,7 +64,7 @@ export function useTimeOfDay({ trackTime = false }: { trackTime?: boolean } = {}
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- one-shot client seed
-    setPhase(getPhase(new Date().getHours()));
+    setPhase(getPhase(readCurrentHour()));
     setMounted(true);
 
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -60,7 +93,7 @@ export function useTimeOfDay({ trackTime = false }: { trackTime?: boolean } = {}
     mq.addEventListener("change", onMotion);
 
     const id = setInterval(() => {
-      setPhase(getPhase(new Date().getHours()));
+      setPhase(getPhase(readCurrentHour()));
     }, 60_000);
 
     return () => {
