@@ -16,6 +16,9 @@
  */
 
 import { test, expect, type ConsoleMessage } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+
+const WCAG_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 const PAGE_TIMEOUT = 20_000;
 
@@ -110,5 +113,41 @@ test.describe("/about page — v3 illustrations", () => {
       timeout: PAGE_TIMEOUT,
     });
     await expect(page.getByText(/1991/)).toBeVisible({ timeout: PAGE_TIMEOUT });
+  });
+});
+
+// ── /about smoke — cf-68j16 ───────────────────────────────────────────────────
+
+test.describe("/about page — smoke", () => {
+  test.setTimeout(35_000);
+
+  test("page title matches /about.*carolina futons/i", async ({ page }) => {
+    await page.goto("/about", { timeout: PAGE_TIMEOUT });
+    await expect(page).toHaveTitle(/about.*carolina futons/i, {
+      timeout: PAGE_TIMEOUT,
+    });
+  });
+
+  test("'What we believe' section heading is visible", async ({ page }) => {
+    await page.goto("/about", { timeout: PAGE_TIMEOUT });
+    await expect(
+      page.getByRole("heading", { name: /what we believe/i }),
+    ).toBeVisible({ timeout: PAGE_TIMEOUT });
+  });
+
+  test("contact email link is present", async ({ page }) => {
+    await page.goto("/about", { timeout: PAGE_TIMEOUT });
+    await expect(
+      page.getByRole("link", { name: /carolinafutons@gmail\.com/i }),
+    ).toBeVisible({ timeout: PAGE_TIMEOUT });
+  });
+
+  test("/about has no WCAG 2.1 AA violations", async ({ page }) => {
+    await page.goto("/about", { timeout: PAGE_TIMEOUT });
+    await page.waitForLoadState("networkidle");
+    const results = await new AxeBuilder({ page })
+      .withTags(WCAG_AA_TAGS)
+      .analyze();
+    expect(results.violations).toEqual([]);
   });
 });
