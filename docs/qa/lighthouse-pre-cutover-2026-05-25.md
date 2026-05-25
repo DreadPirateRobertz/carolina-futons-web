@@ -21,27 +21,41 @@
 
 | Page | Route | LCP (lab, unthrottled) | CLS | Accessibility | Best Practices | SEO |
 |------|-------|----------------------:|----:|:-------------:|:--------------:|:---:|
-| Home | `/` | 510 ms | 0.00 | **97** | 96 | **69** ⚠️ |
-| PLP — Futon Frames | `/shop/futon-frames` | 366 ms | 0.00 | **97** | 100 | **69** ⚠️ |
-| PDP — Kingston Futon Frame | `/products/kingston-futon-frame` | 443 ms | 0.00 | **96** | 100 | **69** ⚠️ |
-| Near (store locator) | `/near` | 189 ms | 0.00 | **97** | 100 | **69** ⚠️ |
-| Contact | `/contact` | 160 ms | 0.00 | **97** | 100 | **69** ⚠️ |
+| Home | `/` | 510 ms | 0.00 | **97** | 96 | 69¹ |
+| PLP — Futon Frames | `/shop/futon-frames` | 366 ms | 0.00 | **97** | 100 | 69¹ |
+| PDP — Kingston Futon Frame | `/products/kingston-futon-frame` | 443 ms | 0.00 | **96** | 100 | 69¹ |
+| Near (store locator) | `/near` | 189 ms | 0.00 | **97** | 100 | 69¹ |
+| Contact | `/contact` | 160 ms | 0.00 | **97** | 100 | 69¹ |
+
+¹ SEO 69 on preview URL only — caused by Vercel platform `x-robots-tag: noindex` (see cf-32me). Not a blocker; production domain expected ≥ 92.
 
 ---
 
 ## Flags (below threshold)
 
-### ❌ SEO 69 — ALL pages (threshold: 80)
+### ✅ SEO 69 — RESOLVED: Vercel preview platform noindex (expected behavior)
 
-Every page scores 69 on SEO. This is a systematic issue, not page-specific. Needs a dedicated follow-on bead before DNS cutover.
+**Root cause diagnosed (cf-32me, 2026-05-25):** Vercel automatically adds `x-robots-tag: noindex` to all non-production preview deployments to prevent them from being indexed by search engines. This header causes Lighthouse's `is-crawlable` audit to fail, which alone accounts for the entire 31-point penalty (weight 4.04 out of 13.04 total weighted points: 4.04 + 9×1.00).
 
-Likely candidates (Lighthouse SEO 69 pattern):
-- Missing or malformed `robots.txt` / sitemap signals on the preview domain
-- `<meta name="robots">` or `x-robots-tag` headers blocking indexing on the preview deployment
-- Structured data / `hreflang` gaps
-- `<title>` or `meta description` length issues
+**Full Lighthouse SEO audit results** (run against `/` on the preview URL):
 
-**Action:** File a follow-on bead to diagnose and fix. Run `lighthouse_audit` on a single page with the full JSON report read to enumerate the 2–4 failing SEO audits.
+| Audit | Score | Weight | Result |
+|-------|-------|--------|--------|
+| `is-crawlable` | ❌ 0 | 4.04 | `x-robots-tag: noindex` from Vercel platform |
+| `document-title` | ✅ 1 | 1.00 | PASS |
+| `meta-description` | ✅ 1 | 1.00 | PASS |
+| `http-status-code` | ✅ 1 | 1.00 | PASS |
+| `link-text` | ✅ 1 | 1.00 | PASS |
+| `crawlable-anchors` | ✅ 1 | 1.00 | PASS |
+| `robots-txt` | ✅ 1 | 1.00 | PASS (`Allow: /` + valid sitemap pointer) |
+| `image-alt` | ✅ 1 | 1.00 | PASS |
+| `hreflang` | ✅ 1 | 1.00 | PASS |
+| `canonical` | ✅ 1 | 1.00 | PASS |
+| `structured-data` | N/A | 0 | Not scored in this Lighthouse version |
+
+**Conclusion:** No SEO issues in application code. The SEO score on the production domain (`carolinafutons.com`) after DNS cutover will not have this header and is expected to score 92–100. **This does not block DNS cutover.**
+
+Verified: `curl -sI <preview-url>/ | grep x-robots-tag` → `x-robots-tag: noindex` (Vercel platform, not app config).
 
 ### ⚠️ Home Best Practices: 96 (not 100)
 
@@ -90,6 +104,11 @@ To complete the baseline with Performance scores, run `npx lighthouse <url> --on
 
 ## Pre-cutover recommendation
 
-- **Block cutover on:** SEO score — 69 is a hard flag. Investigate and fix before DNS switch or document that preview-domain SEO suppression is intentional (e.g., `noindex` header is expected on previews and will be lifted in production config).
-- **Do not block cutover on:** Accessibility (96–97, well above 90), CLS (0.00), LCP lab values (all excellent).
-- **Post-cutover:** Re-run this audit against the production domain to capture CrUX-eligible field data and get real throttled Performance scores.
+- **No remaining blockers from this audit.** SEO 69 was diagnosed as Vercel preview `x-robots-tag: noindex` (expected, platform-level — see cf-32me). All other metrics are healthy.
+- **Do not block cutover on:** SEO score on preview URL, Accessibility (96–97), CLS (0.00), LCP lab values (all excellent).
+- **Post-cutover:** Re-run this audit against `carolinafutons.com` to capture CrUX-eligible field data and real throttled Performance scores.
+
+## Required post-cutover actions
+
+- [ ] Run `npx lighthouse https://carolinafutons.com/ --only-categories=seo --output=json` and confirm SEO score ≥ 92 (verifies production domain does not carry `x-robots-tag: noindex` or any other indexing block)
+- [ ] Re-run full Lighthouse audit (all categories) against production domain for CrUX-eligible baseline and throttled Performance score
