@@ -1,20 +1,18 @@
 "use client";
 
-// Site-wide footer — Phase 3 rebrand + cf-j6ub Living Footer atmosphere.
-// Retires the Phase 1 108px chrome spec in favor of a content-height
-// footer that carries the brand: logo + tagline + real contact data
-// (BUSINESS constant) + social presence. Marketing owns the tagline and
-// the social URLs; the test suite pins exact copy so silent drift
-// (e.g. someone updates a handle without a bead) surfaces as a failure.
+// Site-wide footer — Phase 3 rebrand.
+// Content-height footer: logo + tagline + real contact data (BUSINESS constant)
+// + social presence + time-of-day animated sky at the very bottom.
+// cf-qyq1: LivingFooterBg + LivingFooterScene replace the old static night
+// image and top-of-footer divider — sky animation is now below all content.
 import Image from "next/image";
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
 import { Mail, Phone } from "lucide-react";
 
 import { BUSINESS } from "@/lib/business/contact-info";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
-import { LivingSky } from "@/components/illustrations/LivingSky";
-import { MascotFooterDivider } from "@/components/mascot/MascotFooterDivider";
+import { LivingFooterBg } from "@/components/site/LivingFooterBg";
+import { LivingFooterScene } from "@/components/site/LivingFooterScene";
 
 type SocialLink = {
   name: string;
@@ -141,22 +139,11 @@ export function Footer({
   copyrightLine = DEFAULT_COPYRIGHT_LINE,
   socialUrls = {},
 }: FooterProps = {}) {
-  const prefersReducedMotion = useReducedMotion() ?? false;
-
   return (
     <footer
       data-slot="site-footer"
       className="relative mt-auto overflow-hidden bg-cf-footer-bg text-cf-cream"
     >
-      {/* Animated mascot divider — sky → ridges → sleeping bear, floats gently */}
-      <motion.div
-        aria-hidden="true"
-        className="relative z-10 h-[200px] w-full"
-        animate={prefersReducedMotion ? undefined : { y: [0, -6, 0] }}
-        transition={{ repeat: Infinity, duration: 4, ease: "easeInOut" }}
-      >
-        <MascotFooterDivider className="h-full w-full" />
-      </motion.div>
       <div className="relative z-10 mx-auto w-full max-w-7xl px-4 pb-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="flex flex-col gap-4">
@@ -259,21 +246,24 @@ export function Footer({
         </div>
       </div>
 
+      {/* cf-qyq1: time-of-day sky animation — placed below all static footer content.
+          LivingFooterBg provides the phase-aware gradient; LivingFooterScene overlays
+          the ridges, pines, and sleeping bear. Replaces the hardcoded night scene that
+          was at the top of the footer and the static-looking LivingSky in the narrow
+          copyright strip. */}
+      <div
+        data-slot="site-footer-atmosphere"
+        className="relative z-10 h-[120px] w-full overflow-hidden"
+      >
+        <LivingFooterBg />
+        <LivingFooterScene />
+      </div>
+
       <div
         data-slot="site-footer-bottom"
-        className="relative z-10 overflow-hidden border-t border-cf-cream/10 text-xs text-cf-cream/70"
+        className="relative z-10 border-t border-cf-cream/10 text-xs text-cf-cream/70"
       >
-        {/* cf-iozz: LivingSky cycles dawn/day/dusk/night in the copyright
-            strip. forceNight removed — time-of-day follows the wall clock
-            per cf-12by. Veil keeps copyright text readable. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0"
-        >
-          <LivingSky className="absolute inset-0 h-full" />
-          <div className="absolute inset-0 bg-cf-footer-bg/75" />
-        </div>
-        <div className="relative mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6 lg:px-8">
           <span>{copyrightLine.replace("{year}", String(new Date().getFullYear()))}</span>
           <div className="flex items-center gap-4">
             <Link
