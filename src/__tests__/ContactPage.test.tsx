@@ -239,4 +239,14 @@ describe("ContactPage — owner-editable copy (cf-bbu5)", () => {
       ]),
     );
   });
+
+  it("emits a LocalBusiness JSON-LD script tag", async () => {
+    const { container } = await renderPage();
+    const script = container.querySelector(
+      'script[type="application/ld+json"]#jsonld-contact-localbusiness',
+    );
+    expect(script).not.toBeNull();
+    const parsed = JSON.parse(script!.textContent ?? "{}");
+    expect(parsed["@type"]).toBe("LocalBusiness");
+  });
 });
