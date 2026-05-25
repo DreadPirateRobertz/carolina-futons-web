@@ -103,7 +103,7 @@ test.describe("/about page — v3 illustrations", () => {
 
   // ── Bonus: page content ──────────────────────────────────────────────────────
 
-  test("h1 names the page and founding year 1991 is present", async ({
+  test("h1 names the page and 'opened its doors in 1991' sentence is visible", async ({
     page,
   }) => {
     await page.goto("/about", { timeout: PAGE_TIMEOUT });
