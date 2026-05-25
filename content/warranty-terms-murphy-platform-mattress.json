@@ -1,20 +1,23 @@
 {
   "_meta": {
-    "bead": "cf-j4ue",
-    "description": "Manufacturer warranty terms for murphy cabinet beds, platform beds, and mattresses in the cfw catalog. Researched 2026-05-25 from official manufacturer sites.",
-    "scope": ["murphy-cabinet-beds", "platform-beds", "mattresses"],
-    "manufacturers_covered": ["Night & Day Furniture", "Sealy", "KD Frames", "Otis Bed"],
+    "bead": "cf-j4ue + cf-vjrw",
+    "description": "Manufacturer warranty terms for all cfw catalog product categories. Researched 2026-05-25 from official manufacturer sites.",
+    "scope": ["murphy-cabinet-beds", "platform-beds", "mattresses", "futon-frames"],
+    "manufacturers_covered": ["Night & Day Furniture", "Sealy", "KD Frames", "Otis Bed", "Strata Furniture"],
     "caveats": [
       "Otis Bed Mesa 3000 has a conflicting data point: one retailer lists 5-year, Otis general policy says 10-year. Flagged for direct verification before writing product record.",
       "KD Frames transferability not stated in published policy.",
       "Otis Bed exclusions not publicly documented in machine-readable form (official PDF is image-only).",
-      "Night & Day warranty durations sourced from per-product pages; corporate warranty policy page does not list years explicitly."
+      "Night & Day warranty durations sourced from per-product pages; corporate warranty policy page does not list years explicitly.",
+      "Strata Furniture warranty terms exist only in a 2013 PDF (https://www.stratafurniture.com/Warranty2013.pdf). The PDF binary is not machine-readable without OCR. Duration/exclusions not confirmed from primary source. Contact info@stratafurniture.com or 763-786-3784 for current terms.",
+      "Futon-frame product-to-manufacturer mapping is based on model name matching between carolinafutons.com catalog and manufacturer product listings. Slugs for featured frames (kingston-futon-frame, sedona-futon-frame, asheville-futon-frame) show naming overlap with both Strata and Night & Day lines — manufacturer confirmed per subcategory, not per slug."
     ],
     "sources": {
       "night_and_day": "https://nightanddayfurniture.com/warranty-policy/",
       "sealy": "https://www.sealy.com/warranty-information/mattress-flat-foundation-warranty/",
       "kd_frames": "https://www.kdframes.com/pages/about-us",
-      "otis_bed": "https://www.otisbed.com (official PDF image-only; supplemented by retailer listings)"
+      "otis_bed": "https://www.otisbed.com (official PDF image-only; supplemented by retailer listings)",
+      "strata_furniture": "https://www.stratafurniture.com/Warranty2013.pdf (PDF, binary only; contact for current terms)"
     }
   },
 
@@ -154,6 +157,35 @@
       }
     },
 
+    "strata-furniture": {
+      "name": "Strata Furniture",
+      "website": "https://www.stratafurniture.com",
+      "warranty_policy_url": "https://www.stratafurniture.com/Warranty2013.pdf",
+      "claim_email": "info@stratafurniture.com",
+      "claim_phone": "763-786-3784",
+      "claim_process": "Contact Strata Furniture directly by email or phone. A WarrantyClaimForm.doc.zip is linked from the 2013 PDF.",
+      "registration_required": null,
+      "transferable": null,
+      "products_in_scope": [
+        "Futon frames — finished: Canby, Denali, Dillon, Durango, Galena, Lambton, Lexington, Pagoda, Rockwell, Tiro, Tozi, Trelli",
+        "Wall Hugger™ frames (Wall Hugger technology is Strata's trademark)"
+      ],
+      "warranty_tiers": {
+        "all-futon-frames": {
+          "description": "All Strata Furniture futon frames",
+          "years": null,
+          "type": "limited",
+          "confidence": "low",
+          "notes": "Warranty terms exist in a 2013 PDF only. Duration not extractable from binary PDF without OCR. PDF not updated on public website as of 2026-05-25. Contact Strata directly for current terms before publishing any specific year claim.",
+          "verify_required": true
+        }
+      },
+      "coverage": {
+        "covers": ["Unknown — 2013 PDF not machine-readable"],
+        "exclusions": ["Unknown — 2013 PDF not machine-readable"]
+      }
+    },
+
     "otis-bed": {
       "name": "Otis Bed",
       "website": "https://www.otisbed.com",
@@ -275,6 +307,32 @@
         "catalog_note": "Verify Mesa 3000 warranty duration directly with Otis Bed — conflicting retailer data (5yr vs 10yr general policy)"
       },
       "mattress-protector": { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "note": "Accessory — exact warranty coverage for accessories not separately specified by N&D" }
+    },
+    "futon-frames": {
+      "_note": "Manufacturer mapping by subcategory. Individual slug-to-manufacturer verified via carolinafutons.com URL matches against stratafurniture.com and kdframes.com product listings (2026-05-25). Duration for Strata frames is unconfirmed pending PDF review.",
+      "_subcategory_map": {
+        "front-loading-nesting": "Strata Furniture (front-load/nesting mechanism frames)",
+        "wall-huggers":          "Strata Furniture (Wall Hugger™ is Strata's registered trademark)",
+        "unfinished-wood":       "KD Frames (unfinished tulip poplar hardwood)",
+        "rustic-log":            "manufacturer-unknown — verify"
+      },
+      "canby":     { "manufacturer": "Strata Furniture", "tier": "all-futon-frames", "frame_years": null, "verify_required": true },
+      "denali":    { "manufacturer": "Strata Furniture", "tier": "all-futon-frames", "frame_years": null, "verify_required": true },
+      "dillon":    { "manufacturer": "Strata Furniture", "tier": "all-futon-frames", "frame_years": null, "verify_required": true },
+      "durango":   { "manufacturer": "Strata Furniture", "tier": "all-futon-frames", "frame_years": null, "verify_required": true },
+      "galena":    { "manufacturer": "Strata Furniture", "tier": "all-futon-frames", "frame_years": null, "verify_required": true },
+      "lambton":   { "manufacturer": "Strata Furniture", "tier": "all-futon-frames", "frame_years": null, "verify_required": true },
+      "lexington": { "manufacturer": "Strata Furniture", "tier": "all-futon-frames", "frame_years": null, "verify_required": true },
+      "pagoda":    { "manufacturer": "Strata Furniture", "tier": "all-futon-frames", "frame_years": null, "verify_required": true },
+      "rockwell":  { "manufacturer": "Strata Furniture", "tier": "all-futon-frames", "frame_years": null, "verify_required": true },
+      "tiro":      { "manufacturer": "Strata Furniture", "tier": "all-futon-frames", "frame_years": null, "verify_required": true },
+      "tozi":      { "manufacturer": "Strata Furniture", "tier": "all-futon-frames", "frame_years": null, "verify_required": true },
+      "trelli":    { "manufacturer": "Strata Furniture", "tier": "all-futon-frames", "frame_years": null, "verify_required": true },
+      "kd-lounger":      { "manufacturer": "KD Frames", "tier": "all-products", "frame_years": 5 },
+      "studio-bifold":   { "manufacturer": "KD Frames", "tier": "all-products", "frame_years": 5 },
+      "kingston-futon-frame":  { "manufacturer": "manufacturer-unknown", "tier": null, "verify_required": true, "note": "Not in confirmed Strata or KD product listings. Possible Strata unlisted model or Night & Day frame. Verify against Wix product description." },
+      "sedona-futon-frame":    { "manufacturer": "manufacturer-unknown", "tier": null, "verify_required": true, "note": "Sedona name matches Night & Day futon-collection (see mattresses.sedona). Could be N&D frame-only SKU or Strata unlisted model. Verify." },
+      "asheville-futon-frame": { "manufacturer": "manufacturer-unknown", "tier": null, "verify_required": true, "note": "Asheville name matches Night & Day futon-collection (see mattresses.asheville). Could be N&D frame-only SKU or Strata unlisted model. Verify." }
     }
   }
 }
