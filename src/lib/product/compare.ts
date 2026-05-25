@@ -88,13 +88,24 @@ export type CompareProduct = {
   }> | null;
 };
 
+// cf-qheq: compare attribute labels don't match Wix catalog option names —
+// "Mattress Size" label → Wix option "Size", "Available Fabrics" label →
+// Wix option "Color". Map is keyed by lowercase compare label, valued by
+// lowercase Wix option name. Renaming the Wix options would break the PDP
+// variant picker, so we bridge the gap here instead.
+const OPTION_ALIASES: Readonly<Record<string, string>> = {
+  "mattress size": "size",
+  "available fabrics": "color",
+};
+
 /**
  * cf-th74: read a picker attribute from productOptions.
  *
  * Returns the choice values joined as `"Oak, Maple, Cherry"`, or null when
  * no matching option exists / its choices list is empty. Match is
  * case-insensitive so a catalog typo on the option name doesn't surface as
- * "—" in the table.
+ * "—" in the table. cf-qheq adds OPTION_ALIASES to handle Wix catalog
+ * names that differ from the compare attribute labels.
  */
 function readProductOption(
   product: CompareProduct,
@@ -103,7 +114,10 @@ function readProductOption(
   const options = product.productOptions;
   if (!options || options.length === 0) return null;
   const target = label.toLowerCase();
-  const option = options.find((o) => o.name?.toLowerCase() === target);
+  const aliased = OPTION_ALIASES[target];
+  const option =
+    options.find((o) => o.name?.toLowerCase() === target) ??
+    (aliased ? options.find((o) => o.name?.toLowerCase() === aliased) : undefined);
   if (!option) return null;
   const choices = option.choices ?? [];
   const values = choices
@@ -114,7 +128,7 @@ function readProductOption(
 }
 
 /**
- * cf-th74 (existing path preserved): read a spec row from additionalInfoSections.
+ * Read a spec row from additionalInfoSections.
  *
  * Returns the section description with simple HTML tags stripped, or null
  * when no matching section exists or the description is blank.
@@ -156,7 +170,7 @@ export function getCompareAttribute(
     return product.inStock === false ? "Out of Stock" : "In Stock";
   }
   // cf-th74: productOptions is the source of truth for picker attributes
-  // (Frame Material, Mattress Size). additionalInfoSections is the
+  // (Frame Material, Mattress Size, Available Fabrics). additionalInfoSections is the
   // catalog-curated spec sheet for static attributes (Closed Dimensions,
   // Weight Capacity). Check picker first — if a catalog editor shadows a
   // picker option with a spec row, the picker option is what the shopper

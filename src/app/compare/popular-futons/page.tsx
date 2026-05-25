@@ -13,25 +13,25 @@ import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 // /compare?slugs=… is robots:noindex (correct — arbitrary slug-tuple
 // permutations aren't crawl-worthy). This canonical sub-route renders
 // a fixed 3-frame comparison that IS index-worthy: "Compare the
-// kingston, sedona, and alpine futon frames side by side" is the kind
+// Kingston, Sunrise, and Albany futon frames side by side" is the kind
 // of long-tail SERP cfw can actually win.
 //
-// WHY this slug set: chosen from the video-catalog (src/lib/videos/
-// catalog.ts) where each productSlug is paired with a confirmed
-// existing-frame video — guarantees the slugs render rather than
-// 404'ing the comparison rows. Marketing can edit POPULAR_SLUGS in
-// place; sibling curated routes (e.g. /compare/popular-mattresses)
-// would follow the same pattern.
+// cf-qheq: corrected to Wix catalog slugs (kingston, sunrise, albany).
+// Previous slugs used a "-futon-frame" suffix that the Wix catalog does
+// not use — Wix slugs match the product name directly. Sedona/Alpine
+// are "Contact for availability" mattresses in the catalog, not frames.
+// Kingston, Sunrise, Albany are solid-hardwood frames at different price
+// points ($529–$779), all active in the catalog.
 
 const POPULAR_SLUGS: ReadonlyArray<string> = [
-  "kingston-futon-frame",
-  "sedona-futon-frame",
-  "alpine-futon-frame",
+  "kingston",
+  "sunrise",
+  "albany",
 ] as const;
 
-const TITLE = "Compare Popular Futon Frames — Kingston vs Sedona vs Alpine";
+const TITLE = "Compare Popular Futon Frames — Kingston vs Sunrise vs Albany";
 const DESCRIPTION =
-  "Side-by-side comparison of the kingston, sedona, and alpine futon frames — solid hardwood, American-made, 15-year warranty.";
+  "Side-by-side comparison of the Kingston, Sunrise, and Albany futon frames — solid hardwood, American-made, backed by our frame warranty.";
 
 const OPEN_GRAPH = {
   type: "website" as const,

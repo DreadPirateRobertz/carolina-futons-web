@@ -234,3 +234,48 @@ describe("getCompareAttribute — Price via formatPlpPrice (cf-th74 bug 2)", () 
     expect(getCompareAttribute({}, "Price")).toBe("—");
   });
 });
+
+// cf-qheq: OPTION_ALIASES bridge — Wix catalog names "Size" and "Color"
+// whereas compare attributes label them "Mattress Size" and "Available Fabrics".
+// These tests pin the alias resolution so a future rename doesn't silently
+// regress every aliased row back to "—".
+describe("getCompareAttribute — OPTION_ALIASES (cf-qheq)", () => {
+  it('resolves "Mattress Size" via alias when Wix option is named "Size"', () => {
+    const product: CompareProduct = {
+      productOptions: [{ name: "Size", choices: [{ value: "Twin" }, { value: "Full" }] }],
+    };
+    expect(getCompareAttribute(product, "Mattress Size")).toBe("Twin, Full");
+  });
+
+  it('resolves "Available Fabrics" via alias when Wix option is named "Color"', () => {
+    const product: CompareProduct = {
+      productOptions: [
+        { name: "Color", choices: [{ value: "Natural" }, { value: "Chocolate" }] },
+      ],
+    };
+    expect(getCompareAttribute(product, "Available Fabrics")).toBe(
+      "Natural, Chocolate",
+    );
+  });
+
+  it("prefers direct-match over alias when both exist", () => {
+    // A product that has BOTH "Mattress Size" (direct) and "Size" (alias target).
+    // Direct match must win so catalog editors naming the option correctly
+    // don't get overridden by the alias fallback.
+    const product: CompareProduct = {
+      productOptions: [
+        { name: "Mattress Size", choices: [{ value: "Queen" }] },
+        { name: "Size", choices: [{ value: "Twin" }] },
+      ],
+    };
+    expect(getCompareAttribute(product, "Mattress Size")).toBe("Queen");
+  });
+
+  it('returns "—" for an unknown label that has no alias', () => {
+    const product: CompareProduct = {
+      productOptions: [{ name: "Color", choices: [{ value: "Ebony" }] }],
+    };
+    // "Frame Color" is not in OPTION_ALIASES and doesn't directly match "Color"
+    expect(getCompareAttribute(product, "Frame Color")).toBe("—");
+  });
+});
