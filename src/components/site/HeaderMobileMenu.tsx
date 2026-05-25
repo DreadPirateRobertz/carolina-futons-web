@@ -17,8 +17,8 @@ import { ThemeToggle } from "@/components/site/ThemeToggle";
 // crash the App Router server pass).
 
 const PRIMARY_NAV = [
-  { label: "Futon Frames", href: "/shop/futon-frames" },
-  { label: "Murphy Cabinet Beds", href: "/shop/murphy-cabinet-beds" },
+  { label: "Futons", href: "/shop/futon-frames" },
+  { label: "Murphy Beds", href: "/shop/murphy-cabinet-beds" },
   { label: "Platform Beds", href: "/shop/platform-beds" },
   { label: "Mattresses", href: "/shop/mattresses" },
   { label: "Sale", href: "/shop/sale" },
