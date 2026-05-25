@@ -125,6 +125,14 @@ test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
     "/blog",
     "/guides",
     "/near",
+    "/near/hendersonville", // cf-2gbnk: city landing pages
+    "/near/asheville",
+    "/near/charlotte",
+    "/near/raleigh",
+    "/near/greensboro",
+    "/near/greenville",
+    "/near/spartanburg",
+    "/near/columbia",
     "/reviews",
     "/search", // cf-m2pas
     "/visit",
