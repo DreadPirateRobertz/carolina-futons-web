@@ -145,9 +145,10 @@ test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
     const response = await page.goto("/contact");
     expect(response!.status()).toBe(200);
     await page.waitForLoadState("networkidle");
-    // Wait for the contact form to be visible before axe runs — Suspense-
-    // deferred forms could be missed if axe fires before hydration completes.
-    await page.locator("form").first().waitFor({ state: "visible", timeout: PAGE_TIMEOUT });
+    // Wait for the contact form specifically (not the first form in DOM order,
+    // which could be AppointmentForm) — matches the selector pattern from
+    // contact-page.spec.ts; Suspense-deferred forms need this gate.
+    await page.getByRole("form", { name: /contact form/i }).waitFor({ state: "visible", timeout: PAGE_TIMEOUT });
 
     // Exclude the Turnstile CAPTCHA iframe — third-party widget with its
     // own a11y surface that CF does not control. cf-evt4 ensures it degrades
