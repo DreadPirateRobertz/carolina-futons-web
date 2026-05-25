@@ -226,8 +226,9 @@ export function LivingFooterScene() {
           <circle cx="460" cy="310" r="13" fill="#FFD060" opacity="0.70" />
         </g>
 
-        {/* ── DAY: sun disc — upper-right-of-centre sky (cf-aqk3: x=1080 keeps
-             glow edge at 1152, inside the 375px mobile window) ── */}
+        {/* ── DAY: sun disc — upper-right-of-centre sky (cf-aqk3: x=1080; glow
+             zero-opacity terminus at 1152 — 4.5px past the 1147.5 clip edge,
+             no visible pixels bleed outside the 375px mobile window) ── */}
         <g style={phaseStyle(isDay, mounted)}>
           <g transform="translate(1080 48)">
             <circle className="lfs-sun" r="72"  fill="url(#lfs-sun-glow)" />
