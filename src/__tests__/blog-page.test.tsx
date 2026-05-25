@@ -50,4 +50,29 @@ describe("BlogPage", () => {
     expect(typeof metadata.description).toBe("string");
     expect((metadata.description ?? "").length).toBeGreaterThan(0);
   });
+
+  it("renders BlogPosting ItemList JSON-LD when posts are present (cf-jgo7)", async () => {
+    const STUB_POST = {
+      _id: "p1",
+      slug: "how-to-pick-a-futon",
+      title: "How to Pick a Futon",
+      excerpt: "Picking a futon guide.",
+      heroImageUrl: null,
+      firstPublishedDate: new Date("2026-01-01"),
+      minutesToRead: 5,
+    };
+    listPosts.mockResolvedValue([STUB_POST]);
+    const { container } = render(await BlogPage());
+    const script = container.querySelector('script[type="application/ld+json"]');
+    expect(script).not.toBeNull();
+    const parsed = JSON.parse(script!.textContent ?? "{}");
+    expect(parsed["@type"]).toBe("ItemList");
+    expect(parsed.itemListElement[0].item["@type"]).toBe("BlogPosting");
+  });
+
+  it("omits JSON-LD when no posts are present (cf-jgo7)", async () => {
+    listPosts.mockResolvedValue([]);
+    const { container } = render(await BlogPage());
+    expect(container.querySelector('script[type="application/ld+json"]')).toBeNull();
+  });
 });

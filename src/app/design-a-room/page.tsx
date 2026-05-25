@@ -10,6 +10,8 @@ import { DESIGN_STEPS } from "@/lib/design-a-room/steps";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 import { getSiteContent } from "@/lib/cms/site-content";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildHowToSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 
 const DESIGN_A_ROOM_TITLE = "Design a Room — Carolina Futons";
 const DESIGN_A_ROOM_DESCRIPTION =
@@ -84,8 +86,10 @@ export default async function DesignARoomPage() {
     getSiteContent("design-a-room.other-ways.heading", DAR_FALLBACKS.otherWaysHeading),
   ]);
 
+  const siteUrl = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
   return (
     <main className="w-full">
+      <JsonLd id="jsonld-design-howto" schema={buildHowToSchema(DESIGN_STEPS, siteUrl)} />
       <div className="max-h-72 w-full overflow-hidden">
         <StargazingHero />
       </div>

@@ -40,7 +40,7 @@ describe("DesignARoomPage — metadata", () => {
   });
 });
 
-describe("DesignARoomPage — rendering (cf-gl7p)", () => {
+describe("DesignARoomPage — rendering", () => {
   it("renders the hero h1", async () => {
     await renderPage();
     expect(
@@ -100,7 +100,7 @@ describe("DesignARoomPage — rendering (cf-gl7p)", () => {
   });
 });
 
-describe("DesignARoomPage — CMS override (cfw-gpa)", () => {
+describe("DesignARoomPage — CMS override", () => {
   it("uses CMS values for headings and CTA when present", async () => {
     mockGetSiteContent.mockImplementation(async (key: string, fallback: string) => {
       if (key === "design-a-room.intro.eyebrow") return "Complimentary consultation";
@@ -121,7 +121,19 @@ describe("DesignARoomPage — CMS override (cfw-gpa)", () => {
   });
 });
 
-describe("DesignARoomPage — SiteContent key contract (cfw-gpa)", () => {
+describe("DesignARoomPage — HowTo JSON-LD", () => {
+  it("renders HowTo JSON-LD schema with DESIGN_STEPS", async () => {
+    const { container } = await renderPage();
+    const script = container.querySelector('script[type="application/ld+json"]');
+    expect(script).not.toBeNull();
+    const parsed = JSON.parse(script!.textContent ?? "{}");
+    expect(parsed["@type"]).toBe("HowTo");
+    expect(parsed.url).toContain("/design-a-room");
+    expect(Array.isArray(parsed.step) && parsed.step.length).toBeGreaterThan(0);
+  });
+});
+
+describe("DesignARoomPage — SiteContent key contract", () => {
   it("queries all 12 design-a-room.* keys", async () => {
     await renderPage();
     const keys = mockGetSiteContent.mock.calls.map(([key]: string[]) => key);

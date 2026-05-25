@@ -97,4 +97,20 @@ describe("VideosPage — structure", () => {
     render(await VideosPage());
     expect(screen.getByTestId("video-gallery").getAttribute("data-count")).toBe("1");
   });
+
+  it("renders VideoObject ItemList JSON-LD when videos are present (cf-jgo7)", async () => {
+    listVideosMock.mockResolvedValue({ items: [STUB_VIDEO] });
+    const { container } = render(await VideosPage());
+    const script = container.querySelector('script[type="application/ld+json"]');
+    expect(script).not.toBeNull();
+    const parsed = JSON.parse(script!.textContent ?? "{}");
+    expect(parsed["@type"]).toBe("ItemList");
+    expect(parsed.itemListElement[0].item["@type"]).toBe("VideoObject");
+  });
+
+  it("omits JSON-LD when no videos are present (cf-jgo7)", async () => {
+    listVideosMock.mockResolvedValue({ items: [] });
+    const { container } = render(await VideosPage());
+    expect(container.querySelector('script[type="application/ld+json"]')).toBeNull();
+  });
 });

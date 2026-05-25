@@ -4,6 +4,8 @@ import { HeroReveal } from "@/components/motion/HeroReveal";
 import { VideoGallery } from "@/components/videos/VideoGallery";
 import { listVideos } from "@/lib/cms/videos";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildVideoListingSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 
 export const metadata: Metadata = {
   title: "Product Videos — Carolina Futons",
@@ -24,9 +26,16 @@ export const metadata: Metadata = {
 
 export default async function VideosPage() {
   const { items: videos } = await listVideos();
+  const siteUrl = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+      {videos.length > 0 && (
+        <JsonLd
+          id="jsonld-videos-listing"
+          schema={buildVideoListingSchema(videos, siteUrl)}
+        />
+      )}
       <HeroReveal>
         <header className="space-y-3">
           <p className="text-xs font-medium uppercase tracking-[0.2em] text-cf-cta">
