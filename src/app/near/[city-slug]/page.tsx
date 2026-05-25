@@ -34,6 +34,7 @@ export async function generateMetadata({
 
   const og = {
     type: "website" as const,
+    url: `${SITE_URL}/near/${slug}`,
     title,
     description,
     images: [DEFAULT_OG_IMAGE],
