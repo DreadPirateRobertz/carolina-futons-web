@@ -37,12 +37,19 @@ test.describe("edge cases — 404, redirects, empty states, API errors (cf-l8p3)
 
   test("C2: /refund-policy → 308 permanent redirect → /returns", async ({
     page,
+    request,
   }) => {
+    // Verify the 308 status directly — page.goto follows redirects so we
+    // must intercept before the chain to confirm permanent (not temporary).
+    const redirectRes = await request.get("/refund-policy", {
+      maxRedirects: 0,
+    });
+    expect(redirectRes.status()).toBe(308);
+    expect(redirectRes.headers()["location"]).toMatch(/\/returns$/);
+
+    // Also confirm the full navigation lands at /returns with a 200.
     const res = await page.goto("/refund-policy");
-    // After following the redirect, the final URL must be /returns.
     expect(page.url()).toMatch(/\/returns$/);
-    // Playwright follows redirects; the initial response should have been a 3xx.
-    // We confirm landing is 200.
     expect(res?.status()).toBe(200);
   });
 
@@ -117,6 +124,10 @@ test.describe("edge cases — 404, redirects, empty states, API errors (cf-l8p3)
   test("C7: /cart with empty cart renders empty state (not broken layout)", async ({
     page,
   }) => {
+    // Register before navigation so load-time crashes are captured.
+    const errors: string[] = [];
+    page.on("pageerror", (err) => errors.push(err.message));
+
     // Navigate to /cart without adding anything — cold session, no cookies.
     const res = await page.goto("/cart");
     expect(res?.status()).toBe(200);
@@ -126,10 +137,8 @@ test.describe("edge cases — 404, redirects, empty states, API errors (cf-l8p3)
       page.getByText(/your cart is empty/i),
     ).toBeVisible();
 
-    // No JavaScript error thrown (no crash boundary).
-    const errors: string[] = [];
-    page.on("pageerror", (err) => errors.push(err.message));
-    // Allow hydration to settle.
+    // Allow hydration to settle, then assert no unfiltered JS errors.
+    // Hydration warnings are suppressed — they are expected in dev mode.
     await page.waitForTimeout(500);
     expect(errors.filter((e) => !/hydration/i.test(e))).toHaveLength(0);
   });
