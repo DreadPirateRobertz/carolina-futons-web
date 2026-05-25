@@ -355,7 +355,7 @@ export default async function PlpPage(props: {
       </div>
 
       {/* cfw-dv5: sub-category pill filters — rendered only when the category
-          defines subcategories (currently futon-frames only). */}
+          defines subcategories (futon-frames, murphy-cabinet-beds, platform-beds). */}
       {(category.subcategories?.length ?? 0) > 0 && (
         <CategoryPills
           subcategories={category.subcategories!}
