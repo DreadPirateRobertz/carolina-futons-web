@@ -383,6 +383,27 @@ describe("HeaderMobileMenu", () => {
     expect(document.activeElement).toBe(trigger);
   });
 
+  // ── cf-tdq9: ThemeToggle in drawer ────────────────────────────────────────
+
+  it("drawer contains a theme toggle button (cf-tdq9)", () => {
+    renderMenu();
+    const drawer = document.getElementById("mobile-nav-drawer")!;
+    const themeBtn = drawer.querySelector(
+      'button[aria-label="Switch to light mode"], button[aria-label="Switch to dark mode"]',
+    );
+    expect(themeBtn).not.toBeNull();
+  });
+
+  it("theme toggle label reflects current dark-mode state", () => {
+    renderMenu();
+    const drawer = document.getElementById("mobile-nav-drawer")!;
+    const themeBtn = drawer.querySelector(
+      'button[aria-label="Switch to light mode"], button[aria-label="Switch to dark mode"]',
+    )!;
+    // In jsdom, <html> has no "dark" class, so the label is "Switch to dark mode"
+    expect(themeBtn.getAttribute("aria-label")).toBe("Switch to dark mode");
+  });
+
   it("in-drawer close button returns focus to the hamburger trigger", async () => {
     renderMenu();
     const trigger = screen.getByRole("button", { name: /open navigation menu/i });

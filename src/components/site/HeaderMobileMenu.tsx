@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
+import { ThemeToggle } from "@/components/site/ThemeToggle";
 
 // cf-mobile-hamburger-portal: the drawer
 // render originally lived inline next to the trigger button, which
@@ -275,6 +276,12 @@ function DrawerTree({
             ))}
           </ul>
         </nav>
+
+        {/* cf-tdq9: theme toggle — accessible on mobile via drawer footer */}
+        <div className="border-t border-cf-divider/60 px-4 py-3 flex items-center gap-3">
+          <ThemeToggle />
+          <span className="text-sm text-cf-charcoal/70">Toggle dark mode</span>
+        </div>
       </div>
     </>
   );
