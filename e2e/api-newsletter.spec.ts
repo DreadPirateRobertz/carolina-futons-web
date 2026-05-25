@@ -52,8 +52,15 @@ test.describe("/api/newsletter — wire contract", () => {
   });
 
   test("invalid json: returns 400 invalid-json", async ({ request }) => {
+    // cfw-mjre: "not-json" / "{" both went through Playwright's auto-
+    // serialization layer and got JSON-stringified before hitting the
+    // route, so request.json() succeeded and the route fell through to
+    // the invalid-email branch. Send the malformed body as raw bytes
+    // (Buffer) — Playwright bypasses serialization, the route receives
+    // "{" verbatim, request.json() throws, and the invalid-json branch
+    // fires as intended.
     const res = await request.post("/api/newsletter", {
-      data: "not-json",
+      data: Buffer.from("{", "utf-8"),
       headers: { "content-type": "application/json" },
     });
     expect(res.status()).toBe(400);

@@ -16,6 +16,15 @@
 
 import { test, expect } from "@playwright/test";
 
+// cfw-38ij: this whole spec is a Vercel-preview smoke matrix — it asserts
+// connected-backend contracts (401 / 409 / 200) that require a working
+// Wix SDK + real Wix tenant. In fixture-mode CI (no WIX_VELO_SITE_URL,
+// no real tenant), the auth routes return 500 because the SDK fails to
+// initialize, which is correct behavior for that environment but breaks
+// the contract assertions. Skip in fixture mode; run unconditionally
+// against any BASE_URL that has the env vars wired.
+const isFixtureMode = process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS === "1";
+
 // Fixed reserved-for-smoke-testing account — already registered in Wix so
 // /api/auth/register reliably returns 409 (emailAlreadyExists) without
 // creating throwaway accounts on every run.
@@ -23,6 +32,11 @@ const SMOKE_EMAIL = "halworker85+cfw-hb3@gmail.com";
 const SMOKE_WRONG_PASSWORD = "definitely-wrong-password-12345";
 
 test.describe("/api/auth/register — smoke (cfw-62f)", () => {
+  test.skip(
+    isFixtureMode,
+    "cfw-38ij: smoke matrix needs a connected Wix SDK — run against BASE_URL=https://carolina-futons-web.vercel.app",
+  );
+
   test("returns 200 or 409 — not 502 (Wix SDK connected)", async ({
     request,
   }) => {
@@ -51,6 +65,11 @@ test.describe("/api/auth/register — smoke (cfw-62f)", () => {
 });
 
 test.describe("/api/auth/login — smoke (cfw-62f)", () => {
+  test.skip(
+    isFixtureMode,
+    "cfw-38ij: smoke matrix needs a connected Wix SDK — run against BASE_URL=https://carolina-futons-web.vercel.app",
+  );
+
   test("wrong credentials return 401 — not 502 (Wix SDK connected)", async ({
     request,
   }) => {

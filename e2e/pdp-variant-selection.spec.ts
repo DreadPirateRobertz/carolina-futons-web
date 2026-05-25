@@ -88,7 +88,21 @@ test.describe("PDP variant selection (cfw-1nm)", () => {
     await expect(page.getByTestId("variant-price")).toContainText(
       /\$1,?899/,
     );
-    await page.getByRole("button", { name: /add to cart/i }).first().click();
+    // AddToCartButton's accessible name is the aria-label, which is
+    // "Add Monterey Platform Bed — Size: King to cart" — no literal "add
+    // to cart" substring. /^add .* to cart$/i matches the full pattern.
+    // Also retry the click → drawer open pair to clear hydration races
+    // (cfw-38ij pattern, same as cart-persistence helper).
+    const addBtn = page
+      .getByRole("button", { name: /^add .* to cart$/i })
+      .first();
+    await expect(addBtn).toBeEnabled({ timeout: 15_000 });
+    await expect(async () => {
+      await addBtn.click();
+      await expect(page.getByTestId("cart-line-price").first()).toBeVisible({
+        timeout: 1_000,
+      });
+    }).toPass({ timeout: 15_000, intervals: [500, 1_000, 2_000] });
     // Cart drawer opens optimistically; the line price is the variant unit price.
     await expect(page.getByTestId("cart-line-price").first()).toContainText(
       /\$1,?899/,

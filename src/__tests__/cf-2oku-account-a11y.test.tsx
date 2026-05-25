@@ -86,17 +86,15 @@ describe("AccountSignIn a11y (cf-2oku)", () => {
   });
 
   it("'Back to sign in' button (verify-pending branch) uses persistent underline", () => {
-    // Button, not Link — same WCAG 1.4.1 requirement applies.
-    const m = SIGN_IN.match(/Back to sign in[\s\S]{0,200}/) ?? [""];
-    // The button is rendered ABOVE the text "Back to sign in" so the
-    // className appears in the 200 chars preceding the literal. Grab
-    // the class via a broader window.
+    // Button, not Link — same WCAG 1.4.1 requirement applies. The window
+    // size is intentionally larger than the JSX body (which now expands
+    // a multi-line onClick that clears form fields per cfw-epn) so the
+    // className assertion is robust to handler growth.
     const before = SIGN_IN.split("Back to sign in")[0] ?? "";
     const lastButton = before.lastIndexOf("<button");
-    const buttonTag = before.slice(lastButton, lastButton + 400);
+    const buttonTag = before.slice(lastButton);
     expect(buttonTag).toMatch(/\bunderline\b/);
     expect(buttonTag).not.toMatch(/\bhover:underline\b/);
-    void m;
   });
 });
 

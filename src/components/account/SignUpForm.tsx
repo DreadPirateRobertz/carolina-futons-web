@@ -99,6 +99,23 @@ export function SignUpForm() {
         data.state === "email_verification_required" ||
         data.state === "registered_sign_in_required"
       ) {
+        // Welcome trigger fires on the verification branch too — most
+        // production registrations land here (Wix's default is verify-
+        // before-first-sign-in), not on the auto-verified happy path.
+        // Pre-fix the welcome email never shipped for verified users.
+        // Wix's own verification email and CF's welcome are distinct
+        // surfaces (verification is a system-tooling email, welcome is
+        // marketing) so double-send is intentional.
+        try {
+          void fetch("/api/email/trigger", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ type: "welcome", email }),
+            keepalive: true,
+          });
+        } catch {
+          // intentionally swallowed — trigger must never block UX
+        }
         setVerifyPending(true);
         setLoading(false);
         return;
@@ -148,7 +165,16 @@ export function SignUpForm() {
           </p>
           <button
             type="button"
-            onClick={() => setVerifyPending(false)}
+            onClick={() => {
+              // Clear the form so the next sign-up attempt isn't a
+              // verbatim resubmit of the same payload that landed the
+              // user on this verify-pending screen.
+              setEmail("");
+              setPassword("");
+              setConfirm("");
+              setError(null);
+              setVerifyPending(false);
+            }}
             className="mt-6 text-sm text-cf-cta hover:underline"
           >
             Back to sign up

@@ -105,12 +105,26 @@ test.describe("welcome email trigger", () => {
     expect(triggerFired).toBe(false);
   });
 
-  test("does NOT fire email trigger when email_verification_required", async ({
+  test("FIRES welcome email trigger when email_verification_required (cfw-75e)", async ({
     page,
   }) => {
+    // Behavior intentionally inverted in cfw-75e (convoy-auth-ux-2026-05-22
+    // bead): the welcome email MUST now fire on the verification branch,
+    // because that's the branch most production registrations land on
+    // (Wix's default is verify-before-first-sign-in). Pre-cfw-75e the
+    // welcome email never shipped for new members at all. Wix's
+    // verification email and CF's welcome email are distinct surfaces
+    // (system tooling vs marketing) so the double-send is intentional.
     let triggerFired = false;
-    await page.route("**/api/email/trigger", (route) => {
+    let capturedType: string | null = null;
+    await page.route("**/api/email/trigger", async (route) => {
       triggerFired = true;
+      try {
+        const body = route.request().postDataJSON?.() as { type?: string } | null;
+        if (body?.type) capturedType = body.type;
+      } catch {
+        /* non-JSON body — fine, presence is the assertion */
+      }
       return route.fulfill({ contentType: "application/json", body: JSON.stringify({ ok: true }) });
     });
 
@@ -123,7 +137,11 @@ test.describe("welcome email trigger", () => {
     await page.getByRole("button", { name: /create account/i }).click();
 
     await expect(page.getByRole("heading", { name: /check your email/i })).toBeVisible();
-    expect(triggerFired).toBe(false);
+    // expect.poll covers the fire-and-forget void fetch() pattern in
+    // SignUpForm.tsx — the trigger dispatch is asynchronous after state
+    // transitions.
+    await expect.poll(() => triggerFired, { timeout: 3000 }).toBe(true);
+    expect(capturedType).toBe("welcome");
   });
 });
 
@@ -142,10 +160,18 @@ test.describe("cart-recovery email trigger", () => {
     const triggerCapture = captureEmailTrigger(page, { timeoutMs: 8_000 });
 
     await page.goto(KINGSTON_PDP);
-    // Wait for PDP to render the Add to cart button (fixture mode).
+    // AddToCartButton is a client island — bare click after toBeVisible
+    // races React handler attachment on cold loads (cfw-38ij pattern,
+    // same as pdp-gallery-zoom-lightbox + cart-persistence). Retry the
+    // click → cart-drawer-visible pair until both succeed together.
     const addBtn = page.locator('button:has-text("Add to cart")').first();
-    await expect(addBtn).toBeVisible({ timeout: 15_000 });
-    await addBtn.click();
+    await expect(addBtn).toBeEnabled({ timeout: 15_000 });
+    await expect(async () => {
+      await addBtn.click();
+      await expect(page.locator('[data-testid="cart-drawer"]')).toBeVisible({
+        timeout: 1_000,
+      });
+    }).toPass({ timeout: 15_000, intervals: [500, 1_000, 2_000] });
 
     // Brief wait for cart state to settle after add.
     await page.waitForTimeout(500);
@@ -197,15 +223,23 @@ test.describe("cart-recovery email trigger", () => {
 
     await page.goto(KINGSTON_PDP);
     const addBtn = page.locator('button:has-text("Add to cart")').first();
-    await expect(addBtn).toBeVisible({ timeout: 15_000 });
-    await addBtn.click();
+    await expect(addBtn).toBeEnabled({ timeout: 15_000 });
+    await expect(async () => {
+      await addBtn.click();
+      await expect(page.locator('[data-testid="cart-drawer"]')).toBeVisible({
+        timeout: 1_000,
+      });
+    }).toPass({ timeout: 15_000, intervals: [500, 1_000, 2_000] });
     await page.waitForTimeout(500);
 
     // Navigate away once — trigger fires.
     await page.goto("/shop");
     await page.waitForTimeout(300);
 
-    // Navigate again — dedup guard (sentRef) should prevent a second fire.
+    // Navigate again — sessionStorage dedup (cart-content hash) should
+    // prevent a second fire across the hard nav. Pre-fix the in-memory
+    // sentRef reset on every CartAbandonmentTracker remount, so the
+    // dedup was ineffective across navigations.
     await page.goto("/");
     await page.waitForTimeout(300);
 

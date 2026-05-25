@@ -53,7 +53,14 @@ test.describe("cfw-2qp — /account?reset=sent banner UI (forgot-password confir
     // either. Copy regex pinned loosely so opal can phrase it idiomatically
     // ("we've emailed you a reset link", "check your email", "reset link
     // sent", etc.) without breaking the test.
-    const banner = page.getByRole("status").or(page.getByRole("alert"));
+    // Scope to <main> so Next.js's #__next-route-announcer__
+    // (role="alert", emitted at the route root for every navigation)
+    // doesn't trip strict-mode. Accept either role="status" (polite)
+    // or role="alert" (assertive) inside the page's main content.
+    const banner = page
+      .locator("main")
+      .getByRole("status")
+      .or(page.locator("main").getByRole("alert"));
     await expect(banner).toContainText(/email|reset|sent|inbox/i);
   });
 });

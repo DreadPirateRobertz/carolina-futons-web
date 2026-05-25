@@ -17,7 +17,16 @@ function safeNext(next: string | undefined): string {
 // Client-only sign-in widget. Extracted from the `/account` page so the page
 // itself can be a server component and export `metadata` (Next.js app-router
 // disallows metadata exports from `"use client"` modules — cf-3qt.8.A.F1).
-export function AccountSignIn({ next }: { next?: string }) {
+export function AccountSignIn({
+  next,
+  resetSent = false,
+}: {
+  next?: string;
+  // True when the page was reached from the forgot-password flow's success
+  // redirect (/account?reset=sent). Surfaces a confirmation banner above
+  // the sign-in form so the user knows the reset email was dispatched.
+  resetSent?: boolean;
+}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -87,7 +96,15 @@ export function AccountSignIn({ next }: { next?: string }) {
           </p>
           <button
             type="button"
-            onClick={() => setVerifyPending(false)}
+            onClick={() => {
+              // Clear credentials so the next sign-in attempt isn't a
+              // verbatim resubmit of the same payload that landed the
+              // user on this screen in the first place.
+              setEmail("");
+              setPassword("");
+              setError(null);
+              setVerifyPending(false);
+            }}
             className="mt-6 text-sm text-cf-cta underline underline-offset-2"
           >
             Back to sign in
@@ -106,6 +123,22 @@ export function AccountSignIn({ next }: { next?: string }) {
         <p className="mt-3 text-sm text-cf-charcoal/80 dark:text-cf-charcoal">
           Access your orders, wishlist, and account settings.
         </p>
+
+        {resetSent && (
+          // Forgot-password success banner. role="status" (polite) — the
+          // user already saw the submit confirmation on the prior page;
+          // this banner is reinforcement, not an interrupt. AT users will
+          // hear it when they reach the live region naturally rather than
+          // having focus stolen by role="alert".
+          <p
+            role="status"
+            data-testid="account-reset-sent-banner"
+            className="mt-6 rounded-md border border-cf-cta/30 bg-cf-cta/5 px-4 py-3 text-sm text-cf-ink dark:text-cf-ink"
+          >
+            We&rsquo;ve emailed you a password-reset link. Check your inbox to
+            continue.
+          </p>
+        )}
 
         <form onSubmit={handleSubmit} className="mt-8 space-y-4" noValidate aria-label="Sign in to Carolina Futons">
           <div>
