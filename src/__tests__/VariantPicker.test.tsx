@@ -316,3 +316,74 @@ describe("VariantPicker (cf-3qt.2.1)", () => {
     expect(screen.getByTestId("variant-price")).toHaveTextContent("$799");
   });
 });
+
+describe("VariantPicker — chip grid layout (finish chips ≥4)", () => {
+  const fiveFinishChoices = [
+    { value: "Cherry", description: "Cherry" },
+    { value: "Chocolate", description: "Chocolate" },
+    { value: "Natural", description: "Natural" },
+    { value: "Black Walnut", description: "Black Walnut" },
+    { value: "Dark Chocolate", description: "Dark Chocolate" },
+  ] as const;
+
+  const makeOptions = (count: number): ProductOptionInput[] => [
+    { name: "Finish", choices: [...fiveFinishChoices].slice(0, count) },
+  ];
+
+  const makeVariants = (count: number): VariantInput[] =>
+    [...fiveFinishChoices].slice(0, count).map((c, i) => ({
+      _id: `v${i}`,
+      choices: { Finish: c.value },
+      variant: { priceData: { formatted: { price: "$619" } } },
+      stock: { inStock: true },
+    }));
+
+  it("5-choice radiogroup: grid-cols-3 (3+2 symmetric)", () => {
+    const { container } = render(
+      <VariantPicker productOptions={makeOptions(5)} variants={makeVariants(5)} fallbackPrice="$619" />,
+    );
+    const rg = container.querySelector("[role='radiogroup']")!;
+    expect(rg.classList.contains("grid-cols-3")).toBe(true);
+    expect(rg.classList.contains("flex-wrap")).toBe(false);
+  });
+
+  it("4-choice radiogroup: grid-cols-2 (2+2 symmetric — not 3+1 orphan)", () => {
+    const { container } = render(
+      <VariantPicker productOptions={makeOptions(4)} variants={makeVariants(4)} fallbackPrice="$619" />,
+    );
+    const rg = container.querySelector("[role='radiogroup']")!;
+    expect(rg.classList.contains("grid-cols-2")).toBe(true);
+    expect(rg.classList.contains("grid-cols-3")).toBe(false);
+  });
+
+  it("3-choice radiogroup (boundary): flex flex-wrap — grid threshold does not apply", () => {
+    const { container } = render(
+      <VariantPicker productOptions={makeOptions(3)} variants={makeVariants(3)} fallbackPrice="$619" />,
+    );
+    const rg = container.querySelector("[role='radiogroup']")!;
+    expect(rg.classList.contains("flex")).toBe(true);
+    expect(rg.classList.contains("flex-wrap")).toBe(true);
+    expect(rg.classList.contains("grid-cols-3")).toBe(false);
+    expect(rg.classList.contains("grid-cols-2")).toBe(false);
+  });
+
+  it("2-choice groups (size pickers) keep flex flex-wrap — no regression", () => {
+    const { container } = render(
+      <VariantPicker productOptions={productOptions} variants={variants} fallbackPrice="$799" />,
+    );
+    for (const rg of container.querySelectorAll("[role='radiogroup']")) {
+      expect(rg.classList.contains("flex")).toBe(true);
+      expect(rg.classList.contains("flex-wrap")).toBe(true);
+      expect(rg.classList.contains("grid-cols-3")).toBe(false);
+    }
+  });
+
+  it("all 5 finish chip buttons rendered in grid container", () => {
+    render(
+      <VariantPicker productOptions={makeOptions(5)} variants={makeVariants(5)} fallbackPrice="$619" />,
+    );
+    const buttons = screen.getAllByRole("radio");
+    expect(buttons).toHaveLength(5);
+    expect(buttons.some((b) => (b.getAttribute("aria-label") ?? "").includes("Dark Chocolate"))).toBe(true);
+  });
+});

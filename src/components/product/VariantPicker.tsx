@@ -206,7 +206,13 @@ function OptionGroup({
       <div
         role="radiogroup"
         aria-labelledby={labelId}
-        className="flex flex-wrap gap-2"
+        className={
+          choices.length >= 5
+            ? "grid grid-cols-3 gap-2"
+            : choices.length === 4
+              ? "grid grid-cols-2 gap-2"
+              : "flex flex-wrap gap-2"
+        }
       >
         {choices.map((choice, i) => {
           const value = choice.value ?? "";
