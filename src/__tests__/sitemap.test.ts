@@ -78,7 +78,7 @@ describe("sitemap()", () => {
       "/gift-cards",
       "/gift-registry",
       // "/our-story" removed — cfw-y17d made it a 308 redirect; should not appear in sitemap.
-      // "/registry" removed — cf-oomj: page sets robots:{index:false}; noindex URLs must not be sitemapped.
+      // "/registry" removed — noindex page (robots:{index:false}); must not appear in sitemaps.
       "/refund-policy",
       "/spring-sale",
       "/style-quiz",
