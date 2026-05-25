@@ -65,10 +65,58 @@ describe("sitemap()", () => {
       "/getting-it-home",
       "/videos",
       "/sustainability",
+      // cf-ataj: customer-visible routes that were live but missing from
+      // /sitemap.xml — every one of these is a 200 page with no robots:
+      // noindex meta. Pages explicitly marked noindex (/referral, /search,
+      // /survey, /track-order, /winback, /warranty/{claim,register},
+      // /returns/start, /swatch-request, /community-gallery/submit,
+      // /compare) stay out per Google's "don't sitemap noindex URLs" rule.
+      "/bundle",
+      "/community-gallery",
+      "/compare/popular-futons",
+      "/futon-sommelier",
+      "/gift-cards",
+      "/gift-registry",
+      // "/our-story" removed — cfw-y17d made it a 308 redirect; should not appear in sitemap.
+      "/refund-policy",
+      "/registry",
+      "/spring-sale",
+      "/style-quiz",
     ].map((p) => `https://www.carolinafutons.com${p}`);
     for (const url of expected) {
       expect(urls).toContain(url);
       expect(urls.filter((u) => u === url)).toHaveLength(1);
+    }
+  });
+
+  // cf-ataj: noindex routes must NOT appear in the sitemap — Google explicitly
+  // flags it as a confusing signal ("you told us to index it AND not to").
+  // Pin the policy with an inverse assertion so a future contributor adding,
+  // say, /search back into STATIC_PATHS gets a red test instead of a quiet
+  // SEO regression.
+  it("excludes routes that set robots:noindex", async () => {
+    const entries = await sitemap();
+    const urls = entries.map((e) => e.url);
+    const forbidden = [
+      "/referral",
+      "/search",
+      "/survey",
+      "/track-order",
+      "/winback",
+      "/warranty/claim",
+      "/warranty/register",
+      "/returns/start",
+      "/swatch-request",
+      "/community-gallery/submit",
+      "/compare",
+      "/wishlist",
+      "/account",
+      "/signup",
+      "/cart",
+      "/order-confirmation",
+    ].map((p) => `https://www.carolinafutons.com${p}`);
+    for (const url of forbidden) {
+      expect(urls).not.toContain(url);
     }
   });
 
