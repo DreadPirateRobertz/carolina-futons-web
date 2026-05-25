@@ -125,6 +125,23 @@ export async function insertProductQuestion(args: {
         `submitProductQuestion: HTTP ${res.status}: ${body}`,
       );
     }
+    // cfw-b65n pattern — Velo write endpoints return HTTP 200 with
+    // `{ success: true | false }` in the body. A 200 alone is not
+    // confirmation the write landed; the body MUST be inspected.
+    // Without this check the form would render "Thanks — your question
+    // has been submitted." even when the Velo backend rejected the
+    // payload (validation, IDOR pre-check, collection-name mismatch).
+    const body = (await res.json().catch(() => ({}))) as {
+      success?: boolean;
+      error?: string;
+    };
+    if (!body.success) {
+      throw new Error(
+        `submitProductQuestion: Velo reported failure: ${
+          body.error ?? "unknown"
+        }`,
+      );
+    }
   } catch (err) {
     logError("product-qa", QA_INSERT_FAILED, err);
     throw err;

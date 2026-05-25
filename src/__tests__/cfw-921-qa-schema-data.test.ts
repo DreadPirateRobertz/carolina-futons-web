@@ -265,10 +265,14 @@ describe("insertProductQuestion (cfw-d5gg — Velo POST)", () => {
   });
 
   function makeOkPost() {
+    // cfw-b65n pattern — Velo write endpoints return HTTP 200 with
+    // { success: true } on logical success. HTTP-OK alone is not enough;
+    // the body must be inspected. Mock reflects the real wire shape so
+    // the contract test below has teeth.
     return vi.fn().mockResolvedValue({
       ok: true,
-      status: 201,
-      json: async () => ({ ok: true }),
+      status: 200,
+      json: async () => ({ success: true }),
       text: async () => "",
     });
   }
@@ -320,6 +324,34 @@ describe("insertProductQuestion (cfw-d5gg — Velo POST)", () => {
     // The ProductQandA Wix CMS collection does not exist. The write path
     // must NOT touch it — regression-lock the cf-yf2r migration.
     expect(mockItemsSave).not.toHaveBeenCalled();
+  });
+
+  // cfw-b65n pattern — Velo write endpoints can return HTTP 200 OK with
+  // `{ success: false, error: "..." }` when the backend rejects the payload
+  // (validation, IDOR pre-check, collection-name mismatch). Without this
+  // body check the form would render "Thanks — your question has been
+  // submitted." while the write was silently dropped. Regression-lock the
+  // body-inspection path so HTTP-OK alone never counts as success.
+  it("throws and logs when Velo responds 200 with { success: false }", async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: false, error: "validation_failed" }),
+      text: async () => "",
+    });
+    await expect(
+      insertProductQuestion({
+        productSlug: "futon-frames",
+        question: "Q?",
+        askedBy: "J. D.",
+        askedAt: "2025-01-01T00:00:00.000Z",
+      }),
+    ).rejects.toThrow(/Velo reported failure/);
+    expect(logError).toHaveBeenCalledWith(
+      "product-qa",
+      expect.any(String),
+      expect.any(Error),
+    );
   });
 
   it("throws and logs when Velo responds non-2xx", async () => {
