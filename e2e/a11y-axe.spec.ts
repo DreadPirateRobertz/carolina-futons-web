@@ -34,13 +34,12 @@
 //                                      densest a11y surface on the site.
 //
 // cf-0kbr adds 15 non-ecommerce static pages called out in the WCAG
-// 2.1 AA mandate: /about, /faq, /warranty, /shipping, /returns,
-// /sustainability, /getting-it-home, /financing, /videos, /blog, /guides,
-// /near, /reviews, /visit. /contact has its own dedicated test below
-// (lines ~144+) because it carries a form with interactive validation.
+// 2.1 AA mandate. cf-cm5xq added /visit; cf-2gbnk added 8 /near/[city]
+// pages. /contact has its own dedicated test below (lines ~156+) because
+// it carries a form with interactive validation.
 // These are primarily text/info pages so they have lower a11y surface
 // area than the PDP, but they still carry disclosure patterns (/faq
-// accordion) and embedded media (/videos). cf-cm5xq added /visit.
+// accordion) and embedded media (/videos).
 //
 // IF axe surfaces a violation
 //   File each as its own bead (cfw-mny.2 only ships the harness; remediation
