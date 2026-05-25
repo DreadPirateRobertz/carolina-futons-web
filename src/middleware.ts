@@ -215,12 +215,17 @@ function applySecurityHeaders(res: NextResponse): NextResponse {
       "img-src 'self' data: blob: https://static.wixstatic.com https://video.wixstatic.com https://www.facebook.com https://ct.pinterest.com https://www.google-analytics.com https://stats.g.doubleclick.net",
       "font-src 'self' data:",
       "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://analytics.google.com https://stats.g.doubleclick.net https://connect.facebook.net https://www.facebook.com https://analytics.tiktok.com https://ct.pinterest.com https://users.wix.com https://*.wixstatic.com https://*.sentry.io https://*.ingest.sentry.io https://*.ingest.us.sentry.io",
-      "frame-src 'self' https://challenges.cloudflare.com",
+      // cfw-q2l: Google Maps iframe on /visit + Facebook Pixel iframe site-wide.
+      // Cloudflare = Turnstile widget. Each frame source is a deliberate
+      // integration — re-evaluate when adding embeds to keep this tight.
+      "frame-src 'self' https://challenges.cloudflare.com https://www.google.com https://www.facebook.com",
       "worker-src 'self' blob:",
       "manifest-src 'self'",
       "object-src 'none'",
       "base-uri 'self'",
-      "form-action 'self' https://users.wix.com",
+      // cfw-q2l: users.wix.com = Wix auth POST; facebook.com = Pixel server-side
+      // hit (POST to /tr/). Both are explicit integrations.
+      "form-action 'self' https://users.wix.com https://www.facebook.com",
       "frame-ancestors 'none'",
       // NOTE: `upgrade-insecure-requests` is intentionally omitted from the
       // Report-Only policy. Browsers ignore that directive in report-only
