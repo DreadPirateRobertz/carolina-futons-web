@@ -1,3 +1,5 @@
+import * as Sentry from "@sentry/nextjs";
+
 import { logError } from "@/lib/observability/log";
 import {
   REVIEWS,
@@ -151,14 +153,14 @@ export async function loadReviews(
   const locationId = env.GBP_LOCATION_ID?.trim();
 
   if (!accessToken || !accountId || !locationId) {
+    // cfw-gpde: missing env vars in production show an empty reviews page —
+    // worse than fixture data. Emit Sentry warning so ops can provision creds,
+    // and fall back to fixture in all environments so the page is never empty.
     if (env.NODE_ENV === "production") {
-      return {
-        reviews: [],
-        averageRating: null,
-        totalReviewCount: null,
-        source: "empty",
-        ok: true,
-      };
+      Sentry.captureMessage(
+        "[google-reviews] GBP env vars missing in production — serving fixture data. Provision GBP_ACCESS_TOKEN, GBP_ACCOUNT_ID, GBP_LOCATION_ID on Vercel.",
+        { level: "warning" },
+      );
     }
     return {
       reviews: REVIEWS,
