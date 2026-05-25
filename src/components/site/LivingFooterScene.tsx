@@ -42,7 +42,7 @@ const FIREFLY_POSITIONS: ReadonlyArray<{
   { cx: 960,  cy: 320, dur: "2.8s", delay: "0.0s" },  // inside (centre)
   { cx: 1040, cy: 330, dur: "3.0s", delay: "1.8s" },  // inside
   { cx: 1100, cy: 318, dur: "2.7s", delay: "0.3s" },  // inside
-  { cx: 240,  cy: 328, dur: "3.4s", delay: "1.4s" },  // outside — desktop left wing
+  { cx: 340,  cy: 328, dur: "3.4s", delay: "1.4s" },  // outside — desktop left wing [320,1600]
   { cx: 520,  cy: 322, dur: "2.9s", delay: "2.1s" },  // outside — desktop left wing
   { cx: 1600, cy: 332, dur: "3.1s", delay: "0.8s" },  // outside — desktop right wing
 ];
