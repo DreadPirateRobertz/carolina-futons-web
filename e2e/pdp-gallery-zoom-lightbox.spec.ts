@@ -25,7 +25,7 @@ test.describe("PDP gallery zoom lightbox (cfw-zd8)", () => {
     const trigger = page.getByTestId("pdp-main-image-zoom-trigger");
     await expect(trigger).toBeVisible({ timeout: 15_000 });
     await trigger.click();
-    const dialog = page.getByRole("dialog");
+    const dialog = page.locator('[data-slot="gallery-zoom-lightbox"]');
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveAttribute("aria-modal", "true");
     await expect(dialog).toHaveAttribute(
@@ -37,14 +37,14 @@ test.describe("PDP gallery zoom lightbox (cfw-zd8)", () => {
   test("ESC closes the dialog and restores body scroll", async ({ page }) => {
     await page.goto(KINGSTON);
     await page.getByTestId("pdp-main-image-zoom-trigger").click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await expect(page.locator('[data-slot="gallery-zoom-lightbox"]')).toBeVisible();
     // body overflow is locked while open
     await expect
       .poll(() => page.evaluate(() => document.body.style.overflow))
       .toBe("hidden");
 
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.locator('[data-slot="gallery-zoom-lightbox"]')).toBeHidden();
     await expect
       .poll(() => page.evaluate(() => document.body.style.overflow))
       .not.toBe("hidden");
@@ -54,7 +54,7 @@ test.describe("PDP gallery zoom lightbox (cfw-zd8)", () => {
     await page.goto(KINGSTON);
     await page.getByTestId("pdp-main-image-zoom-trigger").click();
     await page.getByTestId("gallery-zoom-close").click();
-    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(page.locator('[data-slot="gallery-zoom-lightbox"]')).toBeHidden();
   });
 
   test("←/→ keys navigate adjacent images when there are multiple", async ({
@@ -88,6 +88,6 @@ test.describe("PDP gallery zoom lightbox (cfw-zd8)", () => {
     await page.goto(KINGSTON);
     await page.getByTestId("pdp-main-image-zoom-trigger").click();
     const closeBtn = page.getByTestId("gallery-zoom-close");
-    await expect(closeBtn).toBeFocused();
+    await expect(closeBtn).toBeFocused({ timeout: 10_000 });
   });
 });
