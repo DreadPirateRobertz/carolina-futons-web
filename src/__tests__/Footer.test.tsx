@@ -6,9 +6,7 @@ import { BUSINESS } from "@/lib/business/contact-info";
 
 // cf-qyq1: decorative atmosphere components use useTimeOfDay + CSS animations.
 // Mock them so Footer tests stay focused on content/links, not sky rendering.
-vi.mock("@/components/site/LivingFooterBg", () => ({
-  LivingFooterBg: () => <div data-testid="living-footer-bg" aria-hidden="true" />,
-}));
+// cfw-7svm: LivingFooterBg removed from Footer.tsx — no longer mocked.
 vi.mock("@/components/site/LivingFooterScene", () => ({
   LivingFooterScene: () => <div data-testid="living-footer-scene" aria-hidden="true" />,
 }));
@@ -339,11 +337,13 @@ describe("Footer — Phase 3 rebrand", () => {
       expect(newsletter.compareDocumentPosition(atmosphere) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
 
-    it("atmosphere section contains LivingFooterBg and LivingFooterScene", () => {
+    it("atmosphere section contains LivingFooterScene (cfw-7svm: LivingFooterBg removed)", () => {
       const { container } = render(<Footer />);
       const atmosphere = container.querySelector('[data-slot="site-footer-atmosphere"]');
       expect(atmosphere).not.toBeNull();
-      expect(atmosphere!.querySelector('[data-testid="living-footer-bg"]')).not.toBeNull();
+      // cfw-7svm: LivingFooterBg layer removed per Stilgar directive — scene
+      // now sits directly on cf-footer-bg. Regression-lock the removal.
+      expect(atmosphere!.querySelector('[data-testid="living-footer-bg"]')).toBeNull();
       expect(atmosphere!.querySelector('[data-testid="living-footer-scene"]')).not.toBeNull();
     });
 

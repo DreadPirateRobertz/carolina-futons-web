@@ -2,16 +2,20 @@
 
 // Site-wide footer — Phase 3 rebrand.
 // Content-height footer: logo + tagline + real contact data (BUSINESS constant)
-// + social presence + time-of-day animated sky at the very bottom.
-// cf-qyq1: LivingFooterBg + LivingFooterScene replace the old static night
-// image and top-of-footer divider — sky animation is now below all content.
+// + social presence + time-of-day animated scene at the very bottom.
+// cf-qyq1: LivingFooterScene replaces the old static night image and
+// top-of-footer divider; the animated bottom atmosphere strip sits below
+// all content.
+// cfw-7svm: dropped LivingFooterBg per Stilgar directive — LivingFooterScene
+// now renders against the solid cf-footer-bg surface without the separate
+// phase-aware sky gradient layer. Atmosphere slot stays in place so the
+// scene continues to occupy the same vertical band.
 import Image from "next/image";
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 
 import { BUSINESS } from "@/lib/business/contact-info";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
-import { LivingFooterBg } from "@/components/site/LivingFooterBg";
 import { LivingFooterScene } from "@/components/site/LivingFooterScene";
 
 type SocialLink = {
@@ -278,16 +282,16 @@ export function Footer({
         </div>
       </div>
 
-      {/* cf-qyq1: time-of-day sky animation at the VERY BOTTOM — purely decorative,
-          no text inside. LivingFooterBg provides the phase-aware gradient (night/dawn/
-          day/dusk via useTimeOfDay wall clock); LivingFooterScene overlays ridges, pines,
-          and sleeping bear. Top fade blends smoothly from cf-footer-bg into the animation
-          so the transition from copyright strip to sky is seamless at every phase. */}
+      {/* cfw-7svm: animated footer scene at the VERY BOTTOM — purely decorative,
+          no text inside. LivingFooterScene now renders the ridges, pines, and
+          sleeping bear directly over the cf-footer-bg surface; the prior
+          LivingFooterBg sky-gradient layer was removed per Stilgar directive.
+          Top fade blends smoothly from cf-footer-bg into the scene so the
+          transition from copyright strip to scene stays seamless. */}
       <div
         data-slot="site-footer-atmosphere"
         className="relative z-10 h-[400px] w-full overflow-hidden"
       >
-        <LivingFooterBg />
         {/* top-fade: gradient from solid footer bg → transparent, masks the hard edge */}
         <div
           aria-hidden="true"
