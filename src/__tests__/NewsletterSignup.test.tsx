@@ -51,7 +51,7 @@ beforeEach(() => {
 describe("NewsletterSignup — rendering", () => {
   it("renders an email input with an accessible label + CTA", () => {
     render(<NewsletterSignup />);
-    expect(screen.getByLabelText(/stay in the loop/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/email address for newsletter/i)).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /subscribe/i })).toBeInTheDocument();
   });
 
@@ -71,7 +71,7 @@ describe("NewsletterSignup — error state", () => {
     expect(
       screen.getByText(/that email doesn't look right/i),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/stay in the loop/i)).toHaveAttribute(
+    expect(screen.getByLabelText(/email address for newsletter/i)).toHaveAttribute(
       "aria-invalid",
       "true",
     );

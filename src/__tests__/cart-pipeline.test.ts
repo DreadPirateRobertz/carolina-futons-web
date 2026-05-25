@@ -76,7 +76,7 @@ describe("wixCartToLines", () => {
           productName: "Daisy Futon",
           quantity: 2,
           price: { amount: "799.00", formattedAmount: "$799.00" },
-          image: "https://img/daisy.jpg",
+          image: "https://static.wixstatic.com/media/daisy~mv2.jpg",
         },
       ],
     });
@@ -88,7 +88,7 @@ describe("wixCartToLines", () => {
       quantity: 2,
       unitPriceCents: 79900,
       formattedUnitPrice: "$799.00",
-      imageUrl: "https://img/daisy.jpg",
+      imageUrl: "https://static.wixstatic.com/media/daisy~mv2.jpg",
     });
   });
 

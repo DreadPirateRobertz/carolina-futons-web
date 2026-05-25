@@ -188,9 +188,9 @@ describe("listAllProductBadges (PLP)", () => {
     expect(out.get("x")).toEqual([]);
   });
 
-  it("queries the ProductBadges collection with limit 500", async () => {
+  it("queries the ProductBadges collection with limit 100", async () => {
     listCollectionItems.mockResolvedValueOnce([]);
     await listAllProductBadges();
-    expect(listCollectionItems).toHaveBeenCalledWith("ProductBadges", 500);
+    expect(listCollectionItems).toHaveBeenCalledWith("ProductBadges", 100);
   });
 });
