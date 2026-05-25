@@ -19,8 +19,8 @@ export const metadata: Metadata = {
 export default async function AccountPage({
   searchParams,
 }: {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; reset?: string }>;
 }) {
-  const { next } = await searchParams;
-  return <AccountSignIn next={next} />;
+  const { next, reset } = await searchParams;
+  return <AccountSignIn next={next} resetSent={reset === "sent"} />;
 }
