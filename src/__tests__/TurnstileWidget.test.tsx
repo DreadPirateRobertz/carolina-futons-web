@@ -16,8 +16,9 @@ vi.mock("next/script", () => ({
 const DEGRADED_PATTERN = /security verification is temporarily unavailable/i;
 
 type ErrorCallbackHolder = { fn?: () => void };
+type MockTurnstile = { render: ReturnType<typeof vi.fn>; reset: ReturnType<typeof vi.fn>; remove: ReturnType<typeof vi.fn> };
 
-function setupTurnstile(): { mockTurnstile: typeof window.turnstile & object; errorCb: ErrorCallbackHolder } {
+function setupTurnstile(): { mockTurnstile: MockTurnstile; errorCb: ErrorCallbackHolder } {
   const errorCb: ErrorCallbackHolder = {};
   const mockTurnstile = {
     render: vi.fn((_, params: { "error-callback"?: () => void }) => {

@@ -26,7 +26,7 @@ describe("NearIndexPage — metadata", () => {
   });
 
   it("has openGraph.type = 'website'", () => {
-    expect(metadata.openGraph?.type).toBe("website");
+    expect((metadata.openGraph as Record<string, unknown>)?.type).toBe("website");
   });
 });
 
