@@ -123,7 +123,10 @@ test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
     "/reviews",
   ]) {
     test(`${route} has no WCAG 2.1 AA violations`, async ({ page }) => {
-      await page.goto(route);
+      // Guard: if the route returns non-200, axe would scan the 404 page and
+      // silently pass. Assert status first so any missing route fails loudly.
+      const response = await page.goto(route);
+      expect(response!.status()).toBe(200);
       await page.waitForLoadState("networkidle");
 
       const results = await new AxeBuilder({ page })
@@ -137,8 +140,12 @@ test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
   test("/contact has no WCAG 2.1 AA violations (cf-0kbr — includes form + JSON-LD from PR #1074)", async ({
     page,
   }) => {
-    await page.goto("/contact");
+    const response = await page.goto("/contact");
+    expect(response!.status()).toBe(200);
     await page.waitForLoadState("networkidle");
+    // Wait for the contact form to be visible before axe runs — Suspense-
+    // deferred forms could be missed if axe fires before hydration completes.
+    await page.locator("form").first().waitFor({ state: "visible", timeout: PAGE_TIMEOUT });
 
     // Exclude the Turnstile CAPTCHA iframe — third-party widget with its
     // own a11y surface that CF does not control. cf-evt4 ensures it degrades
