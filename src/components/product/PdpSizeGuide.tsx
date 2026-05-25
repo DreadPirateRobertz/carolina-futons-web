@@ -256,7 +256,7 @@ export function PdpSizeGuide({ productName, dimensions, careGuide }: PdpSizeGuid
         <h2 className="font-heading text-base font-semibold text-cf-espresso mb-2">
           Dimensions
         </h2>
-        <p className="text-sm text-cf-espresso/60">Dimensions coming soon for this product.</p>
+        <p className="text-sm text-cf-muted">Dimensions coming soon for this product.</p>
       </section>
     );
   }

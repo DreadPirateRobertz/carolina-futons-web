@@ -131,7 +131,7 @@ export function BnplWidget({ unitPriceCents }: BnplWidgetProps) {
             </ul>
           </div>
         )}
-        <p className="text-xs text-cf-espresso/60">
+        <p className="text-xs text-cf-muted">
           Subject to lender approval. Final terms shown at checkout.
           {unitPriceCents > AFTERPAY_MAX_CENTS &&
             " Afterpay pay-in-4 available on orders up to $1,000."}
@@ -190,7 +190,7 @@ function AfterpayBadge() {
 function cnExpand(open: boolean): string {
   // Small chevron rotation; static class string to keep Tailwind JIT happy.
   return [
-    "size-4 shrink-0 text-cf-espresso/60 transition-transform",
+    "size-4 shrink-0 text-cf-muted transition-transform",
     open ? "rotate-180" : "",
   ]
     .join(" ")

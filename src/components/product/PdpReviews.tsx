@@ -195,7 +195,7 @@ function ReviewCard({ review }: { review: Review }) {
         </div>
       </div>
       <p className="mt-2 text-sm text-cf-espresso/80">{review.body}</p>
-      <p className="mt-2 text-xs text-cf-espresso/60">
+      <p className="mt-2 text-xs text-cf-muted">
         {review.author} ·{" "}
         <time dateTime={review.date}>{formatDate(review.date)}</time>
       </p>

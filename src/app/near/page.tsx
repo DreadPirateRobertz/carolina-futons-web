@@ -61,7 +61,7 @@ export default async function NearIndexPage() {
                 <span className="font-medium text-cf-ink">
                   {city.name}, {city.state}
                 </span>
-                <span className="text-sm text-cf-ink/60">
+                <span className="text-sm text-cf-muted">
                   {city.distanceMiles === 0
                     ? "Our location"
                     : `${city.distanceMiles} mi`}

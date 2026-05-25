@@ -70,7 +70,7 @@ export default function CartPage() {
       <div className="flex items-start justify-between gap-6">
         <h1 className="font-heading text-3xl font-semibold tracking-tight text-cf-espresso">
           Your cart
-          <span className="ml-3 text-base font-normal text-cf-espresso/60">
+          <span className="ml-3 text-base font-normal text-cf-muted">
             {" "}{itemCount} {itemCount === 1 ? "item" : "items"}
           </span>
         </h1>
