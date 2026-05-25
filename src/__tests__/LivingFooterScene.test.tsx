@@ -105,7 +105,7 @@ describe("LivingFooterScene — night phase", () => {
     const bearSleeping = container.querySelector('[data-testid="bear-sleeping"]');
     expect(bearSleeping).not.toBeNull();
     // its grandparent <g> has the phase-fade style
-    const fadeGroup = bearSleeping!.parentElement!.parentElement as SVGGElement;
+    const fadeGroup = bearSleeping!.parentElement!.parentElement as unknown as SVGGElement;
     expect(fadeGroup.getAttribute("style")).toMatch(/opacity:\s*1/);
   });
 
@@ -113,7 +113,7 @@ describe("LivingFooterScene — night phase", () => {
     const { container } = render(<LivingFooterScene />);
     const bearSitting = container.querySelector('[data-testid="bear-sitting"]');
     expect(bearSitting).not.toBeNull();
-    const fadeGroup = bearSitting!.parentElement!.parentElement as SVGGElement;
+    const fadeGroup = bearSitting!.parentElement!.parentElement as unknown as SVGGElement;
     expect(fadeGroup.getAttribute("style")).toMatch(/opacity:\s*0/);
   });
 });
@@ -137,7 +137,7 @@ describe("LivingFooterScene — dawn phase", () => {
     const { container } = render(<LivingFooterScene />);
     const bearSitting = container.querySelector('[data-testid="bear-sitting"]');
     expect(bearSitting).not.toBeNull();
-    const fadeGroup = bearSitting!.parentElement!.parentElement as SVGGElement;
+    const fadeGroup = bearSitting!.parentElement!.parentElement as unknown as SVGGElement;
     expect(fadeGroup.getAttribute("style")).toMatch(/opacity:\s*1/);
   });
 
@@ -145,7 +145,7 @@ describe("LivingFooterScene — dawn phase", () => {
     setPhase("dawn");
     const { container } = render(<LivingFooterScene />);
     const bearSleeping = container.querySelector('[data-testid="bear-sleeping"]');
-    const fadeGroup = bearSleeping!.parentElement!.parentElement as SVGGElement;
+    const fadeGroup = bearSleeping!.parentElement!.parentElement as unknown as SVGGElement;
     expect(fadeGroup.getAttribute("style")).toMatch(/opacity:\s*0/);
   });
 });
@@ -163,7 +163,7 @@ describe("LivingFooterScene — day phase", () => {
     setPhase("day");
     const { container } = render(<LivingFooterScene />);
     const bearSitting = container.querySelector('[data-testid="bear-sitting"]');
-    const fadeGroup = bearSitting!.parentElement!.parentElement as SVGGElement;
+    const fadeGroup = bearSitting!.parentElement!.parentElement as unknown as SVGGElement;
     expect(fadeGroup.getAttribute("style")).toMatch(/opacity:\s*1/);
   });
 
@@ -195,7 +195,7 @@ describe("LivingFooterScene — dusk phase", () => {
     setPhase("dusk");
     const { container } = render(<LivingFooterScene />);
     const bearSleeping = container.querySelector('[data-testid="bear-sleeping"]');
-    const fadeGroup = bearSleeping!.parentElement!.parentElement as SVGGElement;
+    const fadeGroup = bearSleeping!.parentElement!.parentElement as unknown as SVGGElement;
     expect(fadeGroup.getAttribute("style")).toMatch(/opacity:\s*1/);
   });
 });
