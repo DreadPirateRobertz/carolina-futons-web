@@ -80,7 +80,7 @@ export function CompareBar() {
               setSlugs([]); // optimistic — UI clears immediately even if localStorage fails
               setCompareSlugs([]);
             }}
-            className="text-xs text-cf-muted underline-offset-2 hover:text-cf-ink hover:underline"
+            className="inline-flex min-h-[44px] items-center text-xs text-cf-muted underline-offset-2 hover:text-cf-ink hover:underline"
           >
             Clear
           </button>
