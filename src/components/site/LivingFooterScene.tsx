@@ -49,6 +49,18 @@ const FIREFLY_POSITIONS: ReadonlyArray<{
 
 const MOON_COLOR = "#FAF2DE";
 
+// cfw-fs7g: dawn lingering stars — the 10 brightest stars carry over from
+// night at low opacity, giving the dawn scene the "morning hangover" feel
+// Stilgar's 2026-05-25 07:11 directive asked for. Indices chosen from
+// STAR_FIELD: largest-radius stars in the upper half of the sky (y < 130).
+const DAWN_LINGER_STAR_INDICES: ReadonlyArray<number> = [
+  4, 9, 14, 19, 24, 29, 34, 39, 8, 13,
+];
+
+// cfw-fs7g: 2 lingering fireflies that hold position from night during dawn
+// at low opacity — "the night's last sparks." Indices into FIREFLY_POSITIONS.
+const DAWN_LINGER_FIREFLY_INDICES: ReadonlyArray<number> = [2, 4];
+
 // Dawn rays fan from left-center horizon (x=460, y=310).
 const DAWN_RAYS = [
   { x2: -380, y2: -250 },
@@ -173,6 +185,13 @@ export function LivingFooterScene() {
             <stop offset="0%"   stopColor="#FFB450" stopOpacity="0.55" />
             <stop offset="100%" stopColor="#FFB450" stopOpacity="0"    />
           </radialGradient>
+          {/* cfw-fs7g: dedicated dawn-sun glow — pink-into-amber radial,
+              hotter centre than the day-sun glow to read "rising" not "high". */}
+          <radialGradient id="lfs-dawn-sun-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%"   stopColor="#FFE4B5" stopOpacity="0.65" />
+            <stop offset="45%"  stopColor="#FFB87A" stopOpacity="0.30" />
+            <stop offset="100%" stopColor="#FF9050" stopOpacity="0"    />
+          </radialGradient>
           <radialGradient id="lfs-dusk-orb" cx="50%" cy="70%" r="60%">
             <stop offset="0%"   stopColor="#FF5820" stopOpacity="0.50" />
             <stop offset="100%" stopColor="#FF5820" stopOpacity="0"    />
@@ -207,9 +226,35 @@ export function LivingFooterScene() {
           </g>
         </g>
 
-        {/* ── DAWN: sunrise rays + horizon orb ── */}
+        {/* ── DAWN: lingering stars (night's last sparks, behind the rays) ── */}
+        {/* cfw-fs7g: keep ~10 of the brightest upper-sky stars visible at
+            reduced opacity through dawn — gives the sky storytelling depth
+            instead of a hard cut from night → day. */}
         <g style={phaseStyle(isDawn, mounted)}>
+          {DAWN_LINGER_STAR_INDICES.map((idx) => {
+            const s = STAR_FIELD[idx];
+            return (
+              <circle
+                key={`dawn-star-${idx}`}
+                className="lfs-dawn-star lfs-star"
+                cx={s.cx}
+                cy={s.cy}
+                r={s.r}
+                fill="#FAE8B0"
+                opacity="0.35"
+                style={{ "--sd": s.dur, "--sl": s.delay } as React.CSSProperties}
+              />
+            );
+          })}
+        </g>
+
+        {/* ── DAWN: sunrise rays + horizon orb + sun disc + glow ── */}
+        <g style={phaseStyle(isDawn, mounted)}>
+          {/* cfw-fs7g: doubled orb layers — outer atmospheric wash + inner
+              hotter core — for richer horizon glow than the original single
+              ellipse at opacity 0.55. */}
           <ellipse cx="460" cy="315" rx="380" ry="120" fill="url(#lfs-dawn-orb)" />
+          <ellipse cx="460" cy="312" rx="240" ry="80" fill="url(#lfs-dawn-orb)" opacity="0.7" />
           {DAWN_RAYS.map((r, i) => (
             <line
               key={i}
@@ -220,10 +265,35 @@ export function LivingFooterScene() {
               stroke="#FFB450"
               strokeWidth={22 - i * 2.5}
               strokeLinecap="round"
-              opacity="0.14"
+              opacity="0.28"
             />
           ))}
-          <circle cx="460" cy="310" r="13" fill="#FFD060" opacity="0.70" />
+          {/* cfw-fs7g: real sun disc with glow — was a flat 13px #FFD060
+              circle. Now a 64px glow + 18px hot core, sized between the
+              tiny pre-fix dot and the full day-sun (so it reads as "rising,
+              not noon"). */}
+          <g className="lfs-sun" transform="translate(460 310)">
+            <circle r="64" className="lfs-dawn-sun" fill="url(#lfs-dawn-sun-glow)" />
+            <circle r="18" className="lfs-dawn-sun" fill="#FFD68A" opacity="0.95" />
+          </g>
+        </g>
+
+        {/* ── DAWN: lingering fireflies (front layer) ── */}
+        <g style={phaseStyle(isDawn, mounted)}>
+          {DAWN_LINGER_FIREFLY_INDICES.map((idx) => {
+            const f = FIREFLY_POSITIONS[idx];
+            return (
+              <g
+                key={`dawn-firefly-${idx}`}
+                className="lfs-dawn-firefly lfs-firefly"
+                style={{ "--fd": f.dur, "--fl": f.delay } as React.CSSProperties}
+                opacity="0.45"
+              >
+                <circle cx={f.cx} cy={f.cy} r="7"   fill={FIREFLY_COLOR} opacity="0.15" />
+                <circle cx={f.cx} cy={f.cy} r="2.4" fill={FIREFLY_COLOR} opacity="0.75" />
+              </g>
+            );
+          })}
         </g>
 
         {/* ── DAY: sun disc — upper-right-of-centre sky (cf-aqk3: x=1080; glow

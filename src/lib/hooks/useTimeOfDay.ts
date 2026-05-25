@@ -6,7 +6,10 @@ export type Phase = "night" | "dawn" | "day" | "dusk";
 
 export function getPhase(h: number): Phase {
   if (h < 5 || h >= 20) return "night";
-  if (h < 7) return "dawn";
+  // cfw-fs7g: dawn extends to 8am — the LivingFooterScene/LivingFooterBg
+  // "morning" experience (rays, orb, fading fireflies, lingering stars) needs
+  // to carry visitors through 7am, not flip to a static day disc at 7:00.
+  if (h < 8) return "dawn";
   if (h < 17) return "day";
   return "dusk";
 }
