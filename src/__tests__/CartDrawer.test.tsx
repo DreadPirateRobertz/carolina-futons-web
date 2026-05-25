@@ -13,11 +13,18 @@ vi.mock("@/lib/analytics/ga4-events", () => ({
 // remove would silently roll back AFTER the assertion ran — passing by
 // accident. Default to ok:true so Remove tests see a stable post-removal
 // state.
+//
+// cfw-447e: same mock pattern for updateQuantityAction — the quantity
+// stepper now calls setQuantityAndPersist which hits the server action.
 const removeItemAction = vi
+  .fn()
+  .mockResolvedValue({ ok: true, cart: null });
+const updateQuantityAction = vi
   .fn()
   .mockResolvedValue({ ok: true, cart: null });
 vi.mock("@/app/actions/cart", () => ({
   removeItemAction: (...args: unknown[]) => removeItemAction(...args),
+  updateQuantityAction: (...args: unknown[]) => updateQuantityAction(...args),
 }));
 // Sentinel: renders Next.js Links as <a data-nextlink="true"> so tests can
 // assert the checkout CTA is a plain <a> that won't drop cross-origin 307s.

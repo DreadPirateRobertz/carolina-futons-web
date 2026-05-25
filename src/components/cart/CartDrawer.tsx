@@ -31,7 +31,7 @@ export function CartDrawer() {
     isCartPending,
     setOpen,
     removeLineAndPersist,
-    setQuantity,
+    setQuantityAndPersist,
   } = useCart();
 
   return (
@@ -146,7 +146,12 @@ export function CartDrawer() {
                           lineId={line.id}
                           productName={line.productName}
                           quantity={line.quantity}
-                          onChange={(q) => setQuantity(line.id, q)}
+                          // cfw-447e: persist qty change to Wix so a reload
+                          // doesn't snap back to the prior server qty.
+                          // Provider owns rollback + logging.
+                          onChange={(q) => {
+                            void setQuantityAndPersist(line.id, q);
+                          }}
                         />
                         <button
                           type="button"

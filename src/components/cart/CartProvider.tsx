@@ -27,7 +27,7 @@ import {
   loadCartFromStorage,
   saveCartToStorage,
 } from "@/lib/cart/cart-storage";
-import { removeItemAction } from "@/app/actions/cart";
+import { removeItemAction, updateQuantityAction } from "@/app/actions/cart";
 import { logError } from "@/lib/observability/log";
 
 type CartContextValue = {
@@ -53,6 +53,14 @@ type CartContextValue = {
     id: string,
   ) => Promise<{ ok: true } | { ok: false; error: string }>;
   setQuantity: (id: string, quantity: number) => void;
+  // cfw-447e: optimistic quantity-change with server persistence + rollback
+  // on failure. Use this from user-facing surfaces (CartDrawer +/- stepper,
+  // /cart page +/- stepper). The plain setQuantity() above stays local-only
+  // for any caller that needs to mutate state without a server roundtrip.
+  setQuantityAndPersist: (
+    id: string,
+    quantity: number,
+  ) => Promise<{ ok: true } | { ok: false; error: string }>;
   clear: () => void;
   setAppliedCoupon: (code: string, discountCents: number) => void;
   clearAppliedCoupon: () => void;
@@ -137,6 +145,54 @@ export function CartProvider({ children }: { children: ReactNode }) {
       dispatch({ type: "setQuantity", id, quantity }),
     [],
   );
+  // cfw-447e: optimistic-update-with-rollback for line quantity, mirroring
+  // cf-ei7c's removeLineAndPersist. Capture the previous quantity BEFORE
+  // dispatching so the rollback path can restore exactly what the user
+  // had — not just decrement by one (which would be wrong if the user
+  // clicked + multiple times before the first roundtrip returned).
+  const setQuantityAndPersist = useCallback(
+    async (
+      id: string,
+      quantity: number,
+    ): Promise<{ ok: true } | { ok: false; error: string }> => {
+      const prevLine = state.lines.find((l) => l.id === id);
+      if (!prevLine) {
+        // Line isn't in state (double-click race, or a stale UI handle).
+        // Treat as success — there's nothing to roll back to and the
+        // server-side updateQuantity on an unknown id would 404 anyway.
+        return { ok: true };
+      }
+      const prevQuantity = prevLine.quantity;
+      if (prevQuantity === quantity) {
+        // No-op — user clicked rapidly and the qty matches what was
+        // already set. Skip the server roundtrip entirely.
+        return { ok: true };
+      }
+      dispatch({ type: "setQuantity", id, quantity });
+      setPendingWrites((n) => n + 1);
+      try {
+        const result = await updateQuantityAction(id, quantity);
+        if (!result.ok) {
+          dispatch({ type: "setQuantity", id, quantity: prevQuantity });
+          logError("CartProvider", "updateQuantityAction failed", result.error);
+          return { ok: false, error: result.error };
+        }
+        return { ok: true };
+      } catch (err) {
+        dispatch({ type: "setQuantity", id, quantity: prevQuantity });
+        const message = err instanceof Error ? err.message : "Unknown cart error";
+        logError(
+          "CartProvider",
+          "updateQuantityAction transport error",
+          err,
+        );
+        return { ok: false, error: message };
+      } finally {
+        setPendingWrites((n) => Math.max(0, n - 1));
+      }
+    },
+    [state.lines],
+  );
   const clear = useCallback(() => dispatch({ type: "clear" }), []);
   const setAppliedCoupon = useCallback(
     (code: string, discountCents: number) =>
@@ -173,13 +229,14 @@ export function CartProvider({ children }: { children: ReactNode }) {
       removeLine,
       removeLineAndPersist,
       setQuantity,
+      setQuantityAndPersist,
       clear,
       setAppliedCoupon,
       clearAppliedCoupon,
       beginCartWrite,
       endCartWrite,
     }),
-    [state, isOpen, pendingWrites, openCart, closeCart, addLine, removeLine, removeLineAndPersist, setQuantity, clear, setAppliedCoupon, clearAppliedCoupon, beginCartWrite, endCartWrite],
+    [state, isOpen, pendingWrites, openCart, closeCart, addLine, removeLine, removeLineAndPersist, setQuantity, setQuantityAndPersist, clear, setAppliedCoupon, clearAppliedCoupon, beginCartWrite, endCartWrite],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
