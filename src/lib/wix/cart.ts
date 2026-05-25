@@ -14,6 +14,7 @@
 import "server-only";
 
 import { makeLineId, type AppliedCoupon, type CartLineItem } from "@/lib/cart/cart-state";
+import { resolveWixMediaUrl } from "@/lib/wix/media";
 import {
   getExistingVisitorCartClient,
   getVisitorCartClient,
@@ -194,6 +195,30 @@ export function extractAppliedCoupon(cart: WixCart | null): AppliedCoupon | unde
   return { code: coupon.code, discountCents };
 }
 
+// cfw-j064: Wix lineItems carry the chosen-option text in
+// `descriptionLines[].plainText.original` (the Description type from
+// @wix/auto_sdk_ecom_current-cart). Pull out the human-readable values
+// and join with " · " so a Queen Walnut frame surfaces as "Queen · Walnut"
+// on hydrated /cart + drawer rows. Returns undefined when the line has
+// no description lines, all values are blank, or the shape is unexpected.
+function extractVariantLabel(
+  li: { descriptionLines?: ReadonlyArray<unknown> },
+): string | undefined {
+  const lines = li.descriptionLines;
+  if (!Array.isArray(lines) || lines.length === 0) return undefined;
+  const values: string[] = [];
+  for (const entry of lines) {
+    if (typeof entry !== "object" || entry === null) continue;
+    const plain = (entry as { plainText?: { original?: unknown } }).plainText;
+    const original = plain?.original;
+    if (typeof original !== "string") continue;
+    const trimmed = original.trim();
+    if (trimmed.length === 0) continue;
+    values.push(trimmed);
+  }
+  return values.length > 0 ? values.join(" · ") : undefined;
+}
+
 // Maps a Wix server cart to the CartProvider line format. Used by the cart
 // hydration path so the client cart reflects Wix state on page load.
 export function wixCartToLines(cart: WixCart): CartLineItem[] {
@@ -214,21 +239,32 @@ export function wixCartToLines(cart: WixCart): CartLineItem[] {
       typeof li.productName === "string"
         ? li.productName
         : (li.productName as { original?: string } | undefined)?.original ?? "";
-    // cf-csxt: Wix `LineItem.image` is a string (the wix:image:// URI or
-    // an already-resolved CDN URL — see @wix/auto_sdk_ecom_current-cart
-    // typings + src/app/order-confirmation/page.tsx, which already reads
-    // it as a string). The prior `(li.image as { url?: string })?.url`
-    // cast silently returned `undefined`, so every hydrated cart line
-    // shipped to /cart without a thumbnail.
+    // cfw-j064 (cf-csxt follow-up): cf-csxt only fixed reading `li.image`
+    // as a string, not resolving it. Wix returns either a CDN URL or a
+    // raw `wix:image://v1/<hash>/<file>#originWidth=…` reference; the
+    // browser can't render the raw scheme, so /cart re-broke on every
+    // hydrated line whose image was still in the wix:image:// form.
+    // resolveWixMediaUrl() collapses both shapes to a CDN URL (and is
+    // already the shared resolver used by EditableImage + admin upload).
     const imageUrl =
       typeof li.image === "string" && li.image.length > 0
-        ? li.image
+        ? (resolveWixMediaUrl(li.image) ?? undefined)
         : undefined;
+    // cfw-j064: hydrated lines also lost their variant label — only the
+    // client-side AddToCart path populated it. Wix carries the variant
+    // choice text in `descriptionLines[].plainText.original` (e.g.
+    // "Queen", "Walnut"). Join non-empty values with " · " so a frame
+    // with both Size + Color renders as "Queen · Walnut" — matches the
+    // visual rhythm of the AddToCartButton's variantLabel prop.
+    const variantLabel = extractVariantLabel(
+      li as { descriptionLines?: ReadonlyArray<unknown> },
+    );
     lines.push({
       id: makeLineId(productId, variantId),
       productId,
       productName,
       variantId,
+      variantLabel,
       quantity,
       unitPriceCents: priceNum,
       formattedUnitPrice:
