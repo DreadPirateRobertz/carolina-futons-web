@@ -18,6 +18,7 @@
     "provision:site-content": "node scripts/provision-site-content/index.mjs",
     "provision:owner-audit-log": "node scripts/provision-owner-audit-log/index.mjs",
     "provision:site-content-history": "node scripts/provision-site-content-history/index.mjs",
+    "provision:catalog-variants": "node scripts/provision-catalog-variants/index.mjs",
     "seed:site-content": "npx tsx scripts/seed-site-content.ts"
   },
   "dependencies": {
