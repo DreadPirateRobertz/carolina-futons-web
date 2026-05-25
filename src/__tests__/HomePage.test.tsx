@@ -137,6 +137,49 @@ describe("HomePage — cf-ml6n footer regression guard", () => {
   });
 });
 
+// cfw-q9f6: home page opts out of dark mode for brand tokens.
+// The wrapper has data-cf-light-scope; globals.css re-declares the cf-*
+// brand tokens to their light-mode values within that attribute selector.
+// Pinning the attribute here so a refactor of page.tsx can't silently
+// strip the wrapper and re-introduce the 17 dark-mode AA contrast fails
+// the bead documented.
+//
+// Bypasses RTL render() and inspects the React element returned by
+// HomePage() directly — the renderHome() path used by the cf-ml6n
+// regression tests above asserts on absence (querySelector → null),
+// which silently passes even when the suspended HomePage tree never
+// flushes during the test. Asserting on PRESENCE needs a path that
+// doesn't depend on suspense flushing.
+describe("HomePage — light-scope wrapper (cfw-q9f6)", () => {
+  it("returns a top-level <div data-cf-light-scope> element", async () => {
+    const element = (await HomePage()) as {
+      type: string;
+      props: Record<string, unknown>;
+    };
+    expect(element.type).toBe("div");
+    expect(element.props["data-cf-light-scope"]).toBeTruthy();
+  });
+
+  it("home content sits inside the wrapper (children array is non-empty)", async () => {
+    // If a future refactor moves the wrapper to a non-root position
+    // (e.g., wrapping only some sections), the cf-* token override
+    // wouldn't reach the rest of the tree. Assert the home content
+    // lives INSIDE the data-cf-light-scope element.
+    const element = (await HomePage()) as {
+      props: { children?: ReactNode | ReactNode[] };
+    };
+    const children = element.props.children;
+    expect(children).toBeDefined();
+    // The home tree fans out into many sections — the wrapper's
+    // children array (or single child) must contain content.
+    if (Array.isArray(children)) {
+      expect(children.length).toBeGreaterThan(0);
+    } else {
+      expect(children).not.toBeNull();
+    }
+  });
+});
+
 describe("HomePage — value props (cfw-9uw, cfw-66o text-refactor)", () => {
   // The HomePage server component's render tree includes many suspending
   // children (CMS-backed strips, dynamic imports). Rendering the full tree
