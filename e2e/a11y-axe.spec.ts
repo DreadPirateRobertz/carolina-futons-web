@@ -128,6 +128,7 @@ test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
       // Guard: if the route returns non-200, axe would scan the 404 page and
       // silently pass. Assert status first so any missing route fails loudly.
       const response = await page.goto(route);
+      expect(response, `${route} did not return a valid HTTP response`).not.toBeNull();
       expect(response!.status()).toBe(200);
       await page.waitForLoadState("networkidle");
 
@@ -143,6 +144,7 @@ test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
     page,
   }) => {
     const response = await page.goto("/contact");
+    expect(response, "/contact did not return a valid HTTP response").not.toBeNull();
     expect(response!.status()).toBe(200);
     await page.waitForLoadState("networkidle");
     // Wait for the contact form specifically (not the first form in DOM order,
