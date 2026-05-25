@@ -166,7 +166,8 @@ function AggregateRating({ stats }: { stats: { rating: number; count: number } }
   const rounded = stats.rating.toFixed(1);
   const label = `Average rating ${rounded} out of 5 from ${stats.count} reviews`;
   return (
-    <p
+    <div
+      role="img"
       className="text-sm text-cf-espresso/80"
       aria-label={label}
       data-slot="pdp-reviews-aggregate"
@@ -176,7 +177,7 @@ function AggregateRating({ stats }: { stats: { rating: number; count: number } }
         ★
       </span>
       <span>({stats.count})</span>
-    </p>
+    </div>
   );
 }
 
@@ -185,12 +186,13 @@ function ReviewCard({ review }: { review: Review }) {
     <li className="rounded-md border border-cf-divider bg-white/60 p-4 dark:bg-cf-cream/60">
       <div className="flex items-baseline justify-between gap-3">
         <p className="font-medium text-cf-espresso">{review.title}</p>
-        <p
+        <div
+          role="img"
           className="text-sm text-cf-espresso/70"
           aria-label={`Rated ${review.rating} out of 5`}
         >
           <span aria-hidden="true">{"★".repeat(review.rating)}</span>
-        </p>
+        </div>
       </div>
       <p className="mt-2 text-sm text-cf-espresso/80">{review.body}</p>
       <p className="mt-2 text-xs text-cf-espresso/60">

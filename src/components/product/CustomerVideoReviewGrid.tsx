@@ -105,12 +105,13 @@ function CustomerVideoCard({
       <div className="flex flex-col gap-1 p-3">
         <p className="font-medium text-cf-espresso">{video.author}</p>
         {typeof video.rating === "number" ? (
-          <p
+          <div
+            role="img"
             className="text-sm text-cf-espresso/70"
             aria-label={`Rated ${video.rating} out of 5`}
           >
             <span aria-hidden="true">{"★".repeat(video.rating)}</span>
-          </p>
+          </div>
         ) : null}
         <p className="text-sm text-cf-espresso/80">{video.caption}</p>
       </div>
