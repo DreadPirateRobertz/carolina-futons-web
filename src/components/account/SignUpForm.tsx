@@ -1,9 +1,52 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useMemo, useState } from "react";
 import Link from "next/link";
 
 import { logError } from "@/lib/observability/log";
+
+// cfw-04if — 3-tier password-strength scoring keyed off length + character
+// class diversity. zxcvbn would land ~350 KB of dictionaries in the signup
+// bundle for marginal accuracy gains over this heuristic, so we keep it
+// in-tree. Pure + deterministic so the it.each in SignUpForm.test.tsx can
+// pin the tier mapping. Returns `null` for empty input so the meter can
+// stay hidden until the user has typed something.
+type StrengthTier = "weak" | "okay" | "strong";
+function computeStrengthTier(password: string): StrengthTier | null {
+  if (password.length === 0) return null;
+  if (password.length < 8) return "weak";
+  const classes =
+    (/[a-zA-Z]/.test(password) ? 1 : 0) +
+    (/[0-9]/.test(password) ? 1 : 0) +
+    (/[^a-zA-Z0-9]/.test(password) ? 1 : 0);
+  // Single-class 8+ char passwords ("abcdefgh", "12345678") stay "weak":
+  // the Wix min is met but the password is still trivially guessable.
+  if (classes <= 1) return "weak";
+  // Two unlock paths to "strong" — length OR diversity. Either signals
+  // substantially more entropy than the "okay" baseline.
+  if (password.length >= 12 || classes >= 3) return "strong";
+  return "okay";
+}
+
+const TIER_LABEL: Record<StrengthTier, string> = {
+  weak: "Weak",
+  okay: "Okay",
+  strong: "Strong",
+};
+
+// Three discrete bars per tier — colored from cf-cta to red-500 so the
+// affordance reads in both light/dark themes without invented palette.
+const TIER_FILLED: Record<StrengthTier, number> = {
+  weak: 1,
+  okay: 2,
+  strong: 3,
+};
+
+const TIER_BAR_COLOR: Record<StrengthTier, string> = {
+  weak: "bg-red-500",
+  okay: "bg-amber-500",
+  strong: "bg-emerald-600",
+};
 
 export function SignUpForm() {
   const [email, setEmail] = useState("");
@@ -12,6 +55,14 @@ export function SignUpForm() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [verifyPending, setVerifyPending] = useState(false);
+
+  // cfw-04if — useId() so the strength hint, the meter live region, and
+  // the inline error can be tethered to the inputs via aria-describedby
+  // (Convoy E pattern, mirrored from AccountSignIn).
+  const hintId = useId();
+  const errorId = useId();
+
+  const strengthTier = useMemo(() => computeStrengthTier(password), [password]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -107,6 +158,15 @@ export function SignUpForm() {
     );
   }
 
+  // cfw-04if — aria-describedby chains. The password input always points
+  // at the hint; when an error is visible every input points at the alert
+  // as well so screen-readers narrate the error in the input's a11y tree
+  // (Convoy E parity with AccountSignIn).
+  const passwordDescribedBy = [hintId, error ? errorId : ""]
+    .filter(Boolean)
+    .join(" ");
+  const otherDescribedBy = error ? errorId : undefined;
+
   return (
     <main className="flex min-h-[60vh] items-center justify-center px-4 py-16">
       <div className="w-full max-w-sm">
@@ -131,8 +191,15 @@ export function SignUpForm() {
               autoComplete="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-cf-charcoal/20 bg-white px-3 py-2 text-sm text-cf-espresso placeholder-cf-charcoal/40 shadow-sm focus:border-cf-cta focus:outline-none focus:ring-1 focus:ring-cf-cta dark:bg-cf-cream dark:text-cf-ink dark:placeholder-cf-muted"
+              onChange={(e) => {
+                setEmail(e.target.value);
+                // Convoy E auto-clear — stale error vanishes the moment
+                // the user starts correcting input, no resubmit needed.
+                if (error) setError(null);
+              }}
+              aria-invalid={error ? "true" : undefined}
+              aria-describedby={otherDescribedBy}
+              className="mt-1 block w-full rounded-md border border-cf-charcoal/20 bg-white px-3 py-2 text-sm text-cf-espresso placeholder-cf-charcoal/40 shadow-sm transition-[border-color,box-shadow] duration-150 focus:border-cf-cta focus:outline-none focus:ring-2 focus:ring-cf-cta/60 aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/40 dark:bg-cf-cream dark:text-cf-ink dark:placeholder-cf-muted"
               placeholder="you@example.com"
             />
           </div>
@@ -151,10 +218,67 @@ export function SignUpForm() {
               required
               minLength={8}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-cf-charcoal/20 bg-white px-3 py-2 text-sm text-cf-espresso placeholder-cf-charcoal/40 shadow-sm focus:border-cf-cta focus:outline-none focus:ring-1 focus:ring-cf-cta dark:bg-cf-cream dark:text-cf-ink dark:placeholder-cf-muted"
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (error) setError(null);
+              }}
+              aria-invalid={error ? "true" : undefined}
+              aria-describedby={passwordDescribedBy}
+              className="mt-1 block w-full rounded-md border border-cf-charcoal/20 bg-white px-3 py-2 text-sm text-cf-espresso placeholder-cf-charcoal/40 shadow-sm transition-[border-color,box-shadow] duration-150 focus:border-cf-cta focus:outline-none focus:ring-2 focus:ring-cf-cta/60 aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/40 dark:bg-cf-cream dark:text-cf-ink dark:placeholder-cf-muted"
               placeholder="8+ characters"
             />
+            {/* cfw-04if — static hint (always rendered) wired via
+                aria-describedby above. Copy is the canonical spec from
+                the bead so users know what the meter counts toward. */}
+            <p
+              id={hintId}
+              className="mt-1 text-xs text-cf-charcoal/70 dark:text-cf-charcoal"
+            >
+              Use 8+ characters with a mix of letters and numbers.
+            </p>
+            {/* cfw-04if — strength meter. Three discrete bars + label.
+                Only renders once the user has typed something; before
+                that the row would be noise. The aria-live region sits
+                outside the conditional so screen-readers can observe it
+                from the first keystroke (region must exist at mount for
+                live mutations to be announced reliably). */}
+            <div
+              data-testid="password-strength-live"
+              role="status"
+              aria-live="polite"
+              className="sr-only"
+            >
+              {strengthTier
+                ? `Password strength: ${TIER_LABEL[strengthTier]}`
+                : ""}
+            </div>
+            {strengthTier && (
+              <div
+                data-testid="password-strength-meter"
+                data-tier={strengthTier}
+                className="mt-2 flex items-center gap-2"
+                // aria-hidden because the live region above already
+                // narrates the tier to assistive tech — exposing the
+                // visual bars too would be duplicate noise.
+                aria-hidden="true"
+              >
+                <div className="flex flex-1 gap-1">
+                  {[0, 1, 2].map((i) => (
+                    <div
+                      key={i}
+                      className={`h-1 flex-1 rounded-full transition-colors duration-150 ${
+                        i < TIER_FILLED[strengthTier]
+                          ? TIER_BAR_COLOR[strengthTier]
+                          : "bg-cf-charcoal/15"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="text-xs font-medium text-cf-charcoal/80 dark:text-cf-charcoal">
+                  {TIER_LABEL[strengthTier]}
+                </span>
+              </div>
+            )}
           </div>
 
           <div>
@@ -170,14 +294,28 @@ export function SignUpForm() {
               autoComplete="new-password"
               required
               value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-cf-charcoal/20 bg-white px-3 py-2 text-sm text-cf-espresso placeholder-cf-charcoal/40 shadow-sm focus:border-cf-cta focus:outline-none focus:ring-1 focus:ring-cf-cta dark:bg-cf-cream dark:text-cf-ink dark:placeholder-cf-muted"
+              onChange={(e) => {
+                setConfirm(e.target.value);
+                if (error) setError(null);
+              }}
+              aria-invalid={error ? "true" : undefined}
+              aria-describedby={otherDescribedBy}
+              className="mt-1 block w-full rounded-md border border-cf-charcoal/20 bg-white px-3 py-2 text-sm text-cf-espresso placeholder-cf-charcoal/40 shadow-sm transition-[border-color,box-shadow] duration-150 focus:border-cf-cta focus:outline-none focus:ring-2 focus:ring-cf-cta/60 aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/40 dark:bg-cf-cream dark:text-cf-ink dark:placeholder-cf-muted"
               placeholder="••••••••"
             />
           </div>
 
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            // cfw-04if — Convoy E motion-safe fade+slide-in. role="alert"
+            // announces immediately on mount; the id wires to each input's
+            // aria-describedby so the inline error reads as describing the
+            // input that caused it.
+            <p
+              id={errorId}
+              role="alert"
+              data-testid="signup-error"
+              className="text-sm text-red-600 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-150"
+            >
               {error}
             </p>
           )}
