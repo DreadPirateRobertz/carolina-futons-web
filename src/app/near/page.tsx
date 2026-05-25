@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { BUSINESS } from "@/lib/business/contact-info";
+import { getShowroomScheduleLine } from "@/lib/business/showroom-hours";
 import { SEO_CITIES } from "@/lib/seo/cities";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
@@ -29,7 +30,9 @@ export const metadata: Metadata = {
   twitter: twitterFromOpenGraph(OG),
 };
 
-export default function NearIndexPage() {
+export default async function NearIndexPage() {
+  // Hours sourced from CMS — same single-source-of-truth as /contact.
+  const hours = await getShowroomScheduleLine();
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
       <JsonLd id="jsonld-near-localbusiness" schema={buildLocalBusinessSchema(SITE_URL)} />
@@ -78,7 +81,7 @@ export default function NearIndexPage() {
           <br />
           {BUSINESS.city}, {BUSINESS.state} {BUSINESS.zip}
         </address>
-        <p className="mt-2 text-sm text-cf-ink/70">Wed–Sat, 10am–5pm</p>
+        <p className="mt-2 text-sm text-cf-ink/70">{hours}</p>
         <div className="mt-4">
           <a
             href={BUSINESS.phoneHref}

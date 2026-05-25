@@ -66,4 +66,16 @@ describe("TrustBar", () => {
       expect(item.label.length).toBeGreaterThan(0);
     }
   });
+
+  it("renders all 5 items as anchor links with correct hrefs", () => {
+    const { container } = render(<TrustBar />);
+    const links = container.querySelectorAll("a[href]");
+    expect(links.length).toBe(5);
+    const hrefs = Array.from(links).map((a) => a.getAttribute("href"));
+    expect(hrefs).toContain("/getting-it-home");
+    expect(hrefs).toContain("/about");
+    expect(hrefs).toContain("/financing");
+    expect(hrefs).toContain("/swatch-request");
+    expect(hrefs).toContain("/returns");
+  });
 });
