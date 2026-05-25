@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render } from "@testing-library/react";
 import { LivingFooterScene } from "@/components/site/LivingFooterScene";
+import { useTimeOfDay } from "@/lib/hooks/useTimeOfDay";
 
 vi.mock("@/components/mascot/MascotCharacters", () => ({
   Bear: () => <g data-testid="bear" />,
@@ -15,6 +16,11 @@ vi.mock("@/components/mascot/MascotPalette", () => ({
     ink: "#d",
     cream: "#e",
   },
+}));
+
+// Default: night phase, mounted — exercises moon + firefly paths.
+vi.mock("@/lib/hooks/useTimeOfDay", () => ({
+  useTimeOfDay: vi.fn(() => ({ phase: "night", mounted: true, reduceMotion: false })),
 }));
 
 describe("LivingFooterScene", () => {
@@ -93,7 +99,85 @@ describe("LivingFooterScene", () => {
     const { container } = render(<LivingFooterScene />);
     const firstParticle = container.querySelector("circle.lfs-mist");
     const fill = firstParticle?.getAttribute("fill") ?? "";
-    // Fill is ridge5 hex + "66" alpha — should contain the mock ridge5 value
     expect(fill.toLowerCase()).toContain("#e0f0ff");
+  });
+
+  // ── Night phase: moon + fireflies (cf-qyq1) ───────────────────────────────
+
+  it("night group has opacity 1 when mounted and phase=night", () => {
+    const { container } = render(<LivingFooterScene />);
+    const svg = container.querySelector("svg")!;
+    const nightGroup = svg.querySelector("g[style]") as SVGGElement | null;
+    expect(nightGroup).not.toBeNull();
+    expect(nightGroup!.getAttribute("style")).toMatch(/opacity:\s*1/);
+  });
+
+  it("renders moon with lfs-moon class inside the night group", () => {
+    const { container } = render(<LivingFooterScene />);
+    const moonGroup = container.querySelector(".lfs-moon");
+    expect(moonGroup).not.toBeNull();
+    const circles = moonGroup?.querySelectorAll("circle");
+    expect(circles?.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("moon glow radialGradient is defined in defs", () => {
+    const { container } = render(<LivingFooterScene />);
+    const grad = container.querySelector("#lfs-moon-glow");
+    expect(grad).not.toBeNull();
+    expect(grad?.tagName.toLowerCase()).toBe("radialgradient");
+  });
+
+  it("renders 6 firefly groups with lfs-firefly class", () => {
+    const { container } = render(<LivingFooterScene />);
+    const fireflies = container.querySelectorAll("g.lfs-firefly");
+    expect(fireflies).toHaveLength(6);
+  });
+
+  it("each firefly group has --fd and --fl CSS custom props", () => {
+    const { container } = render(<LivingFooterScene />);
+    const fireflies = container.querySelectorAll<SVGGElement>("g.lfs-firefly");
+    fireflies.forEach((g) => {
+      const style = g.getAttribute("style") ?? "";
+      expect(style).toMatch(/--fd:/);
+      expect(style).toMatch(/--fl:/);
+    });
+  });
+
+  it("each firefly group contains a glow halo and a core circle", () => {
+    const { container } = render(<LivingFooterScene />);
+    const fireflies = container.querySelectorAll("g.lfs-firefly");
+    fireflies.forEach((g) => {
+      expect(g.querySelectorAll("circle")).toHaveLength(2);
+    });
+  });
+
+  it("firefly-blink and moon-float keyframes are injected in defs style", () => {
+    const { container } = render(<LivingFooterScene />);
+    const style = container.querySelector("defs style");
+    expect(style?.textContent).toContain("lfs-firefly-blink");
+    expect(style?.textContent).toContain("lfs-moon-float");
+  });
+
+  it("firefly and moon animations are gated inside prefers-reduced-motion: no-preference", () => {
+    const { container } = render(<LivingFooterScene />);
+    const css = container.querySelector("defs style")?.textContent ?? "";
+    expect(css).toMatch(
+      /@media[^{]*prefers-reduced-motion[^{]*no-preference[^{]*\{[\s\S]*\.lfs-firefly/,
+    );
+    expect(css).toMatch(
+      /@media[^{]*prefers-reduced-motion[^{]*no-preference[^{]*\{[\s\S]*\.lfs-moon/,
+    );
+  });
+});
+
+describe("LivingFooterScene — non-night phase", () => {
+  it("night group has opacity 0 for day phase", () => {
+    vi.mocked(useTimeOfDay).mockReturnValueOnce({ phase: "day", mounted: true, reduceMotion: false });
+
+    const { container } = render(<LivingFooterScene />);
+    const svg = container.querySelector("svg")!;
+    const nightGroup = svg.querySelector("g[style]") as SVGGElement | null;
+    expect(nightGroup).not.toBeNull();
+    expect(nightGroup!.getAttribute("style")).toMatch(/opacity:\s*0/);
   });
 });

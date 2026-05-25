@@ -1,8 +1,17 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 
 import { Footer, FOOTER_SOCIALS } from "@/components/site/Footer";
 import { BUSINESS } from "@/lib/business/contact-info";
+
+// cf-qyq1: decorative atmosphere components use useTimeOfDay + CSS animations.
+// Mock them so Footer tests stay focused on content/links, not sky rendering.
+vi.mock("@/components/site/LivingFooterBg", () => ({
+  LivingFooterBg: () => <div data-testid="living-footer-bg" aria-hidden="true" />,
+}));
+vi.mock("@/components/site/LivingFooterScene", () => ({
+  LivingFooterScene: () => <div data-testid="living-footer-scene" aria-hidden="true" />,
+}));
 
 // Phase 3 rebrand: Footer now carries the brand identity (logo + tagline)
 // + real contact data from the BUSINESS constant + social presence. The
@@ -315,6 +324,36 @@ describe("Footer — Phase 3 rebrand", () => {
       const svg = emailLink.querySelector("svg");
       expect(svg).not.toBeNull();
       expect(svg).toHaveAttribute("aria-hidden", "true");
+    });
+  });
+
+  // cf-qyq1: time-of-day sky animation placed below all static footer content.
+  describe("cf-qyq1: atmosphere section", () => {
+    it("renders site-footer-atmosphere slot below newsletter section", () => {
+      const { container } = render(<Footer />);
+      const footer = container.querySelector('[data-slot="site-footer"]') as HTMLElement;
+      const newsletter = footer.querySelector('[data-slot="site-footer-newsletter"]') as HTMLElement;
+      const atmosphere = footer.querySelector('[data-slot="site-footer-atmosphere"]') as HTMLElement;
+      expect(atmosphere).not.toBeNull();
+      // compareDocumentPosition bit 4 = atmosphere follows newsletter in DOM
+      expect(newsletter.compareDocumentPosition(atmosphere) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    });
+
+    it("atmosphere section contains LivingFooterBg and LivingFooterScene", () => {
+      const { container } = render(<Footer />);
+      const atmosphere = container.querySelector('[data-slot="site-footer-atmosphere"]');
+      expect(atmosphere).not.toBeNull();
+      expect(atmosphere!.querySelector('[data-testid="living-footer-bg"]')).not.toBeNull();
+      expect(atmosphere!.querySelector('[data-testid="living-footer-scene"]')).not.toBeNull();
+    });
+
+    it("atmosphere section is below the copyright strip in DOM order (last element)", () => {
+      const { container } = render(<Footer />);
+      const atmosphere = container.querySelector('[data-slot="site-footer-atmosphere"]');
+      const bottom = container.querySelector('[data-slot="site-footer-bottom"]');
+      expect(atmosphere).not.toBeNull();
+      expect(bottom).not.toBeNull();
+      expect(bottom!.compareDocumentPosition(atmosphere!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
   });
 });
