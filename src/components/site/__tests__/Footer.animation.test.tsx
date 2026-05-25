@@ -41,10 +41,6 @@ vi.mock("@/components/mascot/MascotFooterDivider", () => ({
   ),
 }));
 
-vi.mock("@/components/site/LivingFooterBg", () => ({
-  LivingFooterBg: () => <div data-testid="living-footer-bg" />,
-}));
-
 vi.mock("@/components/site/NewsletterSignup", () => ({
   NewsletterSignup: () => <div data-testid="newsletter-signup" />,
 }));

@@ -3,7 +3,7 @@ import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 // cf-3qt.16.4: Footer integration — structural rendering contract.
-// Covers: data-slot presence, LivingFooterBg + MascotFooterDivider in DOM,
+// Covers: data-slot presence, MascotFooterDivider in DOM,
 // motion.div aria-hidden, and footer content sections (logo, nav, contact).
 
 vi.mock("framer-motion", () => ({
@@ -31,10 +31,6 @@ vi.mock("@/components/mascot/MascotFooterDivider", () => ({
   MascotFooterDivider: ({ className }: { className?: string }) => (
     <div data-testid="mascot-footer-divider" className={className} />
   ),
-}));
-
-vi.mock("@/components/site/LivingFooterBg", () => ({
-  LivingFooterBg: () => <div data-testid="living-footer-bg" />,
 }));
 
 vi.mock("@/components/site/NewsletterSignup", () => ({
@@ -79,11 +75,6 @@ describe("Footer — root element", () => {
 });
 
 describe("Footer — background and divider", () => {
-  it("renders LivingFooterBg", () => {
-    renderFooter();
-    expect(screen.getByTestId("living-footer-bg")).toBeInTheDocument();
-  });
-
   it("renders MascotFooterDivider", () => {
     renderFooter();
     expect(screen.getByTestId("mascot-footer-divider")).toBeInTheDocument();

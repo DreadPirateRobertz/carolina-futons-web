@@ -14,7 +14,6 @@ import { Mail, Phone } from "lucide-react";
 import { BUSINESS } from "@/lib/business/contact-info";
 import { NewsletterSignup } from "@/components/site/NewsletterSignup";
 import { LivingSky } from "@/components/illustrations/LivingSky";
-import { LivingFooterBg } from "@/components/site/LivingFooterBg";
 import { MascotFooterDivider } from "@/components/mascot/MascotFooterDivider";
 
 type SocialLink = {
@@ -149,16 +148,6 @@ export function Footer({
       data-slot="site-footer"
       className="relative mt-auto overflow-hidden bg-cf-footer-bg text-cf-cream"
     >
-      {/* cf-iozz: footer top uses gradient atmosphere only — no sky overlay.
-          LivingSky moves to the bottom copyright strip so it cycles with
-          wall-clock time of day rather than always pinning to midnight. */}
-      <div
-        aria-hidden="true"
-        data-slot="footer-living-sky"
-        className="pointer-events-none absolute inset-0 overflow-hidden"
-      >
-        <LivingFooterBg />
-      </div>
       {/* Animated mascot divider — sky → ridges → sleeping bear, floats gently */}
       <motion.div
         aria-hidden="true"
