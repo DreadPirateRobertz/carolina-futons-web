@@ -1,9 +1,11 @@
 import { test, expect, type ConsoleMessage } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
 
 const PAGE_TIMEOUT = 20_000;
+const WCAG_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 test.describe("/warranty page — smoke", () => {
-  test.setTimeout(35_000);
+  test.setTimeout(45_000);
 
   test("GET /warranty returns HTTP 200", async ({ page }) => {
     const res = await page.goto("/warranty", { timeout: PAGE_TIMEOUT });
@@ -69,5 +71,22 @@ test.describe("/warranty page — smoke", () => {
     });
 
     expect(errors, `Console errors: ${errors.join("; ")}`).toHaveLength(0);
+  });
+
+  test("WCAG 2.1 AA axe-core scan passes", async ({ page }) => {
+    await page.goto("/warranty", { timeout: PAGE_TIMEOUT });
+    await page.getByRole("heading", { level: 1 }).waitFor({
+      state: "visible",
+      timeout: PAGE_TIMEOUT,
+    });
+
+    const results = await new AxeBuilder({ page })
+      .withTags(WCAG_AA_TAGS)
+      .analyze();
+
+    expect(
+      results.violations,
+      `axe violations on /warranty:\n${JSON.stringify(results.violations, null, 2)}`,
+    ).toEqual([]);
   });
 });
