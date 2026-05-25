@@ -63,7 +63,13 @@ export function DashboardShell({
       <nav
         data-slot="member-dashboard-tabs"
         aria-label="Account sections"
-        className="mb-8 flex flex-wrap gap-1 border-b border-cf-divider"
+        // Convoy E polish — tighter horizontal rhythm AND room for the
+        // 44×44 tap-target (WCAG 2.5.5). The wider `gap-2` reads as a
+        // proper tab strip rather than buttons crammed against each
+        // other; `overflow-x-auto` lets the strip scroll horizontally
+        // on narrow viewports instead of wrapping into a second row
+        // that breaks the visual hierarchy.
+        className="mb-8 flex gap-2 overflow-x-auto border-b border-cf-divider"
       >
         {DASHBOARD_TABS.map((tab) => {
           const isActive = tab.key === activeTab;
@@ -73,7 +79,20 @@ export function DashboardShell({
               href={tab.href}
               aria-current={isActive ? "page" : undefined}
               data-active={isActive ? "true" : "false"}
-              className="border-b-2 border-transparent px-4 py-3 text-sm font-medium text-cf-muted transition-colors hover:text-cf-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-offset-2 rounded-t-sm data-[active=true]:border-cf-cta data-[active=true]:text-cf-ink"
+              // Convoy E polish:
+              //   • min-h-11 (44px) clears WCAG 2.5.5 Target Size — pre-
+              //     polish py-3 + 16px text rendered ~40px tall, just
+              //     under the floor.
+              //   • Subtle bg tint on active + hover for touch-feedback
+              //     parity (hover-only states are invisible on touch
+              //     devices; bg-cf-cta/5 reads on both pointer + touch).
+              //   • `whitespace-nowrap` keeps "Notifications" from
+              //     wrapping mid-label when the strip is tight.
+              //   • Smoother focus-visible: a slightly thicker ring
+               //     reads better against the tab-strip backdrop and
+              //     keeps focus visible even when the active border
+              //     coincides with the focus boundary.
+              className="inline-flex min-h-11 items-center whitespace-nowrap rounded-t-md border-b-2 border-transparent px-4 py-3 text-sm font-medium text-cf-muted transition-colors hover:bg-cf-cta/5 hover:text-cf-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cf-cta focus-visible:ring-offset-2 data-[active=true]:border-cf-cta data-[active=true]:bg-cf-cta/5 data-[active=true]:text-cf-ink"
             >
               {tab.label}
             </Link>

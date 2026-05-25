@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
 
 import { logError } from "@/lib/observability/log";
@@ -23,6 +23,12 @@ export function AccountSignIn({ next }: { next?: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [verifyPending, setVerifyPending] = useState(false);
+
+  // Convoy E polish — id used to wire aria-describedby from the inputs
+  // to the inline error message so screen-readers announce the error
+  // in the same a11y tree as the input that caused it. Pre-polish the
+  // error <p role="alert"> sat untethered from any input.
+  const errorId = useId();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -115,8 +121,17 @@ export function AccountSignIn({ next }: { next?: string }) {
               autoComplete="email"
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-cf-charcoal/20 bg-white px-3 py-2 text-sm text-cf-espresso placeholder-cf-charcoal/40 shadow-sm focus:border-cf-cta focus:outline-none focus:ring-1 focus:ring-cf-cta dark:bg-cf-cream dark:text-cf-ink dark:placeholder-cf-muted"
+              onChange={(e) => {
+                setEmail(e.target.value);
+                // Convoy E polish — auto-clear stale error the moment the
+                // user starts correcting input. Pre-polish the red error
+                // copy sat there until the next submit even if the user
+                // had already fixed the typo.
+                if (error) setError(null);
+              }}
+              aria-invalid={error ? "true" : undefined}
+              aria-describedby={error ? errorId : undefined}
+              className="mt-1 block w-full rounded-md border border-cf-charcoal/20 bg-white px-3 py-2 text-sm text-cf-espresso placeholder-cf-charcoal/40 shadow-sm transition-[border-color,box-shadow] duration-150 focus:border-cf-cta focus:outline-none focus:ring-2 focus:ring-cf-cta/60 aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/40 dark:bg-cf-cream dark:text-cf-ink dark:placeholder-cf-muted"
               placeholder="you@example.com"
             />
           </div>
@@ -134,8 +149,13 @@ export function AccountSignIn({ next }: { next?: string }) {
               autoComplete="current-password"
               required
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 block w-full rounded-md border border-cf-charcoal/20 bg-white px-3 py-2 text-sm text-cf-espresso placeholder-cf-charcoal/40 shadow-sm focus:border-cf-cta focus:outline-none focus:ring-1 focus:ring-cf-cta dark:bg-cf-cream dark:text-cf-ink dark:placeholder-cf-muted"
+              onChange={(e) => {
+                setPassword(e.target.value);
+                if (error) setError(null);
+              }}
+              aria-invalid={error ? "true" : undefined}
+              aria-describedby={error ? errorId : undefined}
+              className="mt-1 block w-full rounded-md border border-cf-charcoal/20 bg-white px-3 py-2 text-sm text-cf-espresso placeholder-cf-charcoal/40 shadow-sm transition-[border-color,box-shadow] duration-150 focus:border-cf-cta focus:outline-none focus:ring-2 focus:ring-cf-cta/60 aria-invalid:border-red-500 aria-invalid:focus:ring-red-500/40 dark:bg-cf-cream dark:text-cf-ink dark:placeholder-cf-muted"
               placeholder="••••••••"
             />
             <div className="mt-2 text-right">
@@ -149,7 +169,18 @@ export function AccountSignIn({ next }: { next?: string }) {
           </div>
 
           {error && (
-            <p role="alert" className="text-sm text-red-600">
+            // Convoy E polish — short fade+slide-in on error appearance.
+            // `motion-safe:` defers to prefers-reduced-motion users; they
+            // see the message instantly without animation, no jank.
+            // role="alert" announces immediately on mount; the id wires
+            // to the inputs' aria-describedby above so screen-readers
+            // can navigate "this input has this error".
+            <p
+              id={errorId}
+              role="alert"
+              data-testid="account-signin-error"
+              className="text-sm text-red-600 motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-top-1 motion-safe:duration-150"
+            >
               {error}
             </p>
           )}
