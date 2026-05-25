@@ -103,25 +103,36 @@ describe("PdpStockBadge", () => {
     expect(container.firstChild).toBeNull();
   });
 
-  it("applies the in-stock semantic class (cf-success) when in_stock", () => {
+  // cfw-hgf2: badge uses flat (non-translucent) tokens, not bg-cf-success/10
+  // etc., so axe-core can compute a real contrast ratio against a known
+  // background instead of an alpha-blended one. The bg-*-bg / text-*-ink
+  // pairs are tuned to ≥4.5:1 WCAG AA in both light and dark mode.
+  it("applies the in-stock flat tokens (bg-cf-success-bg + text-cf-success-ink) when in_stock", () => {
     render(<PdpStockBadge stock={{ trackInventory: true, inStock: true }} />);
     const chip = screen.getByRole("status");
-    expect(chip.className).toMatch(/cf-success/);
+    expect(chip.className).toContain("bg-cf-success-bg");
+    expect(chip.className).toContain("text-cf-success-ink");
+    // negative-assert the old translucent pair to catch regressions
+    expect(chip.className).not.toMatch(/bg-cf-success\/10\b/);
   });
 
-  it("applies the out-of-stock semantic class (cf-error) when out_of_stock", () => {
+  it("applies the out-of-stock flat tokens (bg-cf-error-bg + text-cf-error-ink) when out_of_stock", () => {
     render(<PdpStockBadge stock={{ trackInventory: true, inStock: false }} />);
     const chip = screen.getByRole("status");
-    expect(chip.className).toMatch(/cf-error/);
+    expect(chip.className).toContain("bg-cf-error-bg");
+    expect(chip.className).toContain("text-cf-error-ink");
+    expect(chip.className).not.toMatch(/bg-cf-error\/10\b/);
   });
 
-  it("renders low-stock badge with quantity and cf-warning class", () => {
+  it("renders low-stock badge with quantity and flat warning tokens", () => {
     render(<PdpStockBadge stock={{ trackInventory: true, inStock: true, quantity: 3 }} />);
     const chip = screen.getByRole("status");
     expect(chip.getAttribute("aria-label")).toBe("Low stock — 3 left");
     expect(chip.getAttribute("data-stock-state")).toBe("low_stock");
     expect(chip.textContent).toMatch(/low stock.*3 left/i);
-    expect(chip.className).toMatch(/cf-warning/);
+    expect(chip.className).toContain("bg-cf-warning-bg");
+    expect(chip.className).toContain("text-cf-warning-ink");
+    expect(chip.className).not.toMatch(/bg-cf-warning\/10\b/);
   });
 
   it("renders 'In stock' (not low-stock) when quantity=6 (above threshold)", () => {

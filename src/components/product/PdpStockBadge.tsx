@@ -27,7 +27,7 @@ export function PdpStockBadge({ stock }: PdpStockBadgeProps) {
         role="status"
         aria-label={`Low stock — ${qty} left`}
         data-stock-state="low_stock"
-        className="inline-flex items-center rounded-full bg-cf-warning/10 px-3 py-1 text-xs font-medium text-cf-warning"
+        className="inline-flex items-center rounded-full bg-cf-warning-bg px-3 py-1 text-xs font-medium text-cf-warning-ink"
       >
         Low stock — {qty} left
       </span>
@@ -36,9 +36,12 @@ export function PdpStockBadge({ stock }: PdpStockBadgeProps) {
 
   const isInStock = state === "in_stock";
   const label = isInStock ? "In stock" : "Out of stock";
+  // cfw-hgf2: flat (non-translucent) badge tokens. Axe-core can't resolve
+  // bg-cf-*/10 alpha against an arbitrary parent surface and scores it at
+  // ~3.7:1; the *-bg / *-ink pair is tuned to ≥4.5:1 WCAG AA.
   const tone = isInStock
-    ? "bg-cf-success/10 text-cf-success"
-    : "bg-cf-error/10 text-cf-error";
+    ? "bg-cf-success-bg text-cf-success-ink"
+    : "bg-cf-error-bg text-cf-error-ink";
 
   // role=status + aria-label: role=status hands the label to assistive tech as
   // a live region. Don't remove aria-label — it's the screen-reader contract.
