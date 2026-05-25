@@ -123,7 +123,7 @@ const PAGES_WITH_OG_IMAGE: readonly string[] = [
   "src/app/warranty/register/page.tsx",
 ];
 
-describe("cfw-uc7l og:image dimension sweep — shared constants", () => {
+describe("og:image dimension sweep — shared constants", () => {
   it("DEFAULT_OG_IMAGE carries explicit numeric width + height", () => {
     // Crawlers fall back to a HEAD fetch (then a full GET) without
     // declared dimensions — declaring them is the entire point of
@@ -180,7 +180,7 @@ function resolveBareIdentifier(src: string, block: string): string {
   return match ? match[1] : block;
 }
 
-describe("cfw-uc7l og:image dimension sweep — every page declares width/height", () => {
+describe("og:image dimension sweep — every page declares width/height", () => {
   for (const file of PAGES_WITH_OG_IMAGE) {
     it(`${file} declares width/height on every openGraph.images entry`, () => {
       const src = readSource(file);
