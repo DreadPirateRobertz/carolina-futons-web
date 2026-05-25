@@ -6,6 +6,8 @@ import type { SurveyActionState } from "@/app/survey/survey-state";
 
 const FETCH_TIMEOUT_MS = 8_000;
 const GENERIC_ERROR = "Couldn't save your response — please try again shortly.";
+
+type VeloResponse = { success: boolean; error?: string };
 // cf-y2wg: distinct from GENERIC_ERROR because anonymous-no-session is
 // a recoverable user-action ("sign in"), not a "try again shortly"
 // transient backend failure. Different copy avoids retry-loop UX.
@@ -56,6 +58,18 @@ export async function submitSurvey(
     );
     if (!res.ok) {
       logError("survey", "Velo responded with non-2xx", res.status);
+      return { status: "error", error: GENERIC_ERROR };
+    }
+    // cfw-b65n: Velo can return 200 { success: false } for app-level
+    // rejections. Only explicit success:false flips to error.
+    let veloBody: VeloResponse | null = null;
+    try {
+      veloBody = (await res.clone().json()) as VeloResponse;
+    } catch {
+      veloBody = null;
+    }
+    if (veloBody && veloBody.success === false) {
+      logError("survey", "Velo returned 2xx with success:false", new Error(`Velo body.error: ${veloBody.error ?? "(none)"}`));
       return { status: "error", error: GENERIC_ERROR };
     }
     return { status: "success" };

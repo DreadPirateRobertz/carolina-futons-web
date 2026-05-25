@@ -89,4 +89,34 @@ describe("POST /api/notify-me — logError migration", () => {
     expect((await res.json()).ok).toBe(true);
     expect(errSpy).not.toHaveBeenCalled();
   });
+
+  // cfw-b65n: Velo can return 200 { success: false } for app-level rejections.
+  it("treats 200 with success:false as 502 velo-error (cfw-b65n)", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: false, error: "duplicate-email" }), { status: 200 }),
+    );
+    const POST = await route();
+    const res = await POST(makeRequest(VALID_BODY));
+    expect(res.status).toBe(502);
+    expect((await res.json()).error).toBe("velo-error");
+    expect(errSpy).toHaveBeenCalledTimes(1);
+    expect(errSpy.mock.calls[0]![0]).toMatch(/success:false/);
+  });
+
+  it("treats 200 with success:true as success (cfw-b65n positive)", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: true }), { status: 200 }),
+    );
+    const POST = await route();
+    const res = await POST(makeRequest(VALID_BODY));
+    expect(res.status).toBe(200);
+    expect((await res.json()).ok).toBe(true);
+  });
+
+  it("treats 200 with no body as success — preserves 204-style contract (cfw-b65n)", async () => {
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+    const POST = await route();
+    const res = await POST(makeRequest(VALID_BODY));
+    expect(res.status).toBe(200);
+  });
 });
