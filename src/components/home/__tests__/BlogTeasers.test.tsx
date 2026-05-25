@@ -97,12 +97,19 @@ describe("BlogTeasers — renders posts", () => {
     expect(img).toHaveAttribute("src", MOCK_POSTS[0].heroImageUrl!);
   });
 
-  it("renders the CF placeholder when heroImageUrl is null", async () => {
+  it("renders a no-text fallback when heroImageUrl is null (cfw-yucw)", async () => {
+    // cfw-yucw: pre-fix the placeholder rendered <span aria-hidden="true">CF</span>
+    // with text-cf-charcoal/20 on bg-cf-sand — 1.51:1 contrast. axe-core flagged
+    // this on every PLP + the home page despite the aria-hidden because the
+    // color-contrast rule doesn't honor that exclusion in current versions.
+    // Fix per option (a) of the bead: drop the DOM text node entirely; the
+    // sand-tone fallback background is the visual placeholder on its own.
     listPostsMock.mockResolvedValue(MOCK_POSTS);
     const ui = await BlogTeasers();
     render(ui);
-    // The placeholder renders "CF" text; no <img> for post 2 or 3
     expect(screen.queryByAltText("The Ultimate Murphy Bed Guide")).toBeNull();
+    // No DOM text node "CF" anywhere — the contrast-violation surface is gone.
+    expect(screen.queryByText("CF", { exact: true })).toBeNull();
   });
 });
 
