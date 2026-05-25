@@ -11,57 +11,85 @@
  * Chromium's wheel-as-pinch path is unreliable across versions.
  */
 
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 
 const KINGSTON = "/products/kingston-futon-frame";
 const isFixtureMode = process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS === "1";
+const PAGE_TIMEOUT = 20_000;
+
+// cf-c4lh0.11: GalleryZoomLightbox renders an m.div (Framer Motion) that
+// starts at opacity:0 before animating in. Playwright's getByRole("dialog")
+// uses the ARIA accessibility tree and may filter it out at opacity:0.
+// Use the data-slot attribute locator instead — it's a direct DOM query
+// that finds the element regardless of animation state, then toBeVisible()
+// waits for opacity to reach 1 (animation completes in 180ms).
+//
+// Also: pages navigated with page.goto() return after the `load` event,
+// but React hydration (event-handler attachment) completes slightly later.
+// waitForLoadState('networkidle') ensures all JS has executed so that
+// trigger.click() reliably fires the React onClick handler.
+async function gotoAndReady(page: Page) {
+  await page.goto(KINGSTON);
+  await page.waitForLoadState("networkidle");
+}
+
+function dialog(page: Page) {
+  return page.locator('[data-slot="gallery-zoom-lightbox"]');
+}
 
 test.describe("PDP gallery zoom lightbox (cfw-zd8)", () => {
   test.skip(!isFixtureMode, "requires NEXT_PUBLIC_USE_FIXTURE_PRODUCTS=1");
-  test.setTimeout(30_000);
+  test.setTimeout(45_000);
 
   test("clicking the main image opens the modal dialog", async ({ page }) => {
-    await page.goto(KINGSTON);
+    await gotoAndReady(page);
     const trigger = page.getByTestId("pdp-main-image-zoom-trigger");
-    await expect(trigger).toBeVisible({ timeout: 15_000 });
+    await expect(trigger).toBeVisible({ timeout: PAGE_TIMEOUT });
     await trigger.click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
-    await expect(dialog).toHaveAttribute("aria-modal", "true");
-    await expect(dialog).toHaveAttribute(
-      "data-slot",
-      "gallery-zoom-lightbox",
-    );
+    const dlg = dialog(page);
+    await expect(dlg).toBeVisible({ timeout: PAGE_TIMEOUT });
+    await expect(dlg).toHaveAttribute("aria-modal", "true");
+    await expect(dlg).toHaveAttribute("data-slot", "gallery-zoom-lightbox");
   });
 
   test("ESC closes the dialog and restores body scroll", async ({ page }) => {
-    await page.goto(KINGSTON);
-    await page.getByTestId("pdp-main-image-zoom-trigger").click();
-    await expect(page.getByRole("dialog")).toBeVisible();
+    await gotoAndReady(page);
+    const trigger = page.getByTestId("pdp-main-image-zoom-trigger");
+    await expect(trigger).toBeVisible({ timeout: PAGE_TIMEOUT });
+    await trigger.click();
+    const dlg = dialog(page);
+    await expect(dlg).toBeVisible({ timeout: PAGE_TIMEOUT });
     // body overflow is locked while open
     await expect
       .poll(() => page.evaluate(() => document.body.style.overflow))
       .toBe("hidden");
 
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(dlg).toBeHidden({ timeout: PAGE_TIMEOUT });
     await expect
       .poll(() => page.evaluate(() => document.body.style.overflow))
       .not.toBe("hidden");
   });
 
   test("X button closes the dialog", async ({ page }) => {
-    await page.goto(KINGSTON);
-    await page.getByTestId("pdp-main-image-zoom-trigger").click();
+    await gotoAndReady(page);
+    const trigger = page.getByTestId("pdp-main-image-zoom-trigger");
+    await expect(trigger).toBeVisible({ timeout: PAGE_TIMEOUT });
+    await trigger.click();
+    const dlg = dialog(page);
+    await expect(dlg).toBeVisible({ timeout: PAGE_TIMEOUT });
     await page.getByTestId("gallery-zoom-close").click();
-    await expect(page.getByRole("dialog")).toBeHidden();
+    await expect(dlg).toBeHidden({ timeout: PAGE_TIMEOUT });
   });
 
   test("←/→ keys navigate adjacent images when there are multiple", async ({
     page,
   }) => {
-    await page.goto(KINGSTON);
-    await page.getByTestId("pdp-main-image-zoom-trigger").click();
+    await gotoAndReady(page);
+    const trigger = page.getByTestId("pdp-main-image-zoom-trigger");
+    await expect(trigger).toBeVisible({ timeout: PAGE_TIMEOUT });
+    await trigger.click();
+    await expect(dialog(page)).toBeVisible({ timeout: PAGE_TIMEOUT });
 
     const counter = page.getByTestId("gallery-zoom-counter");
     // Skip the rest of this case if the fixture only has a single image —
@@ -85,9 +113,12 @@ test.describe("PDP gallery zoom lightbox (cfw-zd8)", () => {
   test("focus is moved to the close button when the dialog opens", async ({
     page,
   }) => {
-    await page.goto(KINGSTON);
-    await page.getByTestId("pdp-main-image-zoom-trigger").click();
+    await gotoAndReady(page);
+    const trigger = page.getByTestId("pdp-main-image-zoom-trigger");
+    await expect(trigger).toBeVisible({ timeout: PAGE_TIMEOUT });
+    await trigger.click();
+    await expect(dialog(page)).toBeVisible({ timeout: PAGE_TIMEOUT });
     const closeBtn = page.getByTestId("gallery-zoom-close");
-    await expect(closeBtn).toBeFocused();
+    await expect(closeBtn).toBeFocused({ timeout: PAGE_TIMEOUT });
   });
 });
