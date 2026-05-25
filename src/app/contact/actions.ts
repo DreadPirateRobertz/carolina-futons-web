@@ -192,7 +192,10 @@ function buildContactEmailBody(req: ContactRequest): string {
 
 async function trySMTPContact(req: ContactRequest): Promise<ContactActionState | null> {
   const env = readEnv();
-  if (!env) return null;
+  if (!env) {
+    logError("contact-form", "SMTP env vars missing — cannot send");
+    return null;
+  }
   const transport = nodemailer.createTransport({
     host: env.host,
     port: env.port,
