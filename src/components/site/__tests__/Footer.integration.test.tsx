@@ -2,35 +2,16 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 
-// cf-3qt.16.4: Footer integration — structural rendering contract.
-// Covers: data-slot presence, MascotFooterDivider in DOM,
-// motion.div aria-hidden, and footer content sections (logo, nav, contact).
+// cf-3qt.16.4 / cf-qyq1: Footer integration — structural rendering contract.
+// Covers: data-slot presence, LivingFooterBg + LivingFooterScene in atmosphere slot,
+// and footer content sections (logo, nav, contact).
 
-vi.mock("framer-motion", () => ({
-  motion: {
-    div: ({
-      animate: _a,
-      transition: _t,
-      children,
-      ...rest
-    }: {
-      animate?: unknown;
-      transition?: unknown;
-      children?: ReactNode;
-      [key: string]: unknown;
-    }) => (
-      <div data-testid="motion-div" {...rest}>
-        {children}
-      </div>
-    ),
-  },
-  useReducedMotion: () => false,
+vi.mock("@/components/site/LivingFooterBg", () => ({
+  LivingFooterBg: () => <div data-testid="living-footer-bg" />,
 }));
 
-vi.mock("@/components/mascot/MascotFooterDivider", () => ({
-  MascotFooterDivider: ({ className }: { className?: string }) => (
-    <div data-testid="mascot-footer-divider" className={className} />
-  ),
+vi.mock("@/components/site/LivingFooterScene", () => ({
+  LivingFooterScene: () => <div data-testid="living-footer-scene" />,
 }));
 
 vi.mock("@/components/site/NewsletterSignup", () => ({
@@ -74,24 +55,24 @@ describe("Footer — root element", () => {
   });
 });
 
-describe("Footer — background and divider", () => {
-  it("renders MascotFooterDivider", () => {
-    renderFooter();
-    expect(screen.getByTestId("mascot-footer-divider")).toBeInTheDocument();
-  });
-
-  it("motion.div wrapper has aria-hidden='true' (decorative — excluded from a11y tree)", () => {
-    renderFooter();
-    const motionDiv = screen.getByTestId("motion-div");
-    expect(motionDiv).toHaveAttribute("aria-hidden", "true");
-  });
-
-  it("MascotFooterDivider is inside the aria-hidden motion.div", () => {
-    renderFooter();
-    const motionDiv = screen.getByTestId("motion-div");
+describe("Footer — atmosphere slot (cf-qyq1)", () => {
+  it("renders the site-footer-atmosphere slot", () => {
+    const { container } = renderFooter();
     expect(
-      within(motionDiv).getByTestId("mascot-footer-divider"),
-    ).toBeInTheDocument();
+      container.querySelector("[data-slot='site-footer-atmosphere']"),
+    ).not.toBeNull();
+  });
+
+  it("LivingFooterBg renders inside the atmosphere slot", () => {
+    const { container } = renderFooter();
+    const atm = container.querySelector("[data-slot='site-footer-atmosphere']")!;
+    expect(atm.querySelector("[data-testid='living-footer-bg']")).not.toBeNull();
+  });
+
+  it("LivingFooterScene renders inside the atmosphere slot", () => {
+    const { container } = renderFooter();
+    const atm = container.querySelector("[data-slot='site-footer-atmosphere']")!;
+    expect(atm.querySelector("[data-testid='living-footer-scene']")).not.toBeNull();
   });
 });
 
