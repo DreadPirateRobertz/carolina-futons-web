@@ -69,6 +69,30 @@ vitest config enforces — fix coverage before committing.
 
 **Happy-path-only tests get rejected at review.** If your `describe` block has a single `it()`, you are not done.
 
+### Test naming rules
+
+`describe()` labels name the **unit under test** — a component, function, or module. `it()` labels describe the **behavior**. Neither ever contains a bead ID, PR number, or ticket reference.
+
+```ts
+// BAD — bead ID in describe label
+describe("cf-3qt.16.1: Footer animation contract", () => { … });
+
+// BAD — bead ID in it label
+it("cf-6zba: normalizeWixPrice drops trailing .00", () => { … });
+
+// GOOD — unit + behavior, no ticket noise
+describe("Footer — animation contract", () => {
+  it("fades in on mount when reduce-motion is off", () => { … });
+});
+
+// GOOD
+describe("normalizeWixPrice", () => {
+  it("drops trailing .00 for whole-dollar amounts", () => { … });
+});
+```
+
+Bead IDs belong in: PR titles, commit messages, inline comments (`// cf-6zba: …`), and bead descriptions. Not in test labels — they appear in CI output and vitest watch mode where ticket numbers add noise without context.
+
 ### Test layout
 
 - `src/__tests__/` — the canonical location vitest scans.
