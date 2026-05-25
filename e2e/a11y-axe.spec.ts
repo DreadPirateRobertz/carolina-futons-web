@@ -50,6 +50,7 @@ import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const PAGE_TIMEOUT = 15_000;
+const isFixtureMode = process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS === "1";
 
 // WCAG 2.1 AA is the project's a11y target per cf-7tkf audit. The four tags
 // cover the legal/policy baseline (2.0 A+AA) plus the 2.1 additions
@@ -163,4 +164,38 @@ test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
 
     expect(results.violations).toEqual([]);
   });
+
+  // ── cf-97im5: populated /search results — fixture mode ───────────────────
+  //
+  // The parametric loop above hits /search (no ?q) and only covers the
+  // empty-state DOM. The results branch renders a SearchTabs <nav>,
+  // role="status" aria-live count, and product cards — none of which
+  // exist in the empty-state. This test gates that branch.
+  //
+  // Fixture mode required: searchProducts() degrades to the FIXTURE_PRODUCTS
+  // array only when NEXT_PUBLIC_USE_FIXTURE_PRODUCTS=1; without it the Wix
+  // SDK call returns an empty set and the DOM reverts to no-results.
+  test(
+    "/search?q=kingston (populated results) has no WCAG 2.1 AA violations (cf-97im5)",
+    async ({ page }) => {
+      test.skip(!isFixtureMode, "requires NEXT_PUBLIC_USE_FIXTURE_PRODUCTS=1");
+      const response = await page.goto("/search?q=kingston", {
+        timeout: PAGE_TIMEOUT,
+      });
+      expect(response, "/search?q=kingston did not return a valid HTTP response").not.toBeNull();
+      expect(response!.status()).toBe(200);
+      // Wait for the aria-live count paragraph — confirms product results
+      // have rendered and the role="status" live region is in the DOM.
+      await page.getByTestId("search-total-count").waitFor({
+        state: "visible",
+        timeout: PAGE_TIMEOUT,
+      });
+
+      const results = await new AxeBuilder({ page })
+        .withTags(WCAG_AA_TAGS)
+        .analyze();
+
+      expect(results.violations).toEqual([]);
+    },
+  );
 });
