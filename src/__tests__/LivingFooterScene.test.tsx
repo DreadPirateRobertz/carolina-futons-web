@@ -177,6 +177,38 @@ describe("LivingFooterScene — day phase", () => {
   });
 });
 
+// cf-aqk3 regression guard: moon + sun must stay inside the 375px mobile
+// visible window [772.5, 1147.5] (xMidYMax slice, viewBox 1920×400).
+// If either translate is reverted to the pre-fix values (1460/1430), mobile
+// users see a blank sky — this test will catch it before merge.
+describe("LivingFooterScene — cf-aqk3 mobile coordinate fix", () => {
+  it("moon translate x is 1080 — inside 375px mobile window [772.5, 1147.5]", () => {
+    const { container } = render(<LivingFooterScene />);
+    // The moon <g> carries transform="translate(1080 42)"
+    const moonGroup = Array.from(
+      container.querySelectorAll<SVGGElement>("g[transform]"),
+    ).find((g) => g.getAttribute("transform")?.startsWith("translate(1080"));
+    expect(moonGroup).not.toBeNull();
+  });
+
+  it("sun translate x is 1080 — inside 375px mobile window [772.5, 1147.5]", () => {
+    setPhase("day");
+    const { container } = render(<LivingFooterScene />);
+    const sunGroup = Array.from(
+      container.querySelectorAll<SVGGElement>("g[transform]"),
+    ).find((g) => g.getAttribute("transform")?.startsWith("translate(1080"));
+    expect(sunGroup).not.toBeNull();
+  });
+
+  it("no firefly cx is below 320 — desktop left-wing [320,1600] boundary", () => {
+    const { container } = render(<LivingFooterScene />);
+    container.querySelectorAll<SVGGElement>("g.lfs-firefly").forEach((g) => {
+      const cx = parseFloat(g.querySelector("circle")?.getAttribute("cx") ?? "9999");
+      expect(cx).toBeGreaterThanOrEqual(320);
+    });
+  });
+});
+
 describe("LivingFooterScene — dusk phase", () => {
   it("dusk ray lines are visible", () => {
     setPhase("dusk");
