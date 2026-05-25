@@ -110,7 +110,9 @@ test.describe("/about page — v3 illustrations", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible({
       timeout: PAGE_TIMEOUT,
     });
-    await expect(page.getByText(/1991/)).toBeVisible({ timeout: PAGE_TIMEOUT });
+    await expect(
+      page.getByText(/Carolina Futons opened its doors in 1991/),
+    ).toBeVisible({ timeout: PAGE_TIMEOUT });
   });
 });
 
