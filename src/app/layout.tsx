@@ -32,6 +32,7 @@ import { RouteProgressBar } from "@/components/site/RouteProgressBar";
 import { SaleLightbox } from "@/components/site/SaleLightbox";
 import { BackToTop } from "@/components/site/BackToTop";
 import { CompareBar } from "@/components/compare/CompareBar";
+import { CompareBarSpacer } from "@/components/compare/CompareBarSpacer";
 import { PwaInstallBanner } from "@/components/site/PwaInstallBanner";
 import { TikTokPixel } from "@/components/analytics/TikTokPixel";
 import { PinterestTag } from "@/components/analytics/PinterestTag";
@@ -239,6 +240,7 @@ export default async function RootLayout({
             />
             <main id="main" className="flex-1">
               <PageTransition>{children}</PageTransition>
+              <CompareBarSpacer />
             </main>
             <Footer
               tagline={footerTagline}
