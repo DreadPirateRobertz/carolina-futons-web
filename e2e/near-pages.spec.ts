@@ -22,8 +22,8 @@ test.describe("/near index page", () => {
 
   test("renders 8 city cards", async ({ page }) => {
     await page.goto("/near", { timeout: PAGE_TIMEOUT });
-    // Each city card is a <li> inside the cities grid
-    const cards = page.locator("ul > li");
+    // Scoped to main to exclude any nav/footer lists
+    const cards = page.locator("main ul > li");
     await expect(cards).toHaveCount(8, { timeout: PAGE_TIMEOUT });
   });
 
@@ -90,7 +90,7 @@ for (const city of CITY_PAGES) {
           const schema = JSON.parse(content ?? "{}");
           if (
             schema["@context"] === "https://schema.org" &&
-            typeof schema["@type"] === "string"
+            schema["@type"] === "FurnitureStore"
           ) {
             found = true;
             break;
@@ -99,7 +99,7 @@ for (const city of CITY_PAGES) {
           // skip non-JSON scripts
         }
       }
-      expect(found, `No schema.org JSON-LD found on /near/${city.slug}`).toBe(
+      expect(found, `No FurnitureStore JSON-LD found on /near/${city.slug}`).toBe(
         true,
       );
     });
@@ -114,12 +114,12 @@ for (const city of CITY_PAGES) {
       expect(href).toContain(`/near/${city.slug}`);
     });
 
-    test(`og:url meta tag is present`, async ({ page }) => {
+    test(`og:url meta tag contains the city slug`, async ({ page }) => {
       await page.goto(`/near/${city.slug}`, { timeout: PAGE_TIMEOUT });
       const ogUrl = page.locator('meta[property="og:url"]');
       await expect(ogUrl).toBeAttached({ timeout: PAGE_TIMEOUT });
       const content = await ogUrl.getAttribute("content");
-      expect(content).toBeTruthy();
+      expect(content).toContain(`/near/${city.slug}`);
     });
   });
 }
