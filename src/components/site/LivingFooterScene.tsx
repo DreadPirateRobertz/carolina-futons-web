@@ -10,38 +10,10 @@
 // Phase elements cross-fade over 4s matching LivingFooterBg transitions.
 
 import type React from "react";
-import { V3_PAL as c } from "@/components/mascot/MascotPalette";
 import { Bear } from "@/components/mascot/MascotCharacters";
 import { useTimeOfDay } from "@/lib/hooks/useTimeOfDay";
 
 // ── Static data ────────────────────────────────────────────────────────────
-
-const PINE_POSITIONS = [
-  { x: 115,  y: 236, h: 62, w: 19 },
-  { x: 162,  y: 244, h: 50, w: 15 },
-  { x: 1758, y: 234, h: 66, w: 20 },
-  { x: 1804, y: 242, h: 54, w: 17 },
-  { x: 1848, y: 240, h: 44, w: 14 },
-  { x: 400,  y: 246, h: 42, w: 13 },
-  { x: 1520, y: 243, h: 48, w: 15 },
-];
-
-// Valley mist — always visible.
-const MIST_FILL = c.ridge5 + "66";
-const MIST_PARTICLES: ReadonlyArray<{
-  cx: number; cy: number; r: number; mx: number; dur: string; delay: string;
-}> = [
-  { cx: 200,  cy: 212, r: 4.2, mx: -9,  dur: "5.8s", delay: "0.0s" },
-  { cx: 480,  cy: 209, r: 3.5, mx:  8,  dur: "6.4s", delay: "1.3s" },
-  { cx: 760,  cy: 214, r: 4.6, mx: -10, dur: "5.2s", delay: "0.6s" },
-  { cx: 960,  cy: 205, r: 3.4, mx:  6,  dur: "7.1s", delay: "2.2s" },
-  { cx: 1160, cy: 210, r: 3.8, mx: -7,  dur: "6.0s", delay: "0.9s" },
-  { cx: 1380, cy: 208, r: 4.4, mx:  9,  dur: "5.5s", delay: "1.7s" },
-  { cx: 1600, cy: 212, r: 3.6, mx: -11, dur: "6.8s", delay: "0.3s" },
-  { cx: 640,  cy: 215, r: 4.0, mx: 10,  dur: "5.9s", delay: "2.8s" },
-  { cx: 1100, cy: 207, r: 3.2, mx: -6,  dur: "6.3s", delay: "0.5s" },
-  { cx: 1520, cy: 210, r: 4.3, mx:  5,  dur: "5.7s", delay: "1.4s" },
-];
 
 // Night star field — 40 stars across the expanded sky (y=5-140).
 const STAR_FIELD: ReadonlyArray<{
@@ -88,18 +60,6 @@ const DUSK_RAYS = [
   { x2:  380, y2: -155 },
 ];
 
-// ── Sub-components ─────────────────────────────────────────────────────────
-
-function PineTree({ x, y, h, w }: { x: number; y: number; h: number; w: number }) {
-  return (
-    <polygon
-      points={`${x},${y - h} ${x - w},${y} ${x + w},${y}`}
-      fill={c.ridge1}
-      opacity="0.9"
-    />
-  );
-}
-
 // ── Inline CSS ─────────────────────────────────────────────────────────────
 
 const SCENE_CSS = `
@@ -110,12 +70,6 @@ const SCENE_CSS = `
   @keyframes lfs-bear-sit {
     0%, 100% { transform: scaleY(1); }
     50%       { transform: scaleY(1.04); }
-  }
-  @keyframes lfs-mist-rise {
-    0%   { transform: translate(0px, 0px); opacity: 0; }
-    12%  { opacity: 0.55; }
-    88%  { opacity: 0.2; }
-    100% { transform: translate(var(--mx), -100px); opacity: 0; }
   }
   @keyframes lfs-star-twinkle {
     0%, 100% { opacity: 0.25; }
@@ -147,9 +101,6 @@ const SCENE_CSS = `
       transform-box: fill-box;
       transform-origin: center bottom;
       animation: lfs-bear-sit 3.5s ease-in-out infinite;
-    }
-    .lfs-mist {
-      animation: lfs-mist-rise var(--md) ease-in-out var(--ml) infinite;
     }
     .lfs-star {
       animation: lfs-star-twinkle var(--sd) ease-in-out var(--sl) infinite;
@@ -294,47 +245,6 @@ export function LivingFooterScene() {
           ))}
           <circle cx="1460" cy="185" r="13" fill="#FF8030" opacity="0.65" />
         </g>
-
-        {/* ── Distant ridge ── */}
-        <path
-          d="M 0 130 Q 240 110 480 120 Q 720 135 960 95 Q 1200 60 1440 118 Q 1680 178 1920 135 L 1920 260 L 0 260 Z"
-          fill={c.ridge3}
-          opacity="0.45"
-        />
-        {/* Mid ridge */}
-        <path
-          d="M 0 168 Q 200 148 400 158 Q 600 170 800 150 Q 1040 128 1240 162 Q 1480 202 1680 170 L 1920 172 L 1920 260 L 0 260 Z"
-          fill={c.ridge2}
-          opacity="0.65"
-        />
-        {/* Pine trees */}
-        {PINE_POSITIONS.map((p, i) => (
-          <PineTree key={i} {...p} />
-        ))}
-        {/* Near ridge */}
-        <path
-          d="M 0 210 Q 240 198 480 206 Q 720 218 960 200 Q 1200 185 1440 205 Q 1680 228 1920 210 L 1920 260 L 0 260 Z"
-          fill={c.ridge1}
-        />
-
-        {/* ── Valley mist ── */}
-        {MIST_PARTICLES.map((p, i) => (
-          <circle
-            key={i}
-            className="lfs-mist"
-            cx={p.cx}
-            cy={p.cy}
-            r={p.r}
-            fill={MIST_FILL}
-            style={
-              {
-                "--mx": `${p.mx}px`,
-                "--md": p.dur,
-                "--ml": p.delay,
-              } as React.CSSProperties
-            }
-          />
-        ))}
 
         {/* ── Bear: sleeping (night + dusk) ── */}
         <g style={phaseStyle(sleepingBear, mounted)} transform="translate(960 210)">

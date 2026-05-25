@@ -7,17 +7,6 @@ vi.mock("@/components/mascot/MascotCharacters", () => ({
   Bear: ({ pose }: { pose: string }) => <g data-testid={`bear-${pose}`} />,
 }));
 
-vi.mock("@/components/mascot/MascotPalette", () => ({
-  V3_PAL: {
-    ridge1: "#1a",
-    ridge2: "#2b",
-    ridge3: "#3c",
-    ridge5: "#e0f0ff",
-    ink: "#d",
-    cream: "#e",
-  },
-}));
-
 // Default mock: night phase, mounted.
 vi.mock("@/lib/hooks/useTimeOfDay", () => ({
   useTimeOfDay: vi.fn(() => ({ phase: "night", time: 0, mounted: true, reduceMotion: false })),
@@ -45,27 +34,11 @@ describe("LivingFooterScene — structure", () => {
     expect(root.className).toMatch(/top-0/);
   });
 
-  it("renders 10 mist particles", () => {
-    const { container } = render(<LivingFooterScene />);
-    expect(container.querySelectorAll("circle.lfs-mist")).toHaveLength(10);
-  });
-
-  it("each mist particle has --mx, --md, --ml CSS props", () => {
-    const { container } = render(<LivingFooterScene />);
-    container.querySelectorAll<SVGCircleElement>("circle.lfs-mist").forEach((el) => {
-      const s = el.getAttribute("style") ?? "";
-      expect(s).toMatch(/--mx:/);
-      expect(s).toMatch(/--md:/);
-      expect(s).toMatch(/--ml:/);
-    });
-  });
-
   it("all keyframes are injected in defs style", () => {
     const { container } = render(<LivingFooterScene />);
     const css = container.querySelector("defs style")?.textContent ?? "";
     expect(css).toContain("lfs-bear-breathe");
     expect(css).toContain("lfs-bear-sit");
-    expect(css).toContain("lfs-mist-rise");
     expect(css).toContain("lfs-star-twinkle");
     expect(css).toContain("lfs-firefly-blink");
     expect(css).toContain("lfs-moon-float");
@@ -79,7 +52,7 @@ describe("LivingFooterScene — structure", () => {
     const mediaBlock = css.match(
       /@media[^{]*prefers-reduced-motion[^{]*no-preference[^{]*\{([\s\S]*)\}\s*$/,
     )?.[1] ?? "";
-    for (const cls of [".lfs-bear-breathe", ".lfs-bear-sit", ".lfs-mist",
+    for (const cls of [".lfs-bear-breathe", ".lfs-bear-sit",
                         ".lfs-star", ".lfs-firefly", ".lfs-moon", ".lfs-ray", ".lfs-sun"]) {
       expect(mediaBlock).toContain(cls);
     }
