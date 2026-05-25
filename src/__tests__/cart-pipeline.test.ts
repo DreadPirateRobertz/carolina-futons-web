@@ -2,6 +2,7 @@
 import { describe, it, expect } from "vitest";
 
 import { cartReducer, EMPTY_CART, type CartState } from "@/lib/cart/cart-state";
+import { resolveWixMediaUrl } from "@/lib/wix/media";
 
 // ── wixCartToLines ──────────────────────────────────────────────────────────
 
@@ -46,14 +47,11 @@ function wixCartToLines(cart: FakeCart) {
       typeof li.productName === "string"
         ? li.productName
         : (li.productName as { original?: string } | undefined)?.original ?? "";
-    // cf-csxt: mirror src/lib/wix/cart.ts — Wix returns `image` as a
-    // string (the wix:image:// URI or pre-resolved CDN URL). Reading
-    // `li.image?.url` always returned undefined against real payloads,
-    // which is what shipped a thumbnail-less /cart to production.
-    const imageUrl =
-      typeof li.image === "string" && li.image.length > 0
-        ? li.image
-        : undefined;
+    // cf-csxt + cart-image-scheme: mirror src/lib/wix/cart.ts exactly —
+    // extract the raw string then normalise via resolveWixMediaUrl so
+    // wix:image:// URIs become static.wixstatic.com CDN URLs.
+    const rawImage = typeof li.image === "string" && li.image.length > 0 ? li.image : null;
+    const imageUrl = resolveWixMediaUrl(rawImage) ?? undefined;
     const id = variantId ? `${productId}:${variantId}` : productId;
     lines.push({
       id,
