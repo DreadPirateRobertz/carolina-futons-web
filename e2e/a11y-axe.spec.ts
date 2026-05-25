@@ -123,6 +123,7 @@ test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
     "/guides",
     "/near",
     "/reviews",
+    "/visit",
   ]) {
     test(`${route} has no WCAG 2.1 AA violations`, async ({ page }) => {
       // Guard: if the route returns non-200, axe would scan the 404 page and
