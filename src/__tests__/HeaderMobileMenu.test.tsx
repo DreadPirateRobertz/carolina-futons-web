@@ -320,4 +320,77 @@ describe("HeaderMobileMenu", () => {
     fireEvent.touchEnd(drawer, { changedTouches: [{ clientX: 130, clientY: 300 }] });
     expect(drawer).toHaveAttribute("data-state", "open");
   });
+
+  // ── Focus management (cfw-7gc9) ────────────────────────────────────────────
+  // Three a11y invariants the WAI-ARIA dialog pattern requires for any modal
+  // drawer: (1) focus moves INTO the drawer on open, (2) Tab/Shift+Tab CYCLE
+  // within the drawer, (3) ESC closes AND returns focus to the trigger so the
+  // user is never stranded on a hidden element.
+
+  it("moves focus into the drawer when it opens", async () => {
+    renderMenu();
+    const trigger = screen.getByRole("button", { name: /open navigation menu/i });
+    await userEvent.click(trigger);
+    const drawer = document.getElementById("mobile-nav-drawer")!;
+    // First focusable inside the drawer is the brand-link "Carolina Futons —
+    // home" — anything inside the drawer is acceptable, but it must not
+    // remain on the trigger (which is outside the dialog).
+    expect(drawer.contains(document.activeElement)).toBe(true);
+    expect(document.activeElement).not.toBe(trigger);
+  });
+
+  it("Tab at the last focusable wraps to the first (focus trap forward)", async () => {
+    renderMenu();
+    const trigger = screen.getByRole("button", { name: /open navigation menu/i });
+    await userEvent.click(trigger);
+    const drawer = document.getElementById("mobile-nav-drawer")!;
+    const focusable = drawer.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    last.focus();
+    expect(document.activeElement).toBe(last);
+    fireEvent.keyDown(document, { key: "Tab" });
+    expect(document.activeElement).toBe(first);
+  });
+
+  it("Shift+Tab at the first focusable wraps to the last (focus trap backward)", async () => {
+    renderMenu();
+    const trigger = screen.getByRole("button", { name: /open navigation menu/i });
+    await userEvent.click(trigger);
+    const drawer = document.getElementById("mobile-nav-drawer")!;
+    const focusable = drawer.querySelectorAll<HTMLElement>(
+      'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    first.focus();
+    expect(document.activeElement).toBe(first);
+    fireEvent.keyDown(document, { key: "Tab", shiftKey: true });
+    expect(document.activeElement).toBe(last);
+  });
+
+  it("ESC returns focus to the hamburger trigger after closing", async () => {
+    renderMenu();
+    const trigger = screen.getByRole("button", { name: /open navigation menu/i });
+    await userEvent.click(trigger);
+    // Sanity: focus is somewhere inside the drawer, not on the trigger.
+    expect(document.activeElement).not.toBe(trigger);
+    fireEvent.keyDown(document, { key: "Escape" });
+    // After ESC the trigger must be focused so a keyboard-only user lands
+    // back on a discoverable element rather than at the top of the page.
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it("in-drawer close button returns focus to the hamburger trigger", async () => {
+    renderMenu();
+    const trigger = screen.getByRole("button", { name: /open navigation menu/i });
+    await userEvent.click(trigger);
+    const closeButtons = screen.getAllByRole("button", {
+      name: /close navigation menu/i,
+    });
+    await userEvent.click(closeButtons[closeButtons.length - 1]);
+    expect(document.activeElement).toBe(trigger);
+  });
 });
