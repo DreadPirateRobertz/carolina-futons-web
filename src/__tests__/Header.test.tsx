@@ -126,8 +126,9 @@ describe("Header (cf-3qt.1 Phase 1)", () => {
       ["Sale", "/shop/sale"],
     ] as const;
     expected.forEach(([label, href]) => {
-      // Use getAllByRole because links exist in both desktop nav and mobile drawer
-      const links = screen.getAllByRole("link", { name: label });
+      // { hidden: true } because the mobile drawer links are aria-hidden when
+      // the drawer is closed; desktop nav uses <button> not <a> for these.
+      const links = screen.getAllByRole("link", { name: label, hidden: true });
       expect(links.length).toBeGreaterThanOrEqual(1);
       expect(links[0]).toHaveAttribute("href", href);
     });
