@@ -28,7 +28,7 @@ export default defineConfig({
       // not hidden behind the non-zero exit code from the assertion failures.
       reportOnFailure: true,
       thresholds: {
-        statements: 83,
+        statements: 84,
         branches: 77,
         functions: 80,
         lines: 85,
