@@ -149,11 +149,16 @@ test.describe("/accessibility page — smoke", () => {
     ).toBeVisible({ timeout: PAGE_TIMEOUT });
   });
 
-  test("contact email link is present", async ({ page }) => {
+  test("contact email link is present and has mailto href", async ({ page }) => {
     await page.goto("/accessibility", { timeout: PAGE_TIMEOUT });
-    await expect(
-      page.getByRole("link", { name: /carolinafutons@gmail\.com/i }).first(),
-    ).toBeVisible({ timeout: PAGE_TIMEOUT });
+    const emailLink = page
+      .getByRole("link", { name: /carolinafutons@gmail\.com/i })
+      .first();
+    await expect(emailLink).toBeVisible({ timeout: PAGE_TIMEOUT });
+    await expect(emailLink).toHaveAttribute(
+      "href",
+      "mailto:carolinafutons@gmail.com",
+    );
   });
 
   test("page loads with no console errors", async ({ page }) => {
