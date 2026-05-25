@@ -341,16 +341,19 @@ describe("Footer — Phase 3 rebrand", () => {
 
     it("atmosphere section contains LivingFooterBg and LivingFooterScene", () => {
       const { container } = render(<Footer />);
-      const atmosphere = container.querySelector('[data-slot="site-footer-atmosphere"]') as HTMLElement;
-      expect(atmosphere.querySelector('[data-testid="living-footer-bg"]')).not.toBeNull();
-      expect(atmosphere.querySelector('[data-testid="living-footer-scene"]')).not.toBeNull();
+      const atmosphere = container.querySelector('[data-slot="site-footer-atmosphere"]');
+      expect(atmosphere).not.toBeNull();
+      expect(atmosphere!.querySelector('[data-testid="living-footer-bg"]')).not.toBeNull();
+      expect(atmosphere!.querySelector('[data-testid="living-footer-scene"]')).not.toBeNull();
     });
 
     it("atmosphere section is above the copyright strip in DOM order", () => {
       const { container } = render(<Footer />);
-      const atmosphere = container.querySelector('[data-slot="site-footer-atmosphere"]') as HTMLElement;
-      const bottom = container.querySelector('[data-slot="site-footer-bottom"]') as HTMLElement;
-      expect(atmosphere.compareDocumentPosition(bottom) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      const atmosphere = container.querySelector('[data-slot="site-footer-atmosphere"]');
+      const bottom = container.querySelector('[data-slot="site-footer-bottom"]');
+      expect(atmosphere).not.toBeNull();
+      expect(bottom).not.toBeNull();
+      expect(atmosphere!.compareDocumentPosition(bottom!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     });
   });
 });
