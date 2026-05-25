@@ -15,6 +15,8 @@ import { logError } from "@/lib/observability/log";
 
 export const dynamic = "force-dynamic";
 
+type VeloResponse = { success: boolean; error?: string };
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FETCH_TIMEOUT_MS = 8_000;
 
@@ -68,6 +70,17 @@ export async function POST(request: Request) {
         { ok: false, error: "velo-error" },
         { status: 502 },
       );
+    }
+    // cfw-b65n: Velo can return 200 { success: false } for app-level rejections.
+    let veloBody: VeloResponse | null = null;
+    try {
+      veloBody = (await res.clone().json()) as VeloResponse;
+    } catch {
+      veloBody = null;
+    }
+    if (veloBody && veloBody.success === false) {
+      logError("notify-me", "Velo returned 2xx with success:false", new Error(`Velo body.error: ${veloBody.error ?? "(none)"}`));
+      return NextResponse.json({ ok: false, error: "velo-error" }, { status: 502 });
     }
     return NextResponse.json({ ok: true });
   } catch (err) {

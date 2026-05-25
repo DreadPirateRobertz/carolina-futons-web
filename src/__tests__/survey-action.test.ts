@@ -313,4 +313,22 @@ describe("submitSurvey — logError migration", () => {
     expect(consoleError.mock.calls[0]![0]).toBe("[survey] fetch failed");
     expect(consoleError.mock.calls[0]![1]).toBe(thrown);
   });
+
+  // cfw-b65n: Velo can return 200 { success: false } for app-level rejections.
+  it("treats 200 with success:false as error (cfw-b65n)", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: false, error: "survey-closed" }), { status: 200 }),
+    );
+    const result = await submitSurvey(IDLE, fd({ score: "8" }));
+    expect(result.status).toBe("error");
+    expect(consoleError.mock.calls[0]![0]).toMatch(/success:false/);
+  });
+
+  it("treats 200 with success:true as success (cfw-b65n positive)", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: true }), { status: 200 }),
+    );
+    const result = await submitSurvey(IDLE, fd({ score: "8" }));
+    expect(result.status).toBe("success");
+  });
 });

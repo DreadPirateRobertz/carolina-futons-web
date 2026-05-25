@@ -14,6 +14,8 @@
 import { NextResponse } from "next/server";
 
 import { logError } from "@/lib/observability/log";
+
+type VeloResponse = { success: boolean; error?: string };
 import {
   coerceSwatchContactInfo,
   hasSwatchContactErrors,
@@ -91,6 +93,17 @@ export async function POST(request: Request) {
         { ok: false, error: "velo-error" },
         { status: 502 },
       );
+    }
+    // cfw-b65n: Velo can return 200 { success: false } for app-level rejections.
+    let veloBody: VeloResponse | null = null;
+    try {
+      veloBody = (await res.clone().json()) as VeloResponse;
+    } catch {
+      veloBody = null;
+    }
+    if (veloBody && veloBody.success === false) {
+      logError("swatch-request", "Velo returned 2xx with success:false", new Error(`Velo body.error: ${veloBody.error ?? "(none)"}`));
+      return NextResponse.json({ ok: false, error: "velo-error" }, { status: 502 });
     }
     return NextResponse.json({ ok: true });
   } catch (err) {

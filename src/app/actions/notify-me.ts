@@ -6,6 +6,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FETCH_TIMEOUT_MS = 8_000;
 const GENERIC_ERROR = "Could not save — please try again shortly.";
 
+type VeloResponse = { success: boolean; error?: string };
+
 export type NotifyMeState =
   | { status: "idle" }
   | { status: "pending" }
@@ -43,6 +45,19 @@ export async function submitNotifyMe(
     );
     if (!res.ok) {
       logError("notify-me", "Velo responded with non-ok status", undefined, { status: res.status });
+      return { status: "error", error: GENERIC_ERROR };
+    }
+    // cfw-b65n: Velo can return 200 { success: false } for app-level
+    // rejections. Only explicit success:false flips to error; bodyless /
+    // non-JSON / missing flag still resolves to success.
+    let veloBody: VeloResponse | null = null;
+    try {
+      veloBody = (await res.clone().json()) as VeloResponse;
+    } catch {
+      veloBody = null;
+    }
+    if (veloBody && veloBody.success === false) {
+      logError("notify-me", "Velo returned 2xx with success:false", new Error(`Velo body.error: ${veloBody.error ?? "(none)"}`));
       return { status: "error", error: GENERIC_ERROR };
     }
     return { status: "success" };
