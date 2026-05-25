@@ -37,7 +37,14 @@ export function Breadcrumbs({
                   {item.label}
                 </span>
               ) : (
-                <Link href={item.href} className="hover:underline">
+                // cf-fuhd a11y: container is text-cf-charcoal/60 (≈4.4:1 on
+                // cf-sand — fails WCAG AA 4.5:1 for interactive text). The
+                // link opts into /80 (≈8.4:1) so interactive items satisfy
+                // AA regardless of caller-supplied container className.
+                <Link
+                  href={item.href}
+                  className="text-cf-charcoal/80 hover:underline"
+                >
                   {item.label}
                 </Link>
               )}
