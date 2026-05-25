@@ -9,6 +9,7 @@ import {
   PRIVACY_EXCLUDED_ROUTES,
   PRIVACY_EXCLUDED_PREFIXES,
 } from "@/lib/hooks/useHiddenOnRoutes";
+import { useConsentState } from "@/lib/hooks/useConsentState";
 
 // cf-3qt.7.5: Pinterest Tag — Pageview only (per bead AC).
 //
@@ -53,8 +54,11 @@ export function PinterestTag() {
     PRIVACY_EXCLUDED_ROUTES,
     PRIVACY_EXCLUDED_PREFIXES,
   );
+  // cf-lmix: consent gate — hook called before early returns.
+  const consent = useConsentState();
   if (!TAG_ID) return null;
   if (hiddenOnPrivacyRoute) return null;
+  if (consent !== "granted") return null;
 
   // The snippet is the official Pinterest core.js loader, lifted verbatim
   // from the Wix-side public/pinterestTag.js so the same install fires

@@ -29,9 +29,12 @@ vi.mock("next/navigation", () => ({
 
 beforeEach(() => {
   vi.resetModules();
+  // cf-lmix: consent gate must pass for pixel-specific tests to reach script rendering.
+  document.cookie = "cf_consent=granted";
 });
 
 afterEach(() => {
+  document.cookie = "cf_consent=; max-age=0";
   vi.unstubAllEnvs();
   // Clear any window.fbq the previous test may have installed.
   delete (window as unknown as { fbq?: unknown }).fbq;

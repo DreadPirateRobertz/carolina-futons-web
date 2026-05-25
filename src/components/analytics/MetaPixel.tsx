@@ -9,6 +9,7 @@ import {
   PRIVACY_EXCLUDED_ROUTES,
   PRIVACY_EXCLUDED_PREFIXES,
 } from "@/lib/hooks/useHiddenOnRoutes";
+import { useConsentState } from "@/lib/hooks/useConsentState";
 
 // cf-3qt.7.3: Meta (Facebook) Pixel — Pageview baseline + helpers for
 // AddToCart and Purchase. Per bead AC, all three event types must fire.
@@ -67,8 +68,11 @@ export function MetaPixel() {
     PRIVACY_EXCLUDED_ROUTES,
     PRIVACY_EXCLUDED_PREFIXES,
   );
+  // cf-lmix: consent gate — hook called before early returns.
+  const consent = useConsentState();
   if (!PIXEL_ID) return null;
   if (hiddenOnPrivacyRoute) return null;
+  if (consent !== "granted") return null;
 
   // The snippet is the official Meta Pixel base code. The IIFE installs
   // window.fbq and the subsequent fbq('init', ...) + fbq('track',

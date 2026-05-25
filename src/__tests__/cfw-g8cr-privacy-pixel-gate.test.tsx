@@ -46,9 +46,13 @@ beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_META_PIXEL_ID", "1234567890123456");
   vi.stubEnv("NEXT_PUBLIC_PINTEREST_TAG_ID", "2612345678901");
   vi.stubEnv("NEXT_PUBLIC_TIKTOK_PIXEL_ID", "C4ABCDEFGHIJKLMNOPQR");
+  // cf-lmix: consent gate must be satisfied so we can test the privacy route
+  // gate in isolation. Set cf_consent=granted so pixels reach the route check.
+  document.cookie = "cf_consent=granted";
 });
 
 afterEach(() => {
+  document.cookie = "cf_consent=; max-age=0";
   vi.unstubAllEnvs();
   vi.clearAllMocks();
 });
