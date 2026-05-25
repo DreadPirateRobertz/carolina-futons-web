@@ -68,14 +68,16 @@ test.describe("/api/email/trigger — email dispatch gateway", () => {
     expect(res.status()).toBe(400);
   });
 
-  test("invalid JSON body returns 400 invalid-json (cf-w1u1)", async ({ request }) => {
+  test("non-object JSON body returns 400 invalid-body (cf-w1u1)", async ({ request }) => {
+    // Playwright JSON-encodes string data → "not-json" arrives as a valid JSON string.
+    // req.json() succeeds; the typeof-object guard fires → "invalid body".
     const res = await request.post("/api/email/trigger", {
       data: "not-json",
       headers: { "content-type": "application/json" },
     });
     expect(res.status()).toBe(400);
     const body = (await res.json()) as { error: string };
-    expect(body.error).toMatch(/invalid.json/i);
+    expect(body.error).toMatch(/invalid body/i);
   });
 
   test("null JSON body returns 400 with invalid-body error (cf-w1u1 + cf-q5cy)", async ({ request }) => {
