@@ -41,7 +41,10 @@ function getServerDarkSnapshot(): boolean {
   return false;
 }
 
-export function ThemeToggle() {
+const DEFAULT_CLASS =
+  "inline-flex h-11 w-11 items-center justify-center rounded-md text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white";
+
+export function ThemeToggle({ className = DEFAULT_CLASS }: { className?: string }) {
   const dark = useSyncExternalStore(
     subscribeDarkClass,
     getDarkSnapshot,
@@ -53,8 +56,9 @@ export function ThemeToggle() {
     document.documentElement.classList.toggle("dark", next);
     try {
       localStorage.setItem(STORAGE_KEY, next ? "dark" : "light");
-    } catch {
+    } catch (err) {
       // localStorage unavailable (private browsing / quota) — DOM state still updated
+      console.warn("[ThemeToggle] localStorage write failed — preference will not persist", err);
     }
   }
 
@@ -63,7 +67,7 @@ export function ThemeToggle() {
       type="button"
       aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
       onClick={toggle}
-      className="inline-flex h-11 w-11 items-center justify-center rounded-md text-white drop-shadow-[0_1px_3px_rgba(0,0,0,0.6)] transition-colors hover:bg-white/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+      className={className}
     >
       {/* Crossfade: Sun visible in dark mode, Moon visible in light mode */}
       <span className="relative size-5">
