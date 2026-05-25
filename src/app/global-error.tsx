@@ -84,6 +84,15 @@ export default function GlobalError({
             >
               Try again
             </button>
+            {/* cfw-iumu: <a> is intentional here — global-error.tsx renders
+                when the root layout itself has failed, so the Next.js client
+                runtime (including next/link) may be the very thing that broke.
+                A plain anchor does a full document navigation, which is the
+                most robust possible recovery path back to "/". Using <Link>
+                here would import the router chunk that may have just crashed.
+                The lint rule's standard fix (swap to <Link>) is wrong for
+                this file. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
             <a
               href="/"
               style={{
