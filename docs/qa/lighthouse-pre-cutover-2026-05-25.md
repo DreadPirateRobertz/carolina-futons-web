@@ -29,19 +29,43 @@
 
 ---
 
+## SEO 69 investigation (cf-32me — 2026-05-25)
+
+**Verdict: Expected preview behavior — NOT a blocker for DNS cutover.**
+
+Full Lighthouse SEO JSON audit (home page) revealed exactly one failing SEO audit:
+
+| Audit | Score | Detail |
+|-------|------:|-------|
+| `is-crawlable` | **0** | `x-robots-tag: noindex` response header |
+| All other 9 SEO audits | 1 | title ✅ meta-desc ✅ robots.txt ✅ canonical ✅ hreflang ✅ link-text ✅ http-status ✅ image-alt ✅ crawlable-anchors ✅ |
+
+The `is-crawlable` audit carries weight ~4.04/13.04 total → 9/13.04 ≈ **69** (matches exactly).
+
+**Root cause:** Vercel automatically injects `x-robots-tag: noindex` on all non-production (preview) deployments to prevent preview URLs from being indexed. This is platform behavior, not application code.
+
+**Verification:**
+```
+# Preview domain — Vercel-injected noindex
+$ curl -sI https://carolina-futons-1fqz9we43-dreadpiraterobertzs-projects.vercel.app | grep x-robots
+x-robots-tag: noindex
+
+# Production domain — no noindex header
+$ curl -sI https://carolinafutons.com | grep -i x-robots
+(none)
+```
+
+The app code sets no `noindex` on indexable pages (`/`, `/shop/*`, `/products/*`, `/near`, `/contact`). The production domain will score SEO ≥ 90 once DNS cutover is complete and Lighthouse is re-run against `carolinafutons.com`.
+
+---
+
 ## Flags (below threshold)
 
-### ❌ SEO 69 — ALL pages (threshold: 80)
+### ~~❌ SEO 69 — ALL pages~~ ✅ RESOLVED — Expected preview behavior
 
-Every page scores 69 on SEO. This is a systematic issue, not page-specific. Needs a dedicated follow-on bead before DNS cutover.
+~~Every page scores 69 on SEO. This is a systematic issue, not page-specific. Needs a dedicated follow-on bead before DNS cutover.~~
 
-Likely candidates (Lighthouse SEO 69 pattern):
-- Missing or malformed `robots.txt` / sitemap signals on the preview domain
-- `<meta name="robots">` or `x-robots-tag` headers blocking indexing on the preview deployment
-- Structured data / `hreflang` gaps
-- `<title>` or `meta description` length issues
-
-**Action:** File a follow-on bead to diagnose and fix. Run `lighthouse_audit` on a single page with the full JSON report read to enumerate the 2–4 failing SEO audits.
+**Resolved (cf-32me):** SEO=69 is caused entirely by Vercel's preview-domain `x-robots-tag: noindex`. All 9 content-level SEO audits pass. Not a blocker. See investigation section above.
 
 ### ⚠️ Home Best Practices: 96 (not 100)
 
@@ -90,6 +114,6 @@ To complete the baseline with Performance scores, run `npx lighthouse <url> --on
 
 ## Pre-cutover recommendation
 
-- **Block cutover on:** SEO score — 69 is a hard flag. Investigate and fix before DNS switch or document that preview-domain SEO suppression is intentional (e.g., `noindex` header is expected on previews and will be lifted in production config).
-- **Do not block cutover on:** Accessibility (96–97, well above 90), CLS (0.00), LCP lab values (all excellent).
-- **Post-cutover:** Re-run this audit against the production domain to capture CrUX-eligible field data and get real throttled Performance scores.
+- ~~**Block cutover on:** SEO score~~ — **CLEARED (cf-32me):** SEO=69 is Vercel preview-domain `noindex`. Not an app defect, not a production risk.
+- **Do not block cutover on:** Accessibility (96–97, well above 90), CLS (0.00), LCP lab values (all excellent), SEO.
+- **Post-cutover:** Re-run Lighthouse SEO audit against `carolinafutons.com` to confirm production SEO ≥ 90 (expected: all audits pass once preview `noindex` is absent). Also run throttled Performance audit to capture the score that this tool cannot provide.
