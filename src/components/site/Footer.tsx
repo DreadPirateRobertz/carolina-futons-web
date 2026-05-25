@@ -246,19 +246,8 @@ export function Footer({
         </div>
       </div>
 
-      {/* cf-qyq1: time-of-day sky animation — placed below all static footer content.
-          LivingFooterBg provides the phase-aware gradient; LivingFooterScene overlays
-          the ridges, pines, and sleeping bear. Replaces the hardcoded night scene that
-          was at the top of the footer and the static-looking LivingSky in the narrow
-          copyright strip. */}
-      <div
-        data-slot="site-footer-atmosphere"
-        className="relative z-10 h-[120px] w-full overflow-hidden"
-      >
-        <LivingFooterBg />
-        <LivingFooterScene />
-      </div>
-
+      {/* Copyright strip sits ABOVE the atmosphere so all footer text is on the
+          solid cf-footer-bg — readable at every time-of-day phase. */}
       <div
         data-slot="site-footer-bottom"
         className="relative z-10 border-t border-cf-cream/10 text-xs text-cf-cream/70"
@@ -286,6 +275,24 @@ export function Footer({
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* cf-qyq1: time-of-day sky animation at the VERY BOTTOM — purely decorative,
+          no text inside. LivingFooterBg provides the phase-aware gradient (night/dawn/
+          day/dusk via useTimeOfDay wall clock); LivingFooterScene overlays ridges, pines,
+          and sleeping bear. Top fade blends smoothly from cf-footer-bg into the animation
+          so the transition from copyright strip to sky is seamless at every phase. */}
+      <div
+        data-slot="site-footer-atmosphere"
+        className="relative z-10 h-[120px] w-full overflow-hidden"
+      >
+        <LivingFooterBg />
+        {/* top-fade: gradient from solid footer bg → transparent, masks the hard edge */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 z-20 h-8 bg-gradient-to-b from-cf-footer-bg to-transparent"
+        />
+        <LivingFooterScene />
       </div>
     </footer>
   );

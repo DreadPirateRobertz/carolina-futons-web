@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 // cf-qyq1: Footer atmosphere contract — LivingFooterBg + LivingFooterScene
-// inside site-footer-atmosphere slot, below newsletter, above copyright.
+// inside site-footer-atmosphere slot, below newsletter AND copyright (very bottom).
 // Replaces the old MascotFooterDivider/motion.div tests (cf-3qt.16.1).
 
 vi.mock("@/components/site/LivingFooterBg", () => ({
@@ -71,12 +71,12 @@ describe("Footer — atmosphere slot (cf-qyq1)", () => {
     ).toBeTruthy();
   });
 
-  it("atmosphere slot is above the copyright bottom bar in DOM order", () => {
+  it("atmosphere section is below copyright strip (last element in footer)", () => {
     const { container } = render(<Footer />);
     const atm = container.querySelector("[data-slot='site-footer-atmosphere']")!;
     const bottom = container.querySelector("[data-slot='site-footer-bottom']")!;
     expect(
-      atm.compareDocumentPosition(bottom) & Node.DOCUMENT_POSITION_FOLLOWING,
+      bottom.compareDocumentPosition(atm) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 });
