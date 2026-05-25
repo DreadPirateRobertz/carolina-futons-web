@@ -102,7 +102,7 @@ describe("ComparePage — table render", () => {
       screen.getByRole("link", { name: "Asheville Daybed" }).getAttribute("href"),
     ).toBe("/products/asheville-daybed");
     const removeLinks = screen
-      .getAllByRole("link", { name: /^remove$/i })
+      .getAllByRole("link", { name: /^remove /i })
       .map((l) => l.getAttribute("href"));
     // Removing either product from a 2-product compare drops below
     // COMPARE_MIN, so both remove links collapse to /compare.
@@ -117,7 +117,7 @@ describe("ComparePage — table render", () => {
     });
     await renderPage({ slugs: "monterey-futon,asheville-daybed,blue-ridge" });
     const removeLinks = screen
-      .getAllByRole("link", { name: /^remove$/i })
+      .getAllByRole("link", { name: /^remove /i })
       .map((l) => l.getAttribute("href"));
     expect(removeLinks).toEqual([
       "/compare?slugs=asheville-daybed,blue-ridge",

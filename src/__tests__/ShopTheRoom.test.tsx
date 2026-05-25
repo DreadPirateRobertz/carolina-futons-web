@@ -149,8 +149,8 @@ describe("ShopTheRoom (live data resolution)", () => {
     expect(hotspots).toHaveLength(3);
     const monterey = hotspots.find((h) => h.id === "monterey")!;
     expect(monterey.productName).toBe("Monterey Futon Frame");
-    // Realistic format — Wix returns thousands-separated USD strings.
-    expect(monterey.formattedPrice).toMatch(/^\$[0-9,]+\.\d{2}$/);
+    // cf-6zba: normalizeWixPrice drops trailing .00 for whole-dollar amounts.
+    expect(monterey.formattedPrice).toMatch(/^\$[0-9,]+(\.\d{2})?$/);
   });
 
   it("drops a hotspot whose slug 404s in the catalog (no broken PDP link rendered)", async () => {
