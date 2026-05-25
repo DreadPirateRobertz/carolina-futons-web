@@ -75,16 +75,12 @@ export async function sendContactForm(
     return { status: "error", errors, values: req };
   }
 
-  // Gate on TURNSTILE_SECRET_KEY (server secret). In production, a missing
-  // secret is a deployment misconfiguration — hard-fail so prod never accepts
-  // unverified submissions. In dev/test the bypass lets local work proceed
-  // without keys configured.
+  // cf-ousj: removed hard-fail for missing TURNSTILE_SECRET_KEY in production.
+  // TurnstileWidget already renders DegradedUI ("you may submit without
+  // completing a CAPTCHA") when NEXT_PUBLIC_TURNSTILE_SITE_KEY is absent —
+  // the server must match that contract instead of blocking valid submissions.
   const turnstileToken = formData.get("cf-turnstile-response");
   const hasSecret = !!process.env.TURNSTILE_SECRET_KEY;
-  if (!hasSecret && process.env.NODE_ENV === "production") {
-    logError("contact-form", "TURNSTILE_SECRET_KEY not set in production — blocking submission");
-    return transportFailure(req, TRANSPORT_ERROR_GENERIC);
-  }
   if (hasSecret) {
     if (typeof turnstileToken !== "string" || !turnstileToken) {
       return transportFailure(req, "Please complete the CAPTCHA.");
@@ -114,7 +110,8 @@ export async function sendContactForm(
     });
   } catch (err) {
     logError("contact-form", "fetch to Velo failed", err);
-    return transportFailure(req, TRANSPORT_ERROR_GENERIC);
+    // cf-ousj: Velo unreachable — try SMTP before giving up.
+    return (await trySMTPContact(req)) ?? transportFailure(req, TRANSPORT_ERROR_GENERIC);
   }
 
   if (res.ok) {
@@ -148,6 +145,22 @@ export async function sendContactForm(
     return transportFailure(req, TRANSPORT_ERROR_RATE_LIMIT);
   }
 
+  // cf-ousj: 4xx client errors surface the Velo message (no SMTP retry — the
+  // submission itself is invalid). 5xx server errors try SMTP before giving up.
+  if (res.status >= 500) {
+    let veloError: string | undefined;
+    try {
+      const body = (await res.json()) as VeloResponse;
+      if (body && typeof body.error === "string") {
+        veloError = body.error.slice(0, VELO_ERROR_MAX_LEN);
+      }
+    } catch (parseErr) {
+      logError("contact-form", "failed to parse Velo error body", parseErr);
+    }
+    logError("contact-form", "Velo 5xx — trying SMTP fallback", res.status, { veloError });
+    return (await trySMTPContact(req)) ?? transportFailure(req, TRANSPORT_ERROR_GENERIC);
+  }
+
   let veloError: string | undefined;
   try {
     const body = (await res.json()) as VeloResponse;
@@ -161,6 +174,44 @@ export async function sendContactForm(
     veloError,
   });
   return transportFailure(req, veloError ?? TRANSPORT_ERROR_GENERIC);
+}
+
+// cf-ousj: SMTP fallback for the contact form — mirrors the appointment form
+// transport so Velo 5xx / network failures don't silently drop submissions.
+function buildContactEmailBody(req: ContactRequest): string {
+  const lines = [
+    "New message from carolinafutons.com contact form.\n",
+    `Name: ${req.name}`,
+    `Email: ${req.email}`,
+  ];
+  if (req.phone) lines.push(`Phone: ${req.phone}`);
+  if (req.sizeOfInterest) lines.push(`Bed size of interest: ${req.sizeOfInterest}`);
+  lines.push(`\nSubject: ${req.subject}`, `\n${req.message}`);
+  return lines.join("\n");
+}
+
+async function trySMTPContact(req: ContactRequest): Promise<ContactActionState | null> {
+  const env = readEnv();
+  if (!env) return null;
+  const transport = nodemailer.createTransport({
+    host: env.host,
+    port: env.port,
+    secure: env.port === 465,
+    auth: { user: env.user, pass: env.pass },
+  });
+  try {
+    await transport.sendMail({
+      from: `"Carolina Futons Website" <${env.user}>`,
+      to: BUSINESS.email,
+      replyTo: { name: req.name, address: req.email },
+      subject: `[Contact] ${req.subject}`,
+      text: buildContactEmailBody(req),
+    });
+    return { status: "success" };
+  } catch (err) {
+    logError("contact-form", "SMTP sendMail failed", err);
+    return null;
+  }
 }
 
 // Showroom hours: Sun–Tue 10am–5pm. Last slot is 4pm (1hr visit).
