@@ -327,7 +327,7 @@ export function SaleLightbox() {
             Spring Sale
           </h2>
           <p className="mt-1 text-sm text-cf-cream/75">
-            Up to 25% off select futon frames &amp; mattresses — handmade in NC.
+            Up to 25% off select mattresses — handmade in NC.
           </p>
 
           {/* Promo code chip */}
