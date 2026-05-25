@@ -186,6 +186,18 @@ describe("sitemap()", () => {
       entries.every((e) => e.url.startsWith("http://localhost:3000")),
     ).toBe(true);
   });
+
+  // cf-oomj: noindex pages must never appear in the XML sitemap — the
+  // robots meta and the sitemap would contradict each other, confusing
+  // crawlers. List each noindex route here so any accidental re-add fails CI.
+  it("never includes noindex pages (/registry, /winback, /track-order) in the sitemap", async () => {
+    const entries = await sitemap();
+    const urls = entries.map((e) => e.url);
+    const forbidden = ["/registry", "/winback", "/track-order"];
+    for (const path of forbidden) {
+      expect(urls.some((u) => u.includes(path))).toBe(false);
+    }
+  });
 });
 
 describe("robots()", () => {
