@@ -168,4 +168,14 @@ describe("CompareBar", () => {
       expect(screen.getByTestId("compare-bar").getAttribute("data-slot")).toBe("compare-bar");
     });
   });
+
+  it("cf-6vj1: renders data-testid='compare-bar' when active so the CSS :has() clearance rule fires", () => {
+    // globals.css: html:has([data-testid="compare-bar"]) #main { padding-bottom: ... }
+    // This rule adds bottom padding to #main so the fixed bar can't cover product
+    // text near the viewport bottom on mobile. The rule is inert when the bar is
+    // absent (slugs=0) and activates as soon as this testid enters the DOM.
+    compareState.setCompareSlugs(["any-slug"]);
+    render(<CompareBar />);
+    expect(screen.getByTestId("compare-bar")).toBeInTheDocument();
+  });
 });

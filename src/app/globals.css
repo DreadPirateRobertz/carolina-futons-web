@@ -401,4 +401,16 @@
       background-color: rgb(255 245 224 / 0.85) !important;
     }
   }
+
+  /* cf-6vj1: CompareBar is fixed bottom-0 (~60px tall). Without bottom
+     padding on the main content area the bar covers whatever product text
+     happens to be at the viewport's lower edge. :has() activates only
+     while the bar is in the DOM (i.e. slugs > 0 after hydration), so
+     the page layout is unaffected when the bar is hidden.
+     max() handles iOS home indicator: on iPhone 12+ the safe-area-inset-
+     bottom is ~34px, making the effective bar height ~94px. The fixed
+     fallback (4.5rem/72px) applies on browsers that don't support env(). */
+  html:has([data-testid="compare-bar"]) #main {
+    padding-bottom: max(4.5rem, calc(3.75rem + env(safe-area-inset-bottom)));
+  }
 }
