@@ -513,7 +513,7 @@ describe("buildItemListSchema", () => {
   });
 });
 
-describe("buildCollectionPageSchema (cf-xvif)", () => {
+describe("buildCollectionPageSchema", () => {
   const ITEM: Parameters<typeof buildCollectionPageSchema>[0]["items"][0] = {
     name: "Kingston Futon Frame",
     description: "A classic A-frame design",
@@ -583,7 +583,7 @@ describe("buildCollectionPageSchema (cf-xvif)", () => {
 
 const SITE = "https://carolinafutons.com";
 
-describe("buildBlogListingSchema (cf-jgo7)", () => {
+describe("buildBlogListingSchema", () => {
   const post1 = {
     slug: "how-to-pick-a-futon",
     title: "How to Pick a Futon",
@@ -662,7 +662,7 @@ describe("buildBlogListingSchema (cf-jgo7)", () => {
   });
 });
 
-describe("buildVideoListingSchema (cf-jgo7)", () => {
+describe("buildVideoListingSchema", () => {
   // YouTube-style: has embedUrl, no direct-file videoUrl
   const v1 = {
     id: "v1",
@@ -740,7 +740,7 @@ describe("buildVideoListingSchema (cf-jgo7)", () => {
   });
 });
 
-describe("buildDeliveryServiceSchema (cf-jgo7)", () => {
+describe("buildDeliveryServiceSchema", () => {
   it("emits Service @type", () => {
     expect(buildDeliveryServiceSchema(SITE)["@type"]).toBe("Service");
   });
@@ -760,7 +760,7 @@ describe("buildDeliveryServiceSchema (cf-jgo7)", () => {
   });
 });
 
-describe("buildHowToSchema (cf-jgo7)", () => {
+describe("buildHowToSchema", () => {
   const steps = [
     { title: "Step 1", body: "Do thing one." },
     { title: "Step 2", body: "Do thing two." },
