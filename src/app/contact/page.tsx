@@ -9,7 +9,8 @@ import { getShowroomScheduleLine } from "@/lib/business/showroom-hours";
 import { getSiteContent } from "@/lib/cms/site-content";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
-import { resolveSiteUrl } from "@/lib/seo/json-ld";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildLocalBusinessSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 
 const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
@@ -92,6 +93,7 @@ export default async function ContactPage() {
 
   return (
     <main className="w-full">
+      <JsonLd id="jsonld-contact-localbusiness" schema={buildLocalBusinessSchema(SITE_URL)} />
       <FogScene />
       <div className="mx-auto w-full px-4 py-12 sm:px-6 sm:py-16">
         <article className="mx-auto max-w-[65ch] space-y-10 font-source-sans text-cf-ink">

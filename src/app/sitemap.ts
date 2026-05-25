@@ -49,9 +49,10 @@ const STATIC_PATHS = [
   "/gift-cards",
   "/gift-registry",
   // "/our-story" omitted — cfw-y17d moved it to a 308 redirect → /about.
+  // "/refund-policy" omitted — cfw-di0: 308 redirect → /returns.
   // Sitemaps must not list redirecting URLs (Google discards them anyway).
   // "/registry" omitted — cf-oomj: page sets robots:{index:false}.
-  "/refund-policy",
+  "/near",
   "/spring-sale",
   "/style-quiz",
 ] as const;
