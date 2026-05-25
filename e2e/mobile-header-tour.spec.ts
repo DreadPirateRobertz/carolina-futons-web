@@ -57,12 +57,11 @@ for (const vp of TOUR) {
   test.describe(`mobile-header @ ${vp.name}`, () => {
     test.use({ viewport: { width: vp.width, height: vp.height } });
 
-    test("no horizontal overflow on home (pre-scroll)", async ({ page }, testInfo) => {
-      // cfw-pqt7: header icon-cluster (HeaderMobileMenu+ThemeToggle+search+
-      // account+wishlist+cart = 284px) doesn't shrink for narrow viewports,
-      // forcing body.scrollWidth=432 across all tour widths. Re-enable once
-      // the cluster collapses on `<md`.
-      testInfo.fixme(true, "cfw-pqt7: Header.tsx icon-cluster overflows narrow mobile");
+    test("no horizontal overflow on home (pre-scroll)", async ({ page }) => {
+      // cfw-pqt7 fixed: Header.tsx icon cluster now wraps ThemeToggle/search/
+      // account/wishlist in `hidden md:flex` so the on-screen mobile cluster
+      // is just hamburger + cart (88px + 4px gap). body.scrollWidth fits in
+      // every tour viewport (320 worst case).
       await page.goto("/", { waitUntil: "domcontentloaded" });
       // Give Lenis + LCP image a beat to settle.
       await page.waitForTimeout(400);
@@ -154,12 +153,11 @@ for (const vp of TOUR) {
 
     test("header doesn't consume > 60% of fold on home (pre-scroll)", async ({
       page,
-    }, testInfo) => {
-      // cfw-pqt7: home hero band `min-h-[440px]` plus announce+main makes
-      // the header eat 65-110% of mobile folds (110% at 320×568, header
-      // taller than viewport). Re-enable once the hero floor is reduced
-      // on `<md` or the band is gated to wider viewports on home.
-      testInfo.fixme(true, "cfw-pqt7: Home hero band consumes mobile fold");
+    }) => {
+      // cfw-pqt7 fixed: hero band drops min-h-[440px] + pt-32/pb-12 on
+      // mobile (now py-4, tightened h1 to text-2xl, subline hidden on <sm)
+      // so the home header clears 60% of the fold at every tour viewport
+      // including 320×568 (the worst case where the band was 110% of fold).
       // cfw-3t9 reclaimed announce 60→44 to give the hero band fold. If the
       // unscrolled header (announce + main row + home-hero band) exceeds
       // 60% of the viewport height on mobile, the fold is too occupied to
@@ -252,11 +250,10 @@ for (const vp of TOUR) {
 
     test("post-scroll: no NEW horizontal overflow introduced by header shrink", async ({
       page,
-    }, testInfo) => {
-      // cfw-pqt7: same icon-cluster bug as the pre-scroll case — post-
-      // scroll overflow is identical in source because the icon cluster
-      // doesn't change width on scroll. Re-enable alongside Bug A.
-      testInfo.fixme(true, "cfw-pqt7: Header.tsx icon-cluster overflows narrow mobile");
+    }) => {
+      // cfw-pqt7 fixed: post-scroll overflow shared the same source as the
+      // pre-scroll case (icon cluster doesn't change width on scroll); the
+      // `hidden md:flex` wrapper fix lands it for both states.
       // The cf-1h68 fix removes max-height/padding/font-size from the
       // transition list and lets layout classes SNAP. A snap shouldn't
       // create overflow, but a mobile-only edge case (e.g. announce-bar
@@ -285,10 +282,10 @@ for (const vp of TOUR) {
 
     test("PLP page header tour — /shop/futon-frames (no hero band path)", async ({
       page,
-    }, testInfo) => {
-      // cfw-pqt7: PLP path has no hero band but the header icon-cluster
-      // still overflows on `<md`. Re-enable alongside Bug A.
-      testInfo.fixme(true, "cfw-pqt7: Header.tsx icon-cluster overflows narrow mobile");
+    }) => {
+      // cfw-pqt7 fixed: PLP path inherits the same Header.tsx icon-cluster
+      // fix; no hero band on this route, so just verifying overflow is
+      // clean post-cluster-collapse.
       // PDP / PLP pages don't render the home hero band — so the header
       // is just announce + main + (no hero) + sub-nav. Different mix of
       // chrome elements, different potential overflow surfaces.
