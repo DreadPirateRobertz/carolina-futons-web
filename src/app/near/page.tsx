@@ -5,6 +5,10 @@ import { BUSINESS } from "@/lib/business/contact-info";
 import { SEO_CITIES } from "@/lib/seo/cities";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { buildLocalBusinessSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 const TITLE = "Futons & Murphy Beds Near You | Carolina Futons";
 const DESCRIPTION =
@@ -28,6 +32,7 @@ export const metadata: Metadata = {
 export default function NearIndexPage() {
   return (
     <main className="mx-auto w-full max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
+      <JsonLd id="jsonld-near-localbusiness" schema={buildLocalBusinessSchema(SITE_URL)} />
       <header className="mb-10 space-y-4">
         <h1 className="font-heading text-4xl font-semibold tracking-tight text-cf-ink sm:text-5xl">
           Futons &amp; Murphy Beds Near You

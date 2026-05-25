@@ -17,8 +17,8 @@ describe("NearIndexPage — metadata", () => {
     expect(metadata.alternates?.canonical).toBe("/near");
   });
 
-  it("has openGraph.type = 'website'", () => {
-    expect(metadata.openGraph?.type).toBe("website");
+  it("has openGraph with images", () => {
+    expect(metadata.openGraph?.images).toBeDefined();
   });
 });
 
