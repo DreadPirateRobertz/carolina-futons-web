@@ -518,3 +518,24 @@ describe("AccountPage — error UX polish (Convoy E)", () => {
     );
   });
 });
+
+// cfw-2qp: /account?reset=sent — forgot-password confirmation banner
+describe("AccountPage — reset-sent banner (cfw-2qp)", () => {
+  it("renders a polite status banner when ?reset=sent is present", async () => {
+    const jsx = await AccountPage({
+      searchParams: Promise.resolve({ reset: "sent" }),
+    });
+    render(jsx as React.ReactElement);
+    const banner = screen.getByTestId("account-reset-sent-banner");
+    expect(banner).toBeInTheDocument();
+    expect(banner).toHaveAttribute("role", "status");
+    expect(banner).toHaveTextContent(/password-reset link/i);
+  });
+
+  it("does NOT render a reset banner on a bare /account visit", async () => {
+    await renderPage();
+    expect(
+      screen.queryByTestId("account-reset-sent-banner"),
+    ).not.toBeInTheDocument();
+  });
+});
