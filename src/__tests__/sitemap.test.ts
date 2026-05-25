@@ -50,6 +50,7 @@ describe("sitemap()", () => {
       "/about",
       "/contact",
       "/shipping",
+      "/financing",
       "/returns",
       "/warranty",
       "/blog",

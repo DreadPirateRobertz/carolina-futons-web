@@ -121,6 +121,11 @@ const PAGES_WITH_OG_IMAGE: readonly string[] = [
   "src/app/visit/page.tsx",
   "src/app/warranty/claim/page.tsx",
   "src/app/warranty/register/page.tsx",
+  // cf-bfpw: pages added to sitemap via PR #1074 + financing page
+  "src/app/accessibility/page.tsx",
+  "src/app/financing/page.tsx",
+  "src/app/gift-registry/layout.tsx",
+  "src/app/near/page.tsx",
 ];
 
 describe("og:image dimension sweep — shared constants", () => {
