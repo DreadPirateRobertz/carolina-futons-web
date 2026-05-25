@@ -251,29 +251,127 @@ describe("listProductQa (cf-yf2r — Velo endpoint)", () => {
   });
 });
 
-describe("insertProductQuestion (cfw-921)", () => {
+// cfw-d5gg (mirrors cf-118u): insertProductQuestion was rewired off the
+// dead `ProductQandA` Wix CMS collection (cf-yf2r migrated the READ path
+// to /_functions/productQA but explicitly deferred the WRITE — see the
+// comment at src/lib/wix/product-qa.ts:86-89). The write path now POSTs
+// to /_functions/submitProductQuestion (endpoint contract documented in
+// docs/qa/email-triggers-e2e-2026-05-05.md:78). These tests pin the
+// new contract so a future schema drift surfaces here, not in production
+// as a generic transport-error toast.
+describe("insertProductQuestion (cfw-d5gg — Velo POST)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockItemsSave.mockResolvedValue({});
   });
 
-  it("calls client.items.save with the correct collection and fields", async () => {
+  function makeOkPost() {
+    // cfw-b65n pattern — Velo write endpoints return HTTP 200 with
+    // { success: true } on logical success. HTTP-OK alone is not enough;
+    // the body must be inspected. Mock reflects the real wire shape so
+    // the contract test below has teeth.
+    return vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: true }),
+      text: async () => "",
+    });
+  }
+
+  it("POSTs to the /_functions/submitProductQuestion Velo endpoint", async () => {
+    global.fetch = makeOkPost();
     await insertProductQuestion({
       productSlug: "futon-frames",
       question: "Does it fold?",
       askedBy: "J. D.",
       askedAt: "2025-01-01T00:00:00.000Z",
     });
-    expect(mockItemsSave).toHaveBeenCalledWith(
-      "ProductQandA",
-      expect.objectContaining({
+    const call = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(call[0]).toBe(
+      `${VELO_BASE}/_functions/submitProductQuestion`,
+    );
+    expect(call[1]).toMatchObject({ method: "POST" });
+  });
+
+  it("sends productId + question + memberName matching the GET-side payload field names", async () => {
+    global.fetch = makeOkPost();
+    await insertProductQuestion({
+      productSlug: "futon-frames",
+      question: "Does it fold?",
+      askedBy: "J. D.",
+      askedAt: "2025-01-01T00:00:00.000Z",
+    });
+    const init = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1];
+    expect(init.headers).toMatchObject({ "content-type": "application/json" });
+    const body = JSON.parse(init.body as string);
+    // Field names mirror what listProductQa reads back — productSlug is
+    // serialized as productId on the wire (same convention cf-yf2r picked
+    // for the GET) and askedBy is serialized as memberName.
+    expect(body).toMatchObject({
+      productId: "futon-frames",
+      question: "Does it fold?",
+      memberName: "J. D.",
+    });
+  });
+
+  it("does NOT call client.items.save (collection is dead — cf-yf2r)", async () => {
+    global.fetch = makeOkPost();
+    await insertProductQuestion({
+      productSlug: "futon-frames",
+      question: "Does it fold?",
+      askedBy: "J. D.",
+      askedAt: "2025-01-01T00:00:00.000Z",
+    });
+    // The ProductQandA Wix CMS collection does not exist. The write path
+    // must NOT touch it — regression-lock the cf-yf2r migration.
+    expect(mockItemsSave).not.toHaveBeenCalled();
+  });
+
+  // cfw-b65n pattern — Velo write endpoints can return HTTP 200 OK with
+  // `{ success: false, error: "..." }` when the backend rejects the payload
+  // (validation, IDOR pre-check, collection-name mismatch). Without this
+  // body check the form would render "Thanks — your question has been
+  // submitted." while the write was silently dropped. Regression-lock the
+  // body-inspection path so HTTP-OK alone never counts as success.
+  it("throws and logs when Velo responds 200 with { success: false }", async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => ({ success: false, error: "validation_failed" }),
+      text: async () => "",
+    });
+    await expect(
+      insertProductQuestion({
         productSlug: "futon-frames",
-        question: "Does it fold?",
+        question: "Q?",
         askedBy: "J. D.",
         askedAt: "2025-01-01T00:00:00.000Z",
-        helpfulCount: 0,
-        status: "pending",
       }),
+    ).rejects.toThrow(/Velo reported failure/);
+    expect(logError).toHaveBeenCalledWith(
+      "product-qa",
+      expect.any(String),
+      expect.any(Error),
+    );
+  });
+
+  it("throws and logs when Velo responds non-2xx", async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      text: async () => "Velo internal",
+    });
+    await expect(
+      insertProductQuestion({
+        productSlug: "futon-frames",
+        question: "Q?",
+        askedBy: "J. D.",
+        askedAt: "2025-01-01T00:00:00.000Z",
+      }),
+    ).rejects.toThrow(/HTTP 500/);
+    expect(logError).toHaveBeenCalledWith(
+      "product-qa",
+      expect.any(String),
+      expect.any(Error),
     );
   });
 });
