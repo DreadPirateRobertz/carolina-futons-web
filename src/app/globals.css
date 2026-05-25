@@ -64,7 +64,7 @@
   --color-cf-error: var(--cf-error);
 
   /* cfw-hgf2 — flat (non-translucent) badge pairs. Axe-core color-contrast
-     can't evaluate alpha-blended bg-cf-*/10 against an unknown surface;
+     can't evaluate alpha-blended bg-cf-X/10 against an unknown surface;
      these are concrete bg + ink tokens tuned to ≥4.5:1 WCAG AA in both
      light and dark mode. Use as `bg-cf-success-bg text-cf-success-ink`
      (and matching warning/error pairs) on PDP stock badges and similar
@@ -119,7 +119,7 @@
 
   /* cfw-hgf2 — flat badge pairs (light mode). Values mirror Tailwind's
      emerald-100/800, amber-100/800, red-100/800 — established WCAG-AA
-     pairs (≥6.7:1 measured). Replaces the bg-cf-*/10 translucent pattern
+     pairs (≥6.7:1 measured). Replaces the bg-cf-X/10 translucent pattern
      which axe-core scored at ~3.7:1 because it couldn't resolve alpha
      against the page surface. */
   --cf-success-bg: #d1fae5;
