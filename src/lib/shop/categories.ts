@@ -11,15 +11,22 @@
 // a branch in derived-products.ts to register a new derived category.
 export type CategoryFilter = "on-sale";
 
-// cfw-dv5: sub-category pill filter entry. `nameContains` is a case-insensitive
-// substring (or array of substrings) checked against product.name to determine
-// membership. Array form matches if ANY substring matches. Kept simple (no
-// regex, no tag system) so the store owner can tune by editing this file.
+// cfw-dv5: sub-category pill filter entry. `nameContains` is a substring
+// pattern (or array of patterns) matched case-insensitively against product.name
+// at the call site to determine membership. Array form matches if ANY pattern
+// hits. Kept simple (no regex, no tag system) so the store owner can tune by
+// editing this file.
 export type Subcategory = {
   slug: string;
   name: string;
   nameContains: string | readonly string[];
 };
+
+export function subcategoryMatches(name: string | undefined, sub: Subcategory): boolean {
+  const lower = (name ?? "").toLowerCase();
+  const patterns = Array.isArray(sub.nameContains) ? sub.nameContains : [sub.nameContains];
+  return patterns.some((p) => lower.includes(p.toLowerCase()));
+}
 
 /**
  * Curated "featured" row config for a PLP (cfw-75v / cf-mirror-ee1).

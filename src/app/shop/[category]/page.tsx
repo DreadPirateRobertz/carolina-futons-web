@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { getCollectionBySlug, getProductBySlug } from "@/lib/wix/products";
 import type { WixProduct } from "@/lib/wix/products";
 import { getCollectionPlp, type PlpSort } from "@/lib/wix/plp";
-import { SHOP_CATEGORIES, findCategory } from "@/lib/shop/categories";
+import { SHOP_CATEGORIES, findCategory, subcategoryMatches } from "@/lib/shop/categories";
 import { getSiteContent } from "@/lib/cms/site-content";
 import { PLPFeaturedRow } from "@/components/plp/PLPFeaturedRow";
 import {
@@ -238,13 +238,7 @@ export default async function PlpPage(props: {
     ? (category.subcategories ?? []).find((s) => s.slug === sub)
     : undefined;
   const displayItems = matchingSub
-    ? page.items.filter((p) => {
-        const name = (p.name ?? "").toLowerCase();
-        const patterns = Array.isArray(matchingSub.nameContains)
-          ? matchingSub.nameContains
-          : [matchingSub.nameContains];
-        return patterns.some((pat) => name.includes(pat.toLowerCase()));
-      })
+    ? page.items.filter((p) => subcategoryMatches(p.name, matchingSub))
     : page.items;
 
   // cf-3qt.6.B silent-failure fix (blaidd PR #35): an errored scan returns
@@ -354,8 +348,7 @@ export default async function PlpPage(props: {
         </Suspense>
       </div>
 
-      {/* cfw-dv5: sub-category pill filters — rendered only when the category
-          defines subcategories (futon-frames, murphy-cabinet-beds, platform-beds). */}
+      {/* cfw-dv5: sub-category pill filters — rendered for any category that defines subcategories. */}
       {(category.subcategories?.length ?? 0) > 0 && (
         <CategoryPills
           subcategories={category.subcategories!}
