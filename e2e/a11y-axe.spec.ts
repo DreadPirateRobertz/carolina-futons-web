@@ -68,20 +68,20 @@ test.describe("a11y axe-core runtime scan (cfw-mny.2)", () => {
     // updated) for accurate violation detection.
     await page.waitForLoadState("networkidle");
 
-    // Three known color-contrast violations on the home page are tracked
-    // under dedicated remediation beads; exclude exactly those regions so
-    // the rest of the home page is still regression-guarded by this spec.
+    // One known color-contrast violation on the home page is tracked under
+    // a dedicated remediation bead; exclude exactly that region so the rest
+    // of the home page is still regression-guarded by this spec.
     // When a bead lands a fix, remove the corresponding .exclude() line —
     // axe will then guard that region too. **Do not add new excludes here
     // without a paired bead** — that would silently drop coverage.
     //   cfw-7q40 (P1) — hero 'Shop Collection' CTA contrast 2.66 (primary action)
-    //   cfw-80gx (P2) — Instagram link contrast 4.1 in social-feeds section
-    //   cfw-y1j9 (P2) — gift-card promo eyebrow text contrast 4.13
+    //
+    // Removed exclusions (fixes already merged):
+    //   cfw-80gx → PR #1031: Instagram link contrast fixed (#E1306C → #C01757)
+    //   cfw-y1j9 → PR #1019: GiftCardPromo eyebrow contrast fixed (text-white/50 → /70)
     const results = await new AxeBuilder({ page })
       .withTags(WCAG_AA_TAGS)
       .exclude("[data-slot='site-header-hero']") // cfw-7q40
-      .exclude("section[data-slot='social-feeds']") // cfw-80gx
-      .exclude("section[data-slot='gift-card-promo']") // cfw-y1j9
       .analyze();
 
     // If this fails, the assertion message prints every violation with id,
