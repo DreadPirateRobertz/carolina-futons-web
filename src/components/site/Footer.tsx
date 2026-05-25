@@ -68,6 +68,7 @@ const FOOTER_COLUMNS: ReadonlyArray<FooterColumn> = [
     links: [
       { label: "Shipping", href: "/shipping" },
       { label: "Returns", href: "/returns" },
+      { label: "Financing", href: "/financing" },
       { label: "Warranty", href: "/warranty" },
       { label: "Our Story", href: "/about" },
       { label: "Visit Us", href: "/visit" },
