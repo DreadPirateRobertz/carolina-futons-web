@@ -5,7 +5,7 @@
     "scope": ["murphy-cabinet-beds", "platform-beds", "mattresses"],
     "manufacturers_covered": ["Night & Day Furniture", "Sealy", "KD Frames", "Otis Bed"],
     "caveats": [
-      "Otis Bed Mesa 3000 has a conflicting data point: one retailer lists 5-year, Otis general policy says 10-year. Flagged for direct verification before writing product record.",
+      "Otis Bed Mesa 3000: no manufacturer warranty documentation found. Otis Bed website blocks public access (HTTP 403). Stilgar confirmed Mesa 3000 is a mattress and does not believe Otis Bed warrants it. Documented as 'no warranty' per Stilgar directive 2026-05-25.",
       "KD Frames transferability not stated in published policy.",
       "Otis Bed exclusions not publicly documented in machine-readable form (official PDF is image-only).",
       "Night & Day warranty durations sourced from per-product pages; corporate warranty policy page does not list years explicitly."
@@ -189,12 +189,8 @@
         },
         "mesa-3000": {
           "product": "Mesa 3000 Mattress",
-          "years_general_policy": 10,
-          "years_one_retailer": 5,
-          "type": "limited",
-          "confidence": "medium",
-          "verify_required": true,
-          "notes": "CONFLICTING DATA: Otis Bed general policy says 10 years; one retailer (galafutonsandfurniture.net) lists 5-year specifically for Mesa 3000. Verify directly with Otis Bed before writing product record. Use 10 years conservatively until confirmed."
+          "warranty": "none",
+          "notes": "No manufacturer warranty documentation found. Otis Bed website blocks public access (HTTP 403). Stilgar confirmed 2026-05-25: Mesa 3000 is a mattress; Otis Bed does not appear to warrant it. Document as 'no warranty' in catalog."
         }
       },
       "coverage": {
@@ -269,10 +265,8 @@
       "mesa-3000":          {
         "manufacturer": "Otis Bed",
         "tier": "mesa-3000",
-        "mattress_years_pending_verification": true,
-        "mattress_years_conservative": 10,
-        "verify_required": true,
-        "catalog_note": "Verify Mesa 3000 warranty duration directly with Otis Bed — conflicting retailer data (5yr vs 10yr general policy)"
+        "warranty": "none",
+        "catalog_note": "No warranty. Stilgar confirmed 2026-05-25: Otis Bed does not appear to warrant the Mesa 3000 mattress. Manufacturer site not publicly accessible to verify."
       },
       "mattress-protector": { "manufacturer": "Night & Day Furniture", "tier": "futon-collection", "frame_years": 3, "note": "Accessory — exact warranty coverage for accessories not separately specified by N&D" }
     }
