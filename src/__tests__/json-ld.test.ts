@@ -366,6 +366,29 @@ describe("buildLocalBusinessSchema", () => {
       addressCountry: "US",
     });
   });
+
+  // cf-hrwm: enrichment fields required for Google Knowledge Panel rich results.
+  it("includes image pointing at the square logo (cf-hrwm)", () => {
+    expect(buildLocalBusinessSchema(siteUrl).image).toBe(
+      "https://carolinafutons.com/brand/cf-logo-square.png",
+    );
+  });
+
+  it("image URL respects siteUrl override (cf-hrwm)", () => {
+    expect(
+      buildLocalBusinessSchema("https://preview.carolinafutons.com").image,
+    ).toBe("https://preview.carolinafutons.com/brand/cf-logo-square.png");
+  });
+
+  it("sameAs lists every social profile from SOCIALS (cf-hrwm)", () => {
+    const schema = buildLocalBusinessSchema(siteUrl);
+    expect(Array.isArray(schema.sameAs)).toBe(true);
+    expect(schema.sameAs).toEqual(SOCIALS.map((s) => s.href));
+  });
+
+  it("priceRange is '$$' (cf-hrwm)", () => {
+    expect(buildLocalBusinessSchema(siteUrl).priceRange).toBe("$$");
+  });
 });
 
 // cfw-6i4: AboutPage schema for /about. mainEntity must reference the

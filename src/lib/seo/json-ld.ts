@@ -64,6 +64,7 @@ export function buildOrganizationSchema(siteUrl: string): OrganizationSchema {
 // We pin @id back to the homepage Organization so the two markups don't
 // fight for canonical-entity ownership — the LocalBusiness is the same
 // entity as the Organization, just typed more specifically here.
+// cf-hrwm: added image, sameAs, priceRange per SEO runtime audit 2026-05-20.
 export type LocalBusinessSchema = {
   "@context": "https://schema.org";
   "@type": "LocalBusiness";
@@ -73,6 +74,9 @@ export type LocalBusinessSchema = {
   telephone: string;
   email: string;
   address: PostalAddress;
+  image: string;
+  sameAs: ReadonlyArray<string>;
+  priceRange: string;
 };
 
 export function buildLocalBusinessSchema(
@@ -98,6 +102,9 @@ export function buildLocalBusinessSchema(
       postalCode: BUSINESS.zip,
       addressCountry: "US",
     },
+    image: `${siteUrl}/brand/cf-logo-square.png`,
+    sameAs: SOCIALS.map((s) => s.href),
+    priceRange: "$$",
   };
 }
 
