@@ -1,218 +1,277 @@
 "use client";
 
-// LivingFooterScene — v3 mascot scene layered over LivingFooterBg.
-// SVG background is transparent so the animated atmosphere shows through.
-// Uses the V3 palette for ridges/pines/bear but drops the static sky rect.
-// cf-qyq1: moon + fireflies added for night phase via useTimeOfDay.
+// LivingFooterScene — the footer's one living zone.
+// viewBox: 0 0 1920 400 (bumped to 400 per Stilgar — show moon + bear fully).
+// Four time-of-day phases, all CSS-driven (no RAF):
+//   night  → star field + moon + fireflies + sleeping bear
+//   dawn   → sunrise rays + horizon glow + sitting bear (waking)
+//   day    → sun disc + sitting bear (active)
+//   dusk   → sunset glow + sleeping bear (settling in)
+// Phase elements cross-fade over 4s matching LivingFooterBg transitions.
 
 import type React from "react";
-import { V3_PAL as c } from "@/components/mascot/MascotPalette";
 import { Bear } from "@/components/mascot/MascotCharacters";
 import { useTimeOfDay } from "@/lib/hooks/useTimeOfDay";
 
-const PINE_POSITIONS = [
-  { x: 120, y: 158, h: 32, w: 10 },
-  { x: 160, y: 162, h: 26, w: 8 },
-  { x: 1760, y: 155, h: 34, w: 10 },
-  { x: 1800, y: 160, h: 28, w: 9 },
-  { x: 1840, y: 158, h: 22, w: 7 },
-  { x: 400, y: 165, h: 20, w: 7 },
-  { x: 1520, y: 163, h: 24, w: 8 },
-];
+// ── Static data ────────────────────────────────────────────────────────────
 
-// Mist particles rise from the near-ridge floor — ambient valley fog.
-// Color: ridge5 (lightest Blue Ridge mist) at 40% alpha. Distinct from the
-// header's warm amber orbs and white/silver star field.
-const MIST_FILL = c.ridge5 + "66"; // hex alpha 66 ≈ 40 % opacity
-const MIST_PARTICLES: ReadonlyArray<{
-  cx: number;
-  cy: number;
-  r: number;
-  mx: number;
-  dur: string;
-  delay: string;
-}> = [
-  { cx: 200,  cy: 93, r: 2.5, mx: -6,  dur: "5.8s", delay: "0.0s" },
-  { cx: 480,  cy: 91, r: 2.0, mx: 5,   dur: "6.4s", delay: "1.3s" },
-  { cx: 760,  cy: 94, r: 2.8, mx: -7,  dur: "5.2s", delay: "0.6s" },
-  { cx: 960,  cy: 88, r: 2.0, mx: 4,   dur: "7.1s", delay: "2.2s" },
-  { cx: 1160, cy: 92, r: 2.3, mx: -5,  dur: "6.0s", delay: "0.9s" },
-  { cx: 1380, cy: 90, r: 2.7, mx: 6,   dur: "5.5s", delay: "1.7s" },
-  { cx: 1600, cy: 93, r: 2.1, mx: -8,  dur: "6.8s", delay: "0.3s" },
-  { cx: 640,  cy: 95, r: 2.4, mx: 7,   dur: "5.9s", delay: "2.8s" },
-  { cx: 1100, cy: 89, r: 1.8, mx: -4,  dur: "6.3s", delay: "0.5s" },
-  { cx: 1520, cy: 92, r: 2.6, mx: 3,   dur: "5.7s", delay: "1.4s" },
-];
+// Night star field — 40 stars across the expanded sky (y=5-260).
+const STAR_FIELD: ReadonlyArray<{
+  cx: number; cy: number; r: number; dur: string; delay: string;
+}> = Array.from({ length: 40 }, (_, i) => ({
+  cx:    20 + ((i * 47) % 1880),
+  cy:     5 + ((i * 37) % 255),
+  r:    0.6 + (i % 5) * 0.26,
+  dur:  `${2.0 + (i % 6) * 0.45}s`,
+  delay: `${((i * 0.41) % 3.6).toFixed(2)}s`,
+}));
 
-// Night-only fireflies — scattered across the valley near the ridge floor.
-// Same warm-amber color as StargazingHero (#F5E89A) for visual consistency.
+// Night fireflies — scattered in the lower valley.
 const FIREFLY_COLOR = "#F5E89A";
 const FIREFLY_POSITIONS: ReadonlyArray<{
-  cx: number;
-  cy: number;
-  dur: string;
-  delay: string;
+  cx: number; cy: number; dur: string; delay: string;
 }> = [
-  { cx: 280,  cy: 73, dur: "2.8s", delay: "0.0s" },
-  { cx: 560,  cy: 79, dur: "3.2s", delay: "1.1s" },
-  { cx: 820,  cy: 69, dur: "2.5s", delay: "0.5s" },
-  { cx: 1100, cy: 75, dur: "3.0s", delay: "1.8s" },
-  { cx: 1380, cy: 71, dur: "2.7s", delay: "0.3s" },
-  { cx: 1640, cy: 77, dur: "3.4s", delay: "1.4s" },
+  { cx: 240,  cy: 320, dur: "2.8s", delay: "0.0s" },
+  { cx: 520,  cy: 330, dur: "3.2s", delay: "1.1s" },
+  { cx: 800,  cy: 315, dur: "2.5s", delay: "0.5s" },
+  { cx: 1040, cy: 325, dur: "3.0s", delay: "1.8s" },
+  { cx: 1320, cy: 318, dur: "2.7s", delay: "0.3s" },
+  { cx: 1600, cy: 328, dur: "3.4s", delay: "1.4s" },
+  { cx: 680,  cy: 335, dur: "2.9s", delay: "2.1s" },
+  { cx: 1160, cy: 332, dur: "3.1s", delay: "0.8s" },
 ];
 
-// Night moon — upper-right sky, sized for the 120px viewBox.
 const MOON_COLOR = "#FAF2DE";
 
-function PineTree({ x, y, h, w }: { x: number; y: number; h: number; w: number }) {
-  return (
-    <polygon
-      points={`${x},${y - h} ${x - w},${y} ${x + w},${y}`}
-      fill={c.ridge1}
-      opacity="0.9"
-    />
-  );
+// Dawn rays fan from left-center horizon (x=460, y=310).
+const DAWN_RAYS = [
+  { x2: -380, y2: -250 },
+  { x2: -190, y2: -275 },
+  { x2:    0, y2: -290 },
+  { x2:  190, y2: -272 },
+  { x2:  380, y2: -245 },
+];
+// Dusk rays fan from right-center horizon (x=1460, y=310).
+const DUSK_RAYS = [
+  { x2: -380, y2: -245 },
+  { x2: -190, y2: -272 },
+  { x2:    0, y2: -290 },
+  { x2:  190, y2: -275 },
+  { x2:  380, y2: -250 },
+];
+
+// ── Inline CSS ─────────────────────────────────────────────────────────────
+
+const SCENE_CSS = `
+  @keyframes lfs-bear-breathe {
+    0%, 100% { transform: scale(1); }
+    50%       { transform: scale(1.03); }
+  }
+  @keyframes lfs-bear-sit {
+    0%, 100% { transform: scaleY(1); }
+    50%       { transform: scaleY(1.04); }
+  }
+  @keyframes lfs-star-twinkle {
+    0%, 100% { opacity: 0.25; }
+    50%       { opacity: 1; }
+  }
+  @keyframes lfs-firefly-blink {
+    0%, 100% { opacity: 0; }
+    40%, 60%  { opacity: 1; }
+  }
+  @keyframes lfs-moon-float {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-3px); }
+  }
+  @keyframes lfs-ray-pulse {
+    0%, 100% { opacity: 0.10; }
+    50%       { opacity: 0.22; }
+  }
+  @keyframes lfs-sun-pulse {
+    0%, 100% { opacity: 0.85; }
+    50%       { opacity: 1; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .lfs-bear-breathe {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: lfs-bear-breathe 3s ease-in-out infinite;
+    }
+    .lfs-bear-sit {
+      transform-box: fill-box;
+      transform-origin: center bottom;
+      animation: lfs-bear-sit 3.5s ease-in-out infinite;
+    }
+    .lfs-star {
+      animation: lfs-star-twinkle var(--sd) ease-in-out var(--sl) infinite;
+    }
+    .lfs-firefly {
+      animation: lfs-firefly-blink var(--fd) ease-in-out var(--fl) infinite;
+    }
+    .lfs-moon {
+      animation: lfs-moon-float 6s ease-in-out infinite;
+    }
+    .lfs-ray {
+      animation: lfs-ray-pulse 4s ease-in-out infinite;
+    }
+    .lfs-sun {
+      animation: lfs-sun-pulse 5s ease-in-out infinite;
+    }
+  }
+`;
+
+// ── Helper ─────────────────────────────────────────────────────────────────
+
+function phaseStyle(visible: boolean, mounted: boolean): React.CSSProperties {
+  return {
+    opacity: visible ? 1 : 0,
+    transition: mounted ? "opacity 4s ease-in-out" : "none",
+  };
 }
+
+// ── Main component ─────────────────────────────────────────────────────────
 
 export function LivingFooterScene() {
   const { phase, mounted } = useTimeOfDay();
+
   const isNight = mounted && phase === "night";
+  const isDawn  = mounted && phase === "dawn";
+  const isDay   = mounted && phase === "day";
+  const isDusk  = mounted && phase === "dusk";
+
+  const sleepingBear = isNight || isDusk;
+  const sittingBear  = isDawn  || isDay;
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute top-0 left-0 z-10 h-[120px] w-full"
+      className="pointer-events-none absolute top-0 left-0 z-10 h-[400px] w-full"
     >
       <svg
-        viewBox="0 0 1920 120"
+        viewBox="0 0 1920 400"
         xmlns="http://www.w3.org/2000/svg"
         preserveAspectRatio="xMidYMax slice"
         style={{ display: "block", width: "100%", height: "100%" }}
       >
         <defs>
           <radialGradient id="lfs-moon-glow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={MOON_COLOR} stopOpacity="0.30" />
-            <stop offset="100%" stopColor={MOON_COLOR} stopOpacity="0" />
+            <stop offset="0%"   stopColor={MOON_COLOR} stopOpacity="0.35" />
+            <stop offset="100%" stopColor={MOON_COLOR} stopOpacity="0"    />
           </radialGradient>
-          <style>{`
-            @keyframes lfs-bear-breathe {
-              0%, 100% { transform: scale(1); }
-              50% { transform: scale(1.03); }
-            }
-            @keyframes lfs-mist-rise {
-              0%   { transform: translate(0px, 0px); opacity: 0; }
-              12%  { opacity: 0.55; }
-              88%  { opacity: 0.2; }
-              100% { transform: translate(var(--mx), -64px); opacity: 0; }
-            }
-            @keyframes lfs-firefly-blink {
-              0%, 100% { opacity: 0; }
-              40%, 60% { opacity: 1; }
-            }
-            @keyframes lfs-moon-float {
-              0%, 100% { transform: translateY(0px); }
-              50%       { transform: translateY(-2px); }
-            }
-            @media (prefers-reduced-motion: no-preference) {
-              .lfs-bear-breathe {
-                transform-box: fill-box;
-                transform-origin: center;
-                animation: lfs-bear-breathe 3s ease-in-out infinite;
-              }
-              .lfs-mist {
-                animation: lfs-mist-rise var(--md) ease-in-out var(--ml) infinite;
-              }
-              .lfs-firefly {
-                animation: lfs-firefly-blink var(--fd) ease-in-out var(--fl) infinite;
-              }
-              .lfs-moon {
-                animation: lfs-moon-float 6s ease-in-out infinite;
-              }
-            }
-          `}</style>
+          <radialGradient id="lfs-sun-glow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%"   stopColor="#FFF0A0" stopOpacity="0.55" />
+            <stop offset="50%"  stopColor="#FFD060" stopOpacity="0.18" />
+            <stop offset="100%" stopColor="#FFD060" stopOpacity="0"    />
+          </radialGradient>
+          <radialGradient id="lfs-dawn-orb" cx="50%" cy="70%" r="60%">
+            <stop offset="0%"   stopColor="#FFB450" stopOpacity="0.55" />
+            <stop offset="100%" stopColor="#FFB450" stopOpacity="0"    />
+          </radialGradient>
+          <radialGradient id="lfs-dusk-orb" cx="50%" cy="70%" r="60%">
+            <stop offset="0%"   stopColor="#FF5820" stopOpacity="0.50" />
+            <stop offset="100%" stopColor="#FF5820" stopOpacity="0"    />
+          </radialGradient>
+          <style>{SCENE_CSS}</style>
         </defs>
 
-        {/* Night phase: moon + fireflies — cross-fade in/out over 4s matching LivingFooterBg */}
-        <g
-          style={{
-            opacity: isNight ? 1 : 0,
-            transition: mounted ? "opacity 4s ease-in-out" : "none",
-          }}
-        >
-          {/* Moon: upper-right sky, above all ridges (y=18 in 0-120 viewBox) */}
-          <g className="lfs-moon" transform="translate(1450 18)">
-            <circle r="20" fill="url(#lfs-moon-glow)" />
-            <circle r="6.5" fill={MOON_COLOR} opacity="0.92" />
-            {/* subtle mare marks */}
-            <circle cx="-2" cy="-1.5" r="1.2" fill="#1a2a3a" opacity="0.28" />
-            <circle cx="2.5" cy="2" r="0.9" fill="#1a2a3a" opacity="0.22" />
-          </g>
+        {/* ── NIGHT: star field (behind ridges) ── */}
+        <g style={phaseStyle(isNight, mounted)}>
+          {STAR_FIELD.map((s, i) => (
+            <circle
+              key={i}
+              className="lfs-star"
+              cx={s.cx}
+              cy={s.cy}
+              r={s.r}
+              fill="#FAE8B0"
+              style={{ "--sd": s.dur, "--sl": s.delay } as React.CSSProperties}
+            />
+          ))}
+        </g>
 
-          {/* Fireflies: scattered in the valley between ridge floor and mid-ridge */}
+        {/* ── NIGHT: moon — upper-right sky, prominent ── */}
+        <g style={phaseStyle(isNight, mounted)}>
+          <g className="lfs-moon" transform="translate(1460 42)">
+            <circle r="40"  fill="url(#lfs-moon-glow)" />
+            <circle r="13"  fill={MOON_COLOR} opacity="0.92" />
+            <circle cx="-4"  cy="-3" r="2.5" fill="#1a2a3a" opacity="0.28" />
+            <circle cx="5"   cy="4"  r="1.8" fill="#1a2a3a" opacity="0.22" />
+            <circle cx="3"   cy="-6" r="1.2" fill="#1a2a3a" opacity="0.18" />
+          </g>
+        </g>
+
+        {/* ── DAWN: sunrise rays + horizon orb ── */}
+        <g style={phaseStyle(isDawn, mounted)}>
+          <ellipse cx="460" cy="315" rx="380" ry="120" fill="url(#lfs-dawn-orb)" />
+          {DAWN_RAYS.map((r, i) => (
+            <line
+              key={i}
+              className="lfs-ray"
+              x1="460" y1="310"
+              x2={460 + r.x2}
+              y2={310 + r.y2}
+              stroke="#FFB450"
+              strokeWidth={22 - i * 2.5}
+              strokeLinecap="round"
+              opacity="0.14"
+            />
+          ))}
+          <circle cx="460" cy="310" r="13" fill="#FFD060" opacity="0.70" />
+        </g>
+
+        {/* ── DAY: sun disc — upper-right sky ── */}
+        <g style={phaseStyle(isDay, mounted)}>
+          <g transform="translate(1430 48)">
+            <circle className="lfs-sun" r="72"  fill="url(#lfs-sun-glow)" />
+            <circle className="lfs-sun" r="22"  fill="#FFE040" opacity="0.90" />
+          </g>
+        </g>
+
+        {/* ── DUSK: sunset rays + horizon orb ── */}
+        <g style={phaseStyle(isDusk, mounted)}>
+          <ellipse cx="1460" cy="315" rx="380" ry="120" fill="url(#lfs-dusk-orb)" />
+          {DUSK_RAYS.map((r, i) => (
+            <line
+              key={i}
+              className="lfs-ray"
+              x1="1460" y1="310"
+              x2={1460 + r.x2}
+              y2={310   + r.y2}
+              stroke="#FF6020"
+              strokeWidth={22 - i * 2.5}
+              strokeLinecap="round"
+              opacity="0.14"
+            />
+          ))}
+          <circle cx="1460" cy="310" r="13" fill="#FF8030" opacity="0.65" />
+        </g>
+
+        {/* ── Bear: sleeping (night + dusk) ── */}
+        <g style={phaseStyle(sleepingBear, mounted)} transform="translate(960 345)">
+          <g className="lfs-bear-breathe">
+            <Bear pose="sleeping" scale={1.0} />
+          </g>
+        </g>
+
+        {/* ── Bear: sitting (dawn + day) ── */}
+        <g style={phaseStyle(sittingBear, mounted)} transform="translate(960 340)">
+          <g className="lfs-bear-sit">
+            <Bear pose="sitting" scale={0.70} />
+          </g>
+        </g>
+
+        {/* ── NIGHT: fireflies (front layer) ── */}
+        <g style={phaseStyle(isNight, mounted)}>
           {FIREFLY_POSITIONS.map((f, i) => (
             <g
               key={i}
               className="lfs-firefly"
-              style={
-                {
-                  "--fd": f.dur,
-                  "--fl": f.delay,
-                } as React.CSSProperties
-              }
+              style={{ "--fd": f.dur, "--fl": f.delay } as React.CSSProperties}
             >
-              {/* glow halo */}
-              <circle cx={f.cx} cy={f.cy} r="5.5" fill={FIREFLY_COLOR} opacity="0.18" />
-              {/* core */}
-              <circle cx={f.cx} cy={f.cy} r="1.8" fill={FIREFLY_COLOR} opacity="0.88" />
+              <circle cx={f.cx} cy={f.cy} r="8"   fill={FIREFLY_COLOR} opacity="0.18" />
+              <circle cx={f.cx} cy={f.cy} r="2.8" fill={FIREFLY_COLOR} opacity="0.88" />
             </g>
           ))}
-        </g>
-
-        {/* Distant ridge — semi-transparent so atmosphere bleeds through */}
-        <path
-          d="M 0 60 Q 240 42 480 52 Q 720 62 960 38 Q 1200 14 1440 55 Q 1680 96 1920 62 L 1920 120 L 0 120 Z"
-          fill={c.ridge3}
-          opacity="0.45"
-        />
-        {/* Mid ridge */}
-        <path
-          d="M 0 78 Q 200 60 400 70 Q 600 80 800 62 Q 1040 42 1240 74 Q 1480 108 1680 78 L 1920 78 L 1920 120 L 0 120 Z"
-          fill={c.ridge2}
-          opacity="0.65"
-        />
-        {/* Pine trees along the ridge */}
-        {PINE_POSITIONS.map((p, i) => (
-          <PineTree key={i} {...p} />
-        ))}
-        {/* Near ridge — solid, sets the footer floor */}
-        <path
-          d="M 0 96 Q 240 88 480 94 Q 720 100 960 90 Q 1200 80 1440 94 Q 1680 110 1920 96 L 1920 120 L 0 120 Z"
-          fill={c.ridge1}
-        />
-        {/* Valley mist particles: cool blue-white (ridge5) rising from the near
-            ridge floor. Distinct from the header's warm amber orbs and white stars. */}
-        {MIST_PARTICLES.map((p, i) => (
-          <circle
-            key={i}
-            className="lfs-mist"
-            cx={p.cx}
-            cy={p.cy}
-            r={p.r}
-            fill={MIST_FILL}
-            style={
-              {
-                "--mx": `${p.mx}px`,
-                "--md": p.dur,
-                "--ml": p.delay,
-              } as React.CSSProperties
-            }
-          />
-        ))}
-        {/* Sleeping bear: outer g positions, inner g animates (avoids CSS transform fighting SVG translate) */}
-        <g transform="translate(960 90)">
-          <g className="lfs-bear-breathe">
-            <Bear pose="sleeping" scale={0.55} />
-          </g>
         </g>
       </svg>
     </div>
