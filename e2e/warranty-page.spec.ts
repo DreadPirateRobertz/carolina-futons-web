@@ -5,7 +5,7 @@ const PAGE_TIMEOUT = 20_000;
 const WCAG_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
 
 test.describe("/warranty page — smoke", () => {
-  test.setTimeout(45_000);
+  test.setTimeout(35_000);
 
   test("GET /warranty returns HTTP 200", async ({ page }) => {
     const res = await page.goto("/warranty", { timeout: PAGE_TIMEOUT });
@@ -73,8 +73,16 @@ test.describe("/warranty page — smoke", () => {
     expect(errors, `Console errors: ${errors.join("; ")}`).toHaveLength(0);
   });
 
+  // cf-snyj: WCAG 2.1 AA axe scan — colocated here for spec completeness.
+  // a11y-axe.spec.ts (cfw-mny.2) also scans /warranty in its parametric loop;
+  // the overlap is intentional so this spec is self-contained.
   test("WCAG 2.1 AA axe-core scan passes", async ({ page }) => {
-    await page.goto("/warranty", { timeout: PAGE_TIMEOUT });
+    test.setTimeout(45_000);
+
+    const res = await page.goto("/warranty", { timeout: PAGE_TIMEOUT });
+    expect(res, "page.goto(/warranty) returned null").not.toBeNull();
+    expect(res!.status()).toBe(200);
+
     await page.getByRole("heading", { level: 1 }).waitFor({
       state: "visible",
       timeout: PAGE_TIMEOUT,
