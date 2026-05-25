@@ -47,7 +47,8 @@ const STATIC_PATHS = [
   "/futon-sommelier",
   "/gift-cards",
   "/gift-registry",
-  "/our-story",
+  // "/our-story" omitted — cfw-y17d moved it to a 308 redirect → /about.
+  // Sitemaps must not list redirecting URLs (Google discards them anyway).
   "/refund-policy",
   "/registry",
   "/spring-sale",

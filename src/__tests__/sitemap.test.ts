@@ -77,7 +77,7 @@ describe("sitemap()", () => {
       "/futon-sommelier",
       "/gift-cards",
       "/gift-registry",
-      "/our-story",
+      // "/our-story" removed — cfw-y17d made it a 308 redirect; should not appear in sitemap.
       "/refund-policy",
       "/registry",
       "/spring-sale",
