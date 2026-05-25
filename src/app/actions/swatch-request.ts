@@ -144,7 +144,11 @@ export async function submitSwatchRequestAction(
   }
 
   const productSlug = formData.get("productSlug");
-  const endpoint = `${optionalEnv("WIX_VELO_SITE_URL")}/_functions/sampleRequests`;
+  // cfw-b65n: strip trailing slash so a deploy with `WIX_VELO_SITE_URL=https://.../`
+  // doesn't ship a double-slash URL to Velo (sibling files velo-client.ts,
+  // product-qa.ts, community-gallery/actions.ts all strip; this Server
+  // Action used to be inconsistent).
+  const endpoint = `${optionalEnv("WIX_VELO_SITE_URL").replace(/\/$/, "")}/_functions/sampleRequests`;
 
   let res: Response;
   try {
@@ -168,6 +172,30 @@ export async function submitSwatchRequestAction(
   }
 
   if (res.ok) {
+    // cfw-b65n: a 2xx from Velo isn't sufficient — Wix Velo endpoints
+    // commonly return `200 { success: false, error: '...' }` for
+    // application-level rejections (duplicate, throttle, downstream
+    // failure). Pre-fix, the user saw the success screen but no swatches
+    // actually shipped. We parse the body; if it explicitly says
+    // `success: false`, surface as transport failure. We keep the lenient
+    // fallback (treat as success) for shapes without `success`, including
+    // 204 No Content and any future Velo response that omits the flag —
+    // so this fix tightens the contract without breaking variants.
+    let body: VeloResponse | null = null;
+    try {
+      // 204 No Content / empty body throws here; caught below.
+      body = (await res.clone().json()) as VeloResponse;
+    } catch {
+      body = null;
+    }
+    if (body && body.success === false) {
+      logError(
+        "swatch-request",
+        "Velo returned 2xx with success:false",
+        new Error(`Velo body.error: ${body.error ?? "(none)"}`),
+      );
+      return transportFailure(contactInfo, selectedIds, TRANSPORT_ERROR_GENERIC);
+    }
     return { status: "success" };
   }
 

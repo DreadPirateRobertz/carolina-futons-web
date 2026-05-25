@@ -218,6 +218,55 @@ describe("sendContactForm — Velo handoff", () => {
     const body = JSON.parse(init.body as string);
     expect(body.sizeOfInterest).toBeUndefined();
   });
+
+  // cfw-b65n — pre-fix, a Velo `200 { success: false, error: '...' }`
+  // response slipped through as a "Thanks — message received." flash to
+  // the user while the contact was silently dropped. New contract: the
+  // success path inspects VeloResponse; `success === false` flips to
+  // transport failure (surfacing Velo's error string when present).
+  it("treats 200 with success:false as transport failure (cfw-b65n)", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({ success: false, error: "duplicate-submission" }),
+        { status: 200 },
+      ),
+    );
+    const result = await sendContactForm(null, fd(VALID));
+    expect(result.status).toBe("error");
+    if (result.status !== "error") return;
+    expect(result.transportError).toMatch(/duplicate-submission/);
+  });
+
+  it("treats 200 with success:true as full success (cfw-b65n positive)", async () => {
+    fetchMock.mockResolvedValueOnce(ok({ success: true }));
+    const result = await sendContactForm(null, fd(VALID));
+    expect(result.status).toBe("success");
+  });
+
+  it("treats 200 with no body as success (preserves 204-style contract)", async () => {
+    // Velo can return 200 without a body, or with a non-JSON shape that
+    // omits the `success` flag. Lenient fallback keeps these as success
+    // — only an explicit `success: false` flips to failure.
+    fetchMock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+    const result = await sendContactForm(null, fd(VALID));
+    expect(result.status).toBe("success");
+  });
+
+  it("strips trailing slash from WIX_VELO_SITE_URL so endpoint is single-slash (cfw-b65n)", async () => {
+    const prev = process.env.WIX_VELO_SITE_URL;
+    process.env.WIX_VELO_SITE_URL = "https://www.carolinafutons.com/";
+    fetchMock.mockResolvedValueOnce(ok());
+    try {
+      await sendContactForm(null, fd(VALID));
+      const [url] = fetchMock.mock.calls[0]! as [string, RequestInit];
+      expect(url).toBe(
+        "https://www.carolinafutons.com/_functions/contactSubmissions",
+      );
+    } finally {
+      if (prev === undefined) delete process.env.WIX_VELO_SITE_URL;
+      else process.env.WIX_VELO_SITE_URL = prev;
+    }
+  });
 });
 
 describe("sendContactForm — Turnstile CAPTCHA", () => {

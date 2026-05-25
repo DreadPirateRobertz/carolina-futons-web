@@ -98,7 +98,10 @@ export async function sendContactForm(
     }
   }
 
-  const endpoint = `${optionalEnv("WIX_VELO_SITE_URL")}/_functions/contactSubmissions`;
+  // cfw-b65n: strip trailing slash (sibling Velo callers all strip; this
+  // Server Action used to be inconsistent, would ship `https://.../_functions/...`
+  // as `https:..//_functions/...` if env had a trailing slash).
+  const endpoint = `${optionalEnv("WIX_VELO_SITE_URL").replace(/\/$/, "")}/_functions/contactSubmissions`;
   let res: Response;
   try {
     res = await fetch(endpoint, {
@@ -114,6 +117,27 @@ export async function sendContactForm(
   }
 
   if (res.ok) {
+    // cfw-b65n: tighten the success path. Wix Velo can return
+    // `200 { success: false, error: '...' }` for app-level rejections;
+    // pre-fix we'd flash "Thanks — message received" and silently drop
+    // the contact. Parse the body; only `success: false` flips to
+    // transport failure. Bodyless responses (204 No Content, omitted
+    // body, non-JSON) still resolve to success — preserves existing
+    // contract for Velo variants that don't echo the flag.
+    let body: VeloResponse | null = null;
+    try {
+      body = (await res.clone().json()) as VeloResponse;
+    } catch {
+      body = null;
+    }
+    if (body && body.success === false) {
+      logError(
+        "contact-form",
+        "Velo returned 2xx with success:false",
+        new Error(`Velo body.error: ${body.error ?? "(none)"}`),
+      );
+      return transportFailure(req, body.error ?? TRANSPORT_ERROR_GENERIC);
+    }
     return { status: "success" };
   }
 

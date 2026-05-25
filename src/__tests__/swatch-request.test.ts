@@ -348,6 +348,69 @@ describe("submitSwatchRequestAction", () => {
     }
   });
 
+  // cfw-b65n — pre-fix, a 2xx response with `success: false` body slipped
+  // through as full success (user saw "Request received!" but Velo had
+  // rejected the request — silent loss). New contract: the success path
+  // inspects VeloResponse; `success === false` flips to transport failure.
+  // Bodyless / non-JSON 2xx responses still resolve to success (lenient
+  // fallback preserves the contract for Velo variants that don't echo
+  // the flag, including 204 No Content).
+  it("treats 200 with success:false as transport failure (cfw-b65n)", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      clone() {
+        return {
+          json: async () => ({ success: false, error: "duplicate-request" }),
+        };
+      },
+    } as unknown as Response);
+    const { submitSwatchRequestAction } = await import(
+      "@/app/actions/swatch-request"
+    );
+    const result = await submitSwatchRequestAction(null, makeFormData());
+    expect(result.status).toBe("error");
+    if (result.status === "error") {
+      expect(result.transportError).toBeTruthy();
+    }
+  });
+
+  it("treats 200 with success:true as full success (cfw-b65n positive)", async () => {
+    mockFetch.mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      clone() {
+        return { json: async () => ({ success: true, requestId: "req_123" }) };
+      },
+    } as unknown as Response);
+    const { submitSwatchRequestAction } = await import(
+      "@/app/actions/swatch-request"
+    );
+    const result = await submitSwatchRequestAction(null, makeFormData());
+    expect(result.status).toBe("success");
+  });
+
+  it("strips trailing slash from WIX_VELO_SITE_URL so endpoint is single-slash (cfw-b65n)", async () => {
+    const prev = process.env.WIX_VELO_SITE_URL;
+    process.env.WIX_VELO_SITE_URL = "https://www.carolinafutons.com/";
+    mockFetch.mockResolvedValueOnce({ ok: true, status: 200 } as Response);
+    try {
+      const { submitSwatchRequestAction } = await import(
+        "@/app/actions/swatch-request"
+      );
+      await submitSwatchRequestAction(null, makeFormData());
+      const [url] = mockFetch.mock.calls[0];
+      // The endpoint must be exactly `https://.../_functions/sampleRequests` —
+      // no `//_functions` double-slash that some Velo setups reject.
+      expect(url).toBe(
+        "https://www.carolinafutons.com/_functions/sampleRequests",
+      );
+    } finally {
+      if (prev === undefined) delete process.env.WIX_VELO_SITE_URL;
+      else process.env.WIX_VELO_SITE_URL = prev;
+    }
+  });
+
   it("returns generic transport error on 500", async () => {
     const { logError } = await import("@/lib/observability/log");
     const logErrorSpy = vi.mocked(logError);
