@@ -4,7 +4,6 @@ import { unstable_cache } from "next/cache";
 
 import { logError } from "@/lib/observability/log";
 import { QA_INSERT_FAILED, QA_LIST_FAILED } from "@/lib/observability/errorIds";
-import { getWixClient } from "@/lib/wix-client";
 import type { QaItem } from "@/lib/qa/qa-schema";
 import { optionalEnv } from "@/lib/env";
 
@@ -23,6 +22,16 @@ export function getQaCacheTags(productSlug: string): [string, string] {
 // as productId — the Velo collection stores whatever the caller passes, so
 // slug-keyed queries work as long as submissions also use slug as the key.
 const VELO_QA_PATH = "/_functions/productQA";
+
+// cfw-d5gg (mirrors cf-118u): write-path Velo endpoint. cf-yf2r migrated
+// the read path (above) but explicitly deferred the write — leaving
+// insertProductQuestion calling client.items.save("ProductQandA", …)
+// which silently fails because that CMS collection doesn't exist. Every
+// submission round-tripped to the form's generic transport-error toast.
+// Sibling Velo write endpoint contract documented in
+// docs/qa/email-triggers-e2e-2026-05-05.md:78
+// (Server Action → productQA.web.js → POST /_functions/submitProductQuestion).
+const VELO_QA_SUBMIT_PATH = "/_functions/submitProductQuestion";
 
 type VeloQuestion = {
   _id?: string;
@@ -83,26 +92,39 @@ export async function listProductQa(productSlug: string): Promise<QaItem[]> {
   return cached();
 }
 
-// cf-yf2r: insertProductQuestion still targets the legacy ProductQandA path.
-// This is a separate tracked defect — the write path does not cause visible
-// PDP errors (failures are caught in qa-actions.ts and shown as a form
-// transport error). Fix tracked in the cf-yf2r follow-up or a dedicated bead.
+// cfw-d5gg (cf-118u mirror): writes through the Velo
+// /_functions/submitProductQuestion endpoint. Payload field names
+// mirror the GET-side response keys so a future Velo schema change
+// surfaces uniformly across read + write:
+//   - productSlug  →  productId   (same convention cf-yf2r used on GET)
+//   - askedBy      →  memberName  (already maskName-formatted by caller)
+//   - question     →  question
+// askedAt is dropped — Velo backend stamps createdDate itself; helpfulVotes
+// + status are write-time defaults the Velo endpoint owns. Passing them
+// from cfw would invite drift if the backend changes those defaults.
 export async function insertProductQuestion(args: {
   productSlug: string;
   question: string;
   askedBy: string;
   askedAt: string;
 }): Promise<void> {
-  const client = getWixClient();
   try {
-    await client.items.save("ProductQandA", {
-      productSlug: args.productSlug,
-      question: args.question,
-      askedBy: args.askedBy,
-      askedAt: args.askedAt,
-      helpfulCount: 0,
-      status: "pending",
-    } as Parameters<typeof client.items.save>[1]);
+    const url = `${veloBase()}${VELO_QA_SUBMIT_PATH}`;
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        productId: args.productSlug,
+        question: args.question,
+        memberName: args.askedBy,
+      }),
+    });
+    if (!res.ok) {
+      const body = await res.text().catch(() => "");
+      throw new Error(
+        `submitProductQuestion: HTTP ${res.status}: ${body}`,
+      );
+    }
   } catch (err) {
     logError("product-qa", QA_INSERT_FAILED, err);
     throw err;

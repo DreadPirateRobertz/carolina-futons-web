@@ -251,29 +251,95 @@ describe("listProductQa (cf-yf2r — Velo endpoint)", () => {
   });
 });
 
-describe("insertProductQuestion (cfw-921)", () => {
+// cfw-d5gg (mirrors cf-118u): insertProductQuestion was rewired off the
+// dead `ProductQandA` Wix CMS collection (cf-yf2r migrated the READ path
+// to /_functions/productQA but explicitly deferred the WRITE — see the
+// comment at src/lib/wix/product-qa.ts:86-89). The write path now POSTs
+// to /_functions/submitProductQuestion (endpoint contract documented in
+// docs/qa/email-triggers-e2e-2026-05-05.md:78). These tests pin the
+// new contract so a future schema drift surfaces here, not in production
+// as a generic transport-error toast.
+describe("insertProductQuestion (cfw-d5gg — Velo POST)", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mockItemsSave.mockResolvedValue({});
   });
 
-  it("calls client.items.save with the correct collection and fields", async () => {
+  function makeOkPost() {
+    return vi.fn().mockResolvedValue({
+      ok: true,
+      status: 201,
+      json: async () => ({ ok: true }),
+      text: async () => "",
+    });
+  }
+
+  it("POSTs to the /_functions/submitProductQuestion Velo endpoint", async () => {
+    global.fetch = makeOkPost();
     await insertProductQuestion({
       productSlug: "futon-frames",
       question: "Does it fold?",
       askedBy: "J. D.",
       askedAt: "2025-01-01T00:00:00.000Z",
     });
-    expect(mockItemsSave).toHaveBeenCalledWith(
-      "ProductQandA",
-      expect.objectContaining({
+    const call = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
+    expect(call[0]).toBe(
+      `${VELO_BASE}/_functions/submitProductQuestion`,
+    );
+    expect(call[1]).toMatchObject({ method: "POST" });
+  });
+
+  it("sends productId + question + memberName matching the GET-side payload field names", async () => {
+    global.fetch = makeOkPost();
+    await insertProductQuestion({
+      productSlug: "futon-frames",
+      question: "Does it fold?",
+      askedBy: "J. D.",
+      askedAt: "2025-01-01T00:00:00.000Z",
+    });
+    const init = (global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1];
+    expect(init.headers).toMatchObject({ "content-type": "application/json" });
+    const body = JSON.parse(init.body as string);
+    // Field names mirror what listProductQa reads back — productSlug is
+    // serialized as productId on the wire (same convention cf-yf2r picked
+    // for the GET) and askedBy is serialized as memberName.
+    expect(body).toMatchObject({
+      productId: "futon-frames",
+      question: "Does it fold?",
+      memberName: "J. D.",
+    });
+  });
+
+  it("does NOT call client.items.save (collection is dead — cf-yf2r)", async () => {
+    global.fetch = makeOkPost();
+    await insertProductQuestion({
+      productSlug: "futon-frames",
+      question: "Does it fold?",
+      askedBy: "J. D.",
+      askedAt: "2025-01-01T00:00:00.000Z",
+    });
+    // The ProductQandA Wix CMS collection does not exist. The write path
+    // must NOT touch it — regression-lock the cf-yf2r migration.
+    expect(mockItemsSave).not.toHaveBeenCalled();
+  });
+
+  it("throws and logs when Velo responds non-2xx", async () => {
+    global.fetch = vi.fn().mockResolvedValue({
+      ok: false,
+      status: 500,
+      text: async () => "Velo internal",
+    });
+    await expect(
+      insertProductQuestion({
         productSlug: "futon-frames",
-        question: "Does it fold?",
+        question: "Q?",
         askedBy: "J. D.",
         askedAt: "2025-01-01T00:00:00.000Z",
-        helpfulCount: 0,
-        status: "pending",
       }),
+    ).rejects.toThrow(/HTTP 500/);
+    expect(logError).toHaveBeenCalledWith(
+      "product-qa",
+      expect.any(String),
+      expect.any(Error),
     );
   });
 });
