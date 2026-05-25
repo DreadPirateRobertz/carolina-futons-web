@@ -79,7 +79,7 @@ describe("sitemap()", () => {
       "/gift-registry",
       // "/our-story" removed — cfw-y17d made it a 308 redirect; should not appear in sitemap.
       "/refund-policy",
-      "/registry",
+      // "/registry" removed — noindex page (robots:{index:false}); must not appear in sitemaps.
       "/spring-sale",
       "/style-quiz",
     ].map((p) => `https://www.carolinafutons.com${p}`);
@@ -243,7 +243,7 @@ describe("sitemap()", () => {
     const urls = entries.map((e) => e.url);
     const forbidden = ["/registry", "/winback", "/track-order"];
     for (const path of forbidden) {
-      expect(urls.some((u) => u.includes(path))).toBe(false);
+      expect(urls.some((u) => new URL(u).pathname === path)).toBe(false);
     }
   });
 });

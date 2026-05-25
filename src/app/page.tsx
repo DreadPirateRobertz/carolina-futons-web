@@ -131,7 +131,7 @@ export default async function HomePage() {
     // text on light bgs). The opt-out preserves the user's preference on
     // every other route. CSS rule: globals.css :selector
     // [data-cf-light-scope] re-declares cf-* tokens to light values.
-    <div data-cf-light-scope="">
+    <div data-cf-light-scope="light-scope">
       <EmailCapturePopup />
 
       {/* ── Featured collections grid — v9 dark photo cards ── */}

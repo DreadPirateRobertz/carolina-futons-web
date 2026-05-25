@@ -49,7 +49,7 @@ const STATIC_PATHS = [
   // "/our-story" omitted — cfw-y17d moved it to a 308 redirect → /about.
   // Sitemaps must not list redirecting URLs (Google discards them anyway).
   "/refund-policy",
-  "/registry",
+  // "/registry" omitted — page.tsx sets robots:{index:false}; noindex routes must not appear in sitemaps.
   "/spring-sale",
   "/style-quiz",
 ] as const;
