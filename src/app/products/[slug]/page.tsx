@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DEFAULT_OG_IMAGE } from "@/lib/og";
+import { DEFAULT_OG_IMAGE, SOCIAL_CARD_DIMENSIONS } from "@/lib/og";
 
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
 import { PdpInteractive } from "@/components/product/PdpInteractive";
@@ -116,9 +116,13 @@ export async function generateMetadata(props: {
     if (mainImageUrl && !isUsableUrl(mainImageUrl)) {
       logError("PDP", `non-HTTPS product image URL for slug "${slug}"`, undefined, { url: mainImageUrl });
     }
+    // cfw-uc7l: declare 1200×630 social-card dimensions on the product-image
+    // path so crawlers can pre-size the unfurl without a HEAD fetch. Wix
+    // product uploads vary in aspect ratio — these dims act as a hint, not
+    // a contract (see SOCIAL_CARD_DIMENSIONS docstring).
     const ogImage =
       mainImageUrl && isUsableUrl(mainImageUrl)
-        ? { url: mainImageUrl, alt: product.name ?? undefined }
+        ? { url: mainImageUrl, alt: product.name ?? undefined, ...SOCIAL_CARD_DIMENSIONS }
         : DEFAULT_OG_IMAGE;
     // cf-bbo8: explicit canonical so utm/ref query params don't split link
     // equity. The Product JSON-LD already carries canonicalUrl but search

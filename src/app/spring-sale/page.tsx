@@ -10,7 +10,7 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { findCategory } from "@/lib/shop/categories";
 import { resolveDerivedProducts } from "@/lib/shop/derived-products";
 import { getLandingBySlug, type Landing } from "@/lib/wix/cf3qt";
-import { DEFAULT_OG_IMAGE } from "@/lib/og";
+import { DEFAULT_OG_IMAGE, SOCIAL_CARD_DIMENSIONS } from "@/lib/og";
 import { buildBreadcrumbSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 
@@ -70,20 +70,18 @@ const SPRING_SALE_DESCRIPTION =
 // fetchSpringSaleLanding (React.cache) to dedupe with the page body's
 // fetch; coalesce() rejects editor-saved empty strings.
 //
-// The Landing-driven ogImage path mirrors DEFAULT_OG_IMAGE's width/height
-// (1200×630 — standard social-card aspect) so crawlers can pre-size both
-// paths without a fetch. Editors who upload non-1200×630 images will
-// produce visually off-center cards but the dimensions hint stays
-// consistent — follow-on bead can wire per-Landing dimensions if Wix
-// ever exposes them.
-const LANDING_OG_DIMENSIONS = { width: 1200, height: 630 } as const;
+// cfw-uc7l: the Landing-driven ogImage path declares 1200×630 (the standard
+// 1.91:1 Facebook / Twitter summary_large_image aspect) so crawlers can
+// pre-size both paths without a HEAD fetch. DEFAULT_OG_IMAGE is the 1920×1080
+// fallback; if an editor uploads a non-1200×630 Landing image the dims
+// stay a hint, not a contract — see SOCIAL_CARD_DIMENSIONS in @/lib/og.
 
 export async function generateMetadata(): Promise<Metadata> {
   const landing = await fetchSpringSaleLanding();
   const description = coalesce(landing?.seoDescription, SPRING_SALE_DESCRIPTION);
   const landingOgUrl = coalesce(landing?.ogImageUrl, "");
   const ogImage = landingOgUrl
-    ? { url: landingOgUrl, ...LANDING_OG_DIMENSIONS }
+    ? { url: landingOgUrl, ...SOCIAL_CARD_DIMENSIONS }
     : DEFAULT_OG_IMAGE;
   const openGraph = {
     title: SPRING_SALE_TITLE,

@@ -9,6 +9,7 @@ import {
   type BlogPost,
 } from "@/lib/wix/blog";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { SOCIAL_CARD_DIMENSIONS } from "@/lib/og";
 import { buildArticleSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
@@ -47,7 +48,6 @@ export async function generateMetadata(props: {
   // whitespace-only values so a CMS field with " " doesn't slip through
   // and emit `<meta og:image content="   ">`.
   const heroUrl = post.heroImageUrl?.trim();
-  const heroImage = heroUrl ? { url: heroUrl } : DEFAULT_OG_IMAGE;
   const openGraph = {
     type: "article" as const,
     title: post.title,
@@ -58,7 +58,9 @@ export async function generateMetadata(props: {
         ? post.firstPublishedDate.toISOString()
         : String(post.firstPublishedDate),
     }),
-    images: [heroImage],
+    // cfw-uc7l: add 1200×630 hint when a hero URL exists; fall back to
+    // DEFAULT_OG_IMAGE (1920×1080) so posts without a hero still unfurl.
+    images: [heroUrl ? { url: heroUrl, ...SOCIAL_CARD_DIMENSIONS } : DEFAULT_OG_IMAGE],
   };
   // cf-huie: SERP titles truncate at ~60 chars. When the post title is short
   // enough, append " — Carolina Futons" for brand reinforcement; otherwise use
