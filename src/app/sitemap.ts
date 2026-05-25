@@ -36,10 +36,11 @@ const STATIC_PATHS = [
   "/sustainability",
   // cf-ataj: customer-visible 200 routes — must be indexable (no robots:
   // noindex) AND linkable to be added here. Pages marked noindex
-  // (/referral, /search, /survey, /track-order, /winback, /warranty/*,
-  // /returns/start, /swatch-request, /community-gallery/submit, /compare,
-  // /wishlist, /account, /signup, /cart, /order-confirmation) stay out —
-  // Google explicitly warns against listing noindex URLs in sitemaps.
+  // (/referral, /registry, /search, /survey, /track-order, /winback,
+  // /warranty/*, /returns/start, /swatch-request,
+  // /community-gallery/submit, /compare, /wishlist, /account, /signup,
+  // /cart, /order-confirmation) stay out — Google explicitly warns against
+  // listing noindex URLs in sitemaps.
   "/bundle",
   "/community-gallery",
   "/compare/popular-futons",
@@ -48,8 +49,8 @@ const STATIC_PATHS = [
   "/gift-registry",
   // "/our-story" omitted — cfw-y17d moved it to a 308 redirect → /about.
   // Sitemaps must not list redirecting URLs (Google discards them anyway).
+  // "/registry" omitted — cf-oomj: page sets robots:{index:false}.
   "/refund-policy",
-  "/registry",
   "/spring-sale",
   "/style-quiz",
 ] as const;

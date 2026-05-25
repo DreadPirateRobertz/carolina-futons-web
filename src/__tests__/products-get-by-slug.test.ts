@@ -6,6 +6,12 @@ const sentryMock = vi.hoisted(() => ({
 }));
 
 vi.mock("@sentry/nextjs", () => sentryMock);
+// cf-13qz: unstable_cache requires the Next.js incremental cache context
+// which vitest's jsdom env doesn't provide. Stub it as a pass-through so
+// the Wix API logic runs directly without caching in unit tests.
+vi.mock("next/cache", () => ({
+  unstable_cache: <T extends () => unknown>(fn: T) => fn,
+}));
 
 beforeEach(() => {
   vi.resetModules();
