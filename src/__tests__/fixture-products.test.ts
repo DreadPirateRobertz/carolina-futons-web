@@ -68,8 +68,8 @@ describe("fixture products", () => {
 });
 
 describe("fixture collections", () => {
-  it("exports 6 collections", () => {
-    expect(FIXTURE_COLLECTIONS).toHaveLength(6);
+  it("exports 5 collections", () => {
+    expect(FIXTURE_COLLECTIONS).toHaveLength(5);
   });
 
   it("getFixtureCollectionBySlug returns matching collection", () => {
