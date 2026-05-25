@@ -5,6 +5,7 @@ import { Gift } from "lucide-react";
 import { addItemAction } from "@/app/actions/cart";
 import { useCart } from "@/components/cart/CartProvider";
 import { makeLineId } from "@/lib/cart/cart-state";
+import { normalizeWixPrice } from "@/lib/format/price";
 import type { CartLineCustomField } from "@/lib/wix/cart";
 import type { WixProduct } from "@/lib/wix/products";
 
@@ -71,8 +72,11 @@ export function GiftCardPicker({ cards }: Props) {
 
   const selected = cards.find((c) => c._id === selectedId) ?? cards[0];
   const priceCents = Math.round((selected.priceData?.price ?? 0) * 100);
-  const formattedPrice =
-    selected.priceData?.formatted?.price ?? `$${selected.priceData?.price ?? 0}`;
+  // cf-6zba: route Wix's raw "$25.00" through normalizeWixPrice so the
+  // gift-card surfaces match the site-wide "$25" canonical (cf-gm5d).
+  const formattedPrice = normalizeWixPrice(
+    selected.priceData?.formatted?.price ?? `$${selected.priceData?.price ?? 0}`,
+  );
   const imageUrl = selected.media?.mainMedia?.image?.url;
 
   /**
@@ -152,9 +156,12 @@ export function GiftCardPicker({ cards }: Props) {
         </p>
         <div className="flex flex-wrap gap-3">
           {cards.map((card) => {
-            const label =
+            // cf-6zba: same normalization as formattedPrice above —
+            // denomination button labels read "$25" not "$25.00".
+            const label = normalizeWixPrice(
               card.priceData?.formatted?.price ??
-              `$${card.priceData?.price ?? ""}`;
+                `$${card.priceData?.price ?? ""}`,
+            );
             return (
               <button
                 key={card._id}

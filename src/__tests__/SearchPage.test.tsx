@@ -101,7 +101,10 @@ describe("/search page — results", () => {
 
     const products = screen.getByRole("region", { name: /products/i });
     expect(within(products).getByText("Monterey Futon")).toBeInTheDocument();
-    expect(within(products).getByText("$899.00")).toBeInTheDocument();
+    // cf-6zba: post-cf-gm5d the canonical site-wide format is "$899" (no
+    // .00 on whole-dollar prices). Search-page list items now route the
+    // Wix-supplied formatted.price through normalizeWixPrice.
+    expect(within(products).getByText("$899")).toBeInTheDocument();
     const productLink = within(products).getByRole("link", {
       name: /monterey futon/i,
     });
@@ -549,6 +552,7 @@ describe("/search page — in-store-only price suppression (cf-4dmb)", () => {
     );
     mockSearchPosts.mockResolvedValue(postResults([]));
     await renderSearch({ q: "monterey" });
-    expect(screen.getByText("$899.00")).toBeInTheDocument();
+    // cf-6zba: see comment on the "shows price" test above.
+    expect(screen.getByText("$899")).toBeInTheDocument();
   });
 });

@@ -168,6 +168,12 @@ export function ProductCard({
             </div>
           )}
           {showStrikethrough ? (
+            // cf-6zba: cf-gm5d (2b348907) routed getSelectedPrice +
+            // formatPlpPrice through normalizeWixPrice ("$619.00" → "$619")
+            // but missed the strikethrough branch here. ProductCard sale
+            // cards still leaked "$619.00" while every other surface said
+            // "$619" — that's the inconsistency the mayor's cf-6zba diag
+            // surfaced.
             <div className="mt-1 flex items-center gap-2 text-sm">
               <span className="line-through text-zinc-400 dark:text-zinc-400">
                 {normalizeWixPrice(product.priceData?.formatted?.price ?? "")}

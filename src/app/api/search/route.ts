@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { searchProducts } from "@/lib/wix/products";
 import { searchPosts } from "@/lib/wix/blog";
+import { normalizeWixPrice } from "@/lib/format/price";
 
 export const dynamic = "force-dynamic";
 
@@ -41,7 +42,12 @@ export async function GET(req: NextRequest) {
       id: p._id ?? "",
       slug: p.slug ?? "",
       name: p.name ?? "",
-      priceFormatted: p.priceData?.formatted?.price ?? null,
+      // cf-6zba: normalize Wix's raw "$619.00" to "$619" so downstream
+      // consumers (header suggestions box, etc.) receive the site-wide
+      // canonical shape chosen by cf-gm5d.
+      priceFormatted: p.priceData?.formatted?.price
+        ? normalizeWixPrice(p.priceData.formatted.price)
+        : null,
       imageUrl: p.media?.mainMedia?.image?.url ?? null,
     })),
     posts: postsResult.items.map((p) => ({

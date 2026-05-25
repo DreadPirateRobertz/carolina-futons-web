@@ -96,7 +96,10 @@ describe("GET /api/search", () => {
         id: "p1",
         slug: "monterey-futon",
         name: "Monterey Futon",
-        priceFormatted: "$899.00",
+        // cf-6zba: API normalizes Wix's "$899.00" → "$899" so downstream
+        // consumers (search page + future header suggestion box) receive
+        // the canonical post-cf-gm5d shape.
+        priceFormatted: "$899",
         imageUrl: "https://cdn/x.jpg",
       },
     ]);

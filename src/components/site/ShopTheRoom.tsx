@@ -50,7 +50,7 @@ function formatProductPrice(
   if (formatted && typeof formatted === "string") return normalizeWixPrice(formatted);
   const numeric = product.priceData?.price;
   if (typeof numeric === "number" && numeric > 0) {
-    return `$${numeric % 1 === 0 ? numeric : numeric.toFixed(2)}`;
+    return normalizeWixPrice(`$${numeric.toFixed(2)}`);
   }
   return null;
 }
