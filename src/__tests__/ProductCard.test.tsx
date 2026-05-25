@@ -490,7 +490,7 @@ describe("ProductCard — discount strikethrough decimal normalization (cf-6zba)
 // cf-7ofg (PR #1008, this PR): PR #998's overlay carried `aria-hidden="true"`,
 // silently hiding AddToCompareButton from the screen-reader tree. Fix: remove
 // aria-hidden; the overlay is layout-only and must not suppress its children.
-describe("ProductCard — Compare overlay a11y fix + positioning contract (cf-7ofg)", () => {
+describe("ProductCard — Compare overlay a11y + positioning contract", () => {
   it("renders the compare overlay with data-slot='compare-overlay'", () => {
     const { container } = render(
       <ProductCard product={buildProduct({ slug: "kingston" })} />,
@@ -511,7 +511,7 @@ describe("ProductCard — Compare overlay a11y fix + positioning contract (cf-7o
     expect(overlay?.className).not.toMatch(/\bbottom-\d/);
   });
 
-  it("compare overlay does NOT carry aria-hidden (the PR #1008 regression guard)", () => {
+  it("compare overlay does NOT carry aria-hidden", () => {
     const { container } = render(
       <ProductCard product={buildProduct({ slug: "kingston" })} />,
     );
