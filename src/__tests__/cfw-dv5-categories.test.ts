@@ -79,6 +79,11 @@ describe("SHOP_CATEGORIES murphy-cabinet-beds subcategories (cf-lrm9)", () => {
     expect(slugs).toContain("ranchero");
   });
 
+  it("subcategory slugs are unique within murphy-cabinet-beds", () => {
+    const slugs = (mc?.subcategories ?? []).map((s: Subcategory) => s.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+  });
+
   it("each subcategory has non-empty slug, name, nameContains", () => {
     for (const sub of mc?.subcategories ?? []) {
       expect(sub.slug).toMatch(/^[a-z0-9-]+$/);
@@ -103,6 +108,11 @@ describe("SHOP_CATEGORIES platform-beds subcategories (cf-lrm9)", () => {
     const slugs = (pb?.subcategories ?? []).map((s: Subcategory) => s.slug);
     expect(slugs).toContain("low-profile");
     expect(slugs).toContain("monterey");
+  });
+
+  it("subcategory slugs are unique within platform-beds", () => {
+    const slugs = (pb?.subcategories ?? []).map((s: Subcategory) => s.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
   });
 
   it("each subcategory has non-empty slug, name, nameContains", () => {

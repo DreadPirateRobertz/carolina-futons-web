@@ -1,4 +1,4 @@
-// Static manifest of the 5 PLP categories in Phase 2 scope (cf-3qt.2).
+// Static manifest of all PLP category entries (cf-3qt.2 baseline; extended through cf-lrm9).
 // `slug` is the URL segment; `collectionSlug` is the Wix Stores collection
 // slug used when resolving to a collection id via
 // `collections.getCollectionBySlug`. We keep them separate so marketing
@@ -111,7 +111,7 @@ export const SHOP_CATEGORIES: readonly ShopCategory[] = [
     collectionSlug: "murphy-cabinet-beds",
     image: "https://static.wixstatic.com/media/e04e89_818d75df410a41e1a0721207333bc93d~mv2.jpg/v1/fill/w_600,h_400,q_90/file.jpg",
     subcategories: [
-      { slug: "cube-style", name: "Cube Style", nameContains: "Cube" },
+      { slug: "cube-style", name: "Cube Style", nameContains: "Cube Style" },
       { slug: "ranchero", name: "Ranchero", nameContains: "Ranchero" },
     ],
   },
