@@ -8,13 +8,15 @@ import {
   resolveSiteUrl,
 } from "@/lib/seo/json-ld";
 
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
 export const metadata: Metadata = {
   title: "Shipping — Carolina Futons",
   description:
     "How Carolina Futons ships frames, mattresses, and Murphy beds — lead times, carriers, and in-home delivery options.",
-  // cfw-24ph: self-canonical for the shipping policy. PDP/checkout flow links
-  // here with ?from=… params; keep one canonical for indexing.
+  // Self-canonical for the shipping policy. PDP/checkout flow links here with ?from=… params; keep one canonical for indexing.
   alternates: { canonical: "/shipping" },
+  openGraph: { url: `${SITE_URL}/shipping` },
 };
 
 const SHIPPING_FAQS = [
@@ -49,8 +51,7 @@ const SHIPPING_FAQS = [
 ];
 
 export default function ShippingPage() {
-  // cfw-r0i: emit LocalBusiness JSON-LD so Google's structured-data
-  // checker sees a business entity attached to the policy page (mirrors
+  // Emit LocalBusiness JSON-LD so Google's structured-data checker sees a business entity attached to the policy page (mirrors
   // Wix Shipping Policy.js → injectShippingSchema → getBusinessSchema).
   // Uses the same helper /visit emits, since both pages describe the
   // same physical business.

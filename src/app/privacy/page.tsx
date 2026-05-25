@@ -8,6 +8,9 @@ import {
 } from "@/lib/consent/consent-state";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 const TITLE = "Privacy Policy — Carolina Futons";
 const DESCRIPTION =
@@ -17,17 +20,17 @@ const OG = {
   type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
+  url: `${SITE_URL}/privacy`,
   images: [DEFAULT_OG_IMAGE],
 };
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  // cfw-24ph: self-canonical for the privacy policy. Legal pages get linked
-  // from countless places with assorted ?utm_… params; pin the canonical.
+  // Self-canonical for the privacy policy. Legal pages get linked from countless places with assorted ?utm_… params; pin the canonical.
   alternates: { canonical: "/privacy" },
   openGraph: OG,
-  // cf-2qxr: per-page twitter card mirror.
+  // Per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),
 };
 

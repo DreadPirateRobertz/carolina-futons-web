@@ -8,6 +8,8 @@ import { resolveSiteUrl } from "@/lib/seo/json-ld";
 import { getProductBySlug } from "@/lib/wix/products";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
 // cf-0t9 (cf-ruhm.7): SEO-indexable curated comparison page.
 //
 // /compare?slugs=… is robots:noindex (correct — arbitrary slug-tuple
@@ -37,6 +39,7 @@ const OPEN_GRAPH = {
   type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
+  url: `${SITE_URL}/compare/popular-futons`,
   images: [DEFAULT_OG_IMAGE],
 };
 

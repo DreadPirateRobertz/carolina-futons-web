@@ -8,6 +8,8 @@ import { buildFaqPageSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
 // cf-3qt.4.1: /faq page.
 //
 // Pulls FAQs from the Wix `FAQ` collection (fields {question, answer,
@@ -31,17 +33,17 @@ const OG = {
   type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
+  url: `${SITE_URL}/faq`,
   images: [DEFAULT_OG_IMAGE],
 };
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  // cfw-pb1j: explicit canonical so ?utm_source=… ingress links don't split
-  // link equity across query-string variants of this static page.
+  // Explicit canonical so ?utm_source=… ingress links don't split link equity across query-string variants of this static page.
   alternates: { canonical: `${resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL)}/faq` },
   openGraph: OG,
-  // cf-2qxr: per-page twitter card mirror.
+  // Per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),
 };
 

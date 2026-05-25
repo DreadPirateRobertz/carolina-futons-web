@@ -7,6 +7,9 @@ import { RegistryDashboard } from "@/components/registry/RegistryDashboard";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { getSiteContent } from "@/lib/cms/site-content";
 import { logError } from "@/lib/observability/log";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 export const dynamic = "force-dynamic";
 
@@ -18,6 +21,7 @@ export const metadata: Metadata = {
     type: "website" as const,
     title: "Gift Registry — Carolina Futons",
     description: "Create and share a gift registry for any occasion.",
+    url: `${SITE_URL}/registry`,
     images: [DEFAULT_OG_IMAGE],
   },
   robots: { index: false },

@@ -1,5 +1,4 @@
-// cfw-9to: /returns/start — server-rendered shell that hydrates the
-// StartReturnForm with pre-fill values from query params (when a CTA
+// /returns/start — server-rendered shell that hydrates the StartReturnForm with pre-fill values from query params (when a CTA
 // hands them off from /order-confirmation or a similar surface).
 //
 // WHY guest-accessible (no auth gate, robots:noindex): mirrors the Wix
@@ -13,6 +12,9 @@ import type { Metadata } from "next";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 
 import { StartReturnForm } from "./StartReturnForm";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 const TITLE = "Start a return — Carolina Futons";
 const DESCRIPTION =
@@ -26,6 +28,7 @@ export const metadata: Metadata = {
     type: "website" as const,
     title: TITLE,
     description: DESCRIPTION,
+    url: `${SITE_URL}/returns/start`,
     images: [DEFAULT_OG_IMAGE],
   },
 };

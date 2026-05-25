@@ -9,6 +9,9 @@ import { getShowroomScheduleLine } from "@/lib/business/showroom-hours";
 import { getSiteContent } from "@/lib/cms/site-content";
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
+
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
 const TITLE = "Contact — Carolina Futons";
 const DESCRIPTION =
@@ -18,6 +21,7 @@ const OG = {
   type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
+  url: `${SITE_URL}/contact`,
   images: [DEFAULT_OG_IMAGE],
 };
 
@@ -26,12 +30,11 @@ export const metadata: Metadata = {
   description: DESCRIPTION,
   alternates: { canonical: "/contact" },
   openGraph: OG,
-  // cf-2qxr: per-page twitter card mirror.
+  // Per-page twitter card mirror.
   twitter: twitterFromOpenGraph(OG),
 };
 
-// cf-bbu5: SiteContent fallbacks for /contact. Every heading + section
-// label is owner-editable via the Wix SiteContent collection. Fallbacks
+// SiteContent fallbacks for /contact. Every heading + section label is owner-editable via the Wix SiteContent collection. Fallbacks
 // below match the pre-cf-bbu5 hardcoded copy verbatim so a Wix-down /
 // unprovisioned render is byte-identical to today.
 //
@@ -54,8 +57,7 @@ const CONTACT_COPY_FALLBACKS = {
 export default async function ContactPage() {
   // cf-7pk0 F2 (resolved earlier): showroom hours from SiteContent via
   // the same keys /visit reads — drift-proof.
-  // cf-bbu5: also wire headings + section labels to SiteContent so they
-  // can change without a deploy.
+  // Also wire headings + section labels to SiteContent so they can change without a deploy.
   const [
     showroomScheduleLine,
     eyebrow,

@@ -7,6 +7,8 @@ import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildBlogListingSchema, resolveSiteUrl } from "@/lib/seo/json-ld";
 
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
 const TITLE = "Journal — Carolina Futons";
 const DESCRIPTION =
   "Notes from a family-owned futon shop in Hendersonville, North Carolina — buying guides, room ideas, and stories from the showroom floor.";
@@ -15,21 +17,20 @@ const OPEN_GRAPH = {
   type: "website" as const,
   title: TITLE,
   description: DESCRIPTION,
+  url: `${SITE_URL}/blog`,
   images: [DEFAULT_OG_IMAGE],
 };
 
 export const metadata: Metadata = {
   title: TITLE,
   description: DESCRIPTION,
-  // cfw-24ph: self-canonical for the blog index. ?utm_source=… ingress and
-  // category-filter query strings (if added later) shouldn't split link equity.
+  // Self-canonical for the blog index. ?utm_source=… ingress and category-filter query strings (if added later) shouldn't split link equity.
   alternates: { canonical: "/blog" },
   openGraph: OPEN_GRAPH,
   twitter: twitterFromOpenGraph(OPEN_GRAPH),
 };
 
-// cf-l11g: render the latest 12 posts from Wix Blog. When the SDK fails or no
-// posts exist yet the page falls back to the original "Coming soon" copy so
+// Render the latest 12 posts from Wix Blog. When the SDK fails or no posts exist yet the page falls back to the original "Coming soon" copy so
 // SEO crawlers + visitors still see editorial content rather than a blank
 // state. Server component — no client JS for the index.
 export const revalidate = 300; // 5 min cache; new posts surface within one window.

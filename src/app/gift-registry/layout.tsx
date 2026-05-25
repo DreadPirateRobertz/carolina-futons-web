@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import { resolveSiteUrl } from "@/lib/seo/json-ld";
 
-// cfw-9yg: /gift-registry is the public landing where shoppers create their
-// own registry — it's marketing-relevant, so we WANT it indexed. Layout
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
+// /gift-registry is the public landing where shoppers create their own registry — it's marketing-relevant, so we WANT it indexed. Layout
 // exists to host metadata since the page is "use client". The token-bearing
 // /gift-registry/[id] view overrides this with its own noindex layout.
 export const metadata: Metadata = {
@@ -13,6 +15,7 @@ export const metadata: Metadata = {
     description:
       "Build a Carolina Futons gift registry for your wedding, housewarming, or baby shower.",
     type: "website",
+    url: `${SITE_URL}/gift-registry`,
   },
 };
 

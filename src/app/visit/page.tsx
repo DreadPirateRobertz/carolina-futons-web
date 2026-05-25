@@ -12,6 +12,8 @@ import {
 import { DEFAULT_OG_IMAGE } from "@/lib/og";
 import { twitterFromOpenGraph } from "@/lib/seo/twitter-from-og";
 
+const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
+
 const VISIT_DESCRIPTION =
   "Visit the Carolina Futons showroom in Hendersonville, NC. Try every futon, mattress, and Murphy bed before you buy.";
 
@@ -19,6 +21,7 @@ const OG = {
   type: "website" as const,
   title: "Visit Us — Carolina Futons",
   description: VISIT_DESCRIPTION,
+  url: `${SITE_URL}/visit`,
   images: [DEFAULT_OG_IMAGE],
 };
 
@@ -27,7 +30,7 @@ export const metadata: Metadata = {
   description: VISIT_DESCRIPTION,
   alternates: { canonical: "/visit" },
   openGraph: OG,
-  // cf-e55k: per-page twitter card.
+  // Per-page twitter card.
   twitter: twitterFromOpenGraph(OG),
 };
 
@@ -49,8 +52,7 @@ const STORE_HOURS_FALLBACK = [
   },
 ] as const;
 
-// cfw-22e: full visit.* SiteContent mapping. Fallbacks below match today's
-// hardcoded copy verbatim so a Wix-down / unprovisioned render is
+// Full visit.* SiteContent mapping. Fallbacks below match today's hardcoded copy verbatim so a Wix-down / unprovisioned render is
 // byte-identical. cf-h21g already wired hours.sun-tue/wed-sat above; this
 // closes the loop on the remaining 8 keys.
 const VISIT_COPY_FALLBACKS = {
