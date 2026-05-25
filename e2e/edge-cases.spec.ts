@@ -23,7 +23,7 @@ test.describe("edge cases — 404, redirects, empty states, API errors (cf-l8p3)
     expect(res?.status()).toBe(404);
 
     // CF-branded heading present — not a raw Next.js or Vercel error page.
-    const heading = page.getByRole("heading", { name: /404/i });
+    const heading = page.getByRole("heading", { name: /page not found/i });
     await expect(heading).toBeVisible();
 
     // noindex must be set so crawlers don't index missing pages.
@@ -70,7 +70,7 @@ test.describe("edge cases — 404, redirects, empty states, API errors (cf-l8p3)
       .count()
       .then((n) => n > 0);
     const hasEmptyState = await page
-      .getByText(/No products found in this collection|nothing on sale/i)
+      .getByText(/No products found in this collection|nothing on sale|No items are on sale right now/i)
       .isVisible()
       .catch(() => false);
 
@@ -84,7 +84,7 @@ test.describe("edge cases — 404, redirects, empty states, API errors (cf-l8p3)
     expect(res?.status()).toBe(404);
 
     // Must render CF 404 page, not a raw error boundary.
-    await expect(page.getByRole("heading", { name: /404/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /page not found/i })).toBeVisible();
   });
 
   // ── Case 5: /products/[nonexistent-slug] → 404 (not crash) ─────────
@@ -95,7 +95,7 @@ test.describe("edge cases — 404, redirects, empty states, API errors (cf-l8p3)
     const res = await page.goto("/products/nonexistent-slug-xyz-cf-l8p3");
     expect(res?.status()).toBe(404);
 
-    await expect(page.getByRole("heading", { name: /404/i })).toBeVisible();
+    await expect(page.getByRole("heading", { name: /page not found/i })).toBeVisible();
   });
 
   // ── Case 6: /api/newsletter with malformed body → 400 (not 500) ────
