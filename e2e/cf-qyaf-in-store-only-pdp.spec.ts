@@ -22,6 +22,13 @@
 
 import { test, expect, type Page } from "@playwright/test";
 
+// cfw-mjre: mesa-1000/3000/5000-mattress are production-only SKUs (real
+// Wix catalog rows that hit isInStoreOnly via call-for-price.ts). They are
+// NOT in src/lib/fixtures/products.ts so a fixture-mode dev server returns
+// 404 for these slugs and the test can't render the CTA it expects to see.
+// The Kingston control IS in fixtures and still runs unconditionally.
+const isFixtureMode = process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS === "1";
+
 const MESA_SLUGS = [
   "mesa-1000-mattress",
   "mesa-3000-mattress",
@@ -52,6 +59,10 @@ test.describe("cf-qyaf — in-store-only PDP renders showroom CTA, no broken car
   for (const vp of VIEWPORTS) {
     for (const slug of MESA_SLUGS) {
       test(`${slug} @ ${vp.name} ${vp.width}×${vp.height}`, async ({ page }) => {
+        test.skip(
+          isFixtureMode,
+          "cfw-mjre: mesa-1000/3000/5000 are production-only SKUs (not in fixtures) — run against BASE_URL=https://carolina-futons-web.vercel.app",
+        );
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await gotoProduct(page, slug);
 
@@ -78,7 +89,7 @@ test.describe("cf-qyaf — in-store-only PDP renders showroom CTA, no broken car
         // - No PriceLockGuarantee marketing copy.
         // - No variant-price element (the empty <p> the bare PDP would render).
         await expect(
-          page.getByRole("button", { name: /add to cart/i }),
+          page.getByRole("button", { name: /^add .* to cart$/i }),
           `${slug} @ ${vp.name}: ATC button should be hidden, not disabled`,
         ).toHaveCount(0);
 
@@ -110,7 +121,7 @@ test.describe("cf-qyaf — in-store-only PDP renders showroom CTA, no broken car
     ).toHaveCount(0);
 
     await expect(
-      page.getByRole("button", { name: /add to cart/i }).first(),
+      page.getByRole("button", { name: /^add .* to cart$/i }).first(),
       "Kingston should render at least one Add to cart button",
     ).toBeVisible();
   });
