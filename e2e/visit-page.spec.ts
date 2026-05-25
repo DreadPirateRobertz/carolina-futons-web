@@ -25,6 +25,13 @@ async function gotoVisit(page: Page) {
 test.describe("/visit — page smoke", () => {
   test.setTimeout(30_000);
 
+  test("page title is 'Visit Us — Carolina Futons'", async ({
+    page,
+  }) => {
+    await gotoVisit(page);
+    await expect(page).toHaveTitle(/visit.*carolina futons/i);
+  });
+
   test("h1 is visible on page load", async ({ page }) => {
     await gotoVisit(page);
     const h1 = page.getByRole("heading", { level: 1 });
