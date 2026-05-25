@@ -277,10 +277,10 @@ function DrawerTree({
           </ul>
         </nav>
 
-        {/* cf-tdq9: theme toggle — accessible on mobile via drawer footer */}
-        <div className="border-t border-cf-divider/60 px-4 py-3 flex items-center gap-3">
-          <ThemeToggle />
-          <span className="text-sm text-cf-charcoal/70">Toggle dark mode</span>
+        {/* cf-tdq9: ThemeToggle is desktop-only (md:flex) in the site header;
+            this footer strip makes dark-mode reachable on mobile viewports */}
+        <div className="flex items-center border-t border-cf-divider/60 px-4 py-3">
+          <ThemeToggle className="inline-flex h-11 w-11 items-center justify-center rounded-md text-cf-charcoal transition-colors hover:bg-cf-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" />
         </div>
       </div>
     </>

@@ -388,20 +388,35 @@ describe("HeaderMobileMenu", () => {
   it("drawer contains a theme toggle button (cf-tdq9)", () => {
     renderMenu();
     const drawer = document.getElementById("mobile-nav-drawer")!;
-    const themeBtn = drawer.querySelector(
-      'button[aria-label="Switch to light mode"], button[aria-label="Switch to dark mode"]',
+    const themeBtn = Array.from(drawer.querySelectorAll("button")).find((b) =>
+      /switch to (dark|light) mode/i.test(b.getAttribute("aria-label") ?? ""),
     );
-    expect(themeBtn).not.toBeNull();
+    expect(themeBtn).not.toBeUndefined();
   });
 
   it("theme toggle label reflects current dark-mode state", () => {
     renderMenu();
     const drawer = document.getElementById("mobile-nav-drawer")!;
-    const themeBtn = drawer.querySelector(
-      'button[aria-label="Switch to light mode"], button[aria-label="Switch to dark mode"]',
-    )!;
     // In jsdom, <html> has no "dark" class, so the label is "Switch to dark mode"
+    const themeBtn = Array.from(drawer.querySelectorAll("button")).find((b) =>
+      /switch to (dark|light) mode/i.test(b.getAttribute("aria-label") ?? ""),
+    )!;
     expect(themeBtn.getAttribute("aria-label")).toBe("Switch to dark mode");
+  });
+
+  it("ThemeToggle is the last focusable element in the drawer (focus-trap integrity)", async () => {
+    renderMenu();
+    await userEvent.click(
+      screen.getByRole("button", { name: /open navigation menu/i }),
+    );
+    const drawer = document.getElementById("mobile-nav-drawer")!;
+    const focusable = Array.from(
+      drawer.querySelectorAll<HTMLElement>(
+        'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    );
+    const last = focusable[focusable.length - 1];
+    expect(/switch to (dark|light) mode/i.test(last.getAttribute("aria-label") ?? "")).toBe(true);
   });
 
   it("in-drawer close button returns focus to the hamburger trigger", async () => {
