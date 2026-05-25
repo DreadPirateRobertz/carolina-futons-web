@@ -121,6 +121,23 @@ const PAGES_WITH_OG_IMAGE: readonly string[] = [
   "src/app/visit/page.tsx",
   "src/app/warranty/claim/page.tsx",
   "src/app/warranty/register/page.tsx",
+  // cf-bfpw OG audit: /near added to sitemap + og:image in PR #1074;
+  // /accessibility + /gift-registry had missing og:image (fixed in this PR);
+  // /financing pre-existed in sitemap but was missing from this sweep.
+  // Remaining 8 pre-existing pages with DEFAULT_OG_IMAGE backfilled here
+  // so any future images: removal is caught by CI.
+  "src/app/accessibility/page.tsx",
+  "src/app/bundle/page.tsx",
+  "src/app/financing/page.tsx",
+  "src/app/futon-sommelier/page.tsx",
+  "src/app/gift-registry/layout.tsx",
+  "src/app/near/page.tsx",
+  "src/app/near/[city-slug]/page.tsx",
+  "src/app/shipping/page.tsx",
+  "src/app/style-quiz/page.tsx",
+  "src/app/sustainability/page.tsx",
+  "src/app/videos/page.tsx",
+  "src/app/warranty/page.tsx",
 ];
 
 describe("og:image dimension sweep — shared constants", () => {

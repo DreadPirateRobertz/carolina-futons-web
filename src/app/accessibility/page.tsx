@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { resolveSiteUrl } from "@/lib/seo/json-ld";
+import { DEFAULT_OG_IMAGE } from "@/lib/og";
 
 const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
@@ -9,7 +10,7 @@ export const metadata: Metadata = {
     "Our commitment to making carolinafutons.com usable by everyone, including customers who rely on assistive technology.",
   // Self-canonical so ?utm_source=… ingress doesn't split link equity across query-string variants of this static policy page.
   alternates: { canonical: "/accessibility" },
-  openGraph: { url: `${SITE_URL}/accessibility` },
+  openGraph: { url: `${SITE_URL}/accessibility`, images: [DEFAULT_OG_IMAGE] },
 };
 
 const LAST_UPDATED = "April 18, 2026";

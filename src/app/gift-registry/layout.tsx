@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { resolveSiteUrl } from "@/lib/seo/json-ld";
+import { DEFAULT_OG_IMAGE } from "@/lib/og";
 
 const SITE_URL = resolveSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
 
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
       "Build a Carolina Futons gift registry for your wedding, housewarming, or baby shower.",
     type: "website",
     url: `${SITE_URL}/gift-registry`,
+    images: [DEFAULT_OG_IMAGE],
   },
 };
 
