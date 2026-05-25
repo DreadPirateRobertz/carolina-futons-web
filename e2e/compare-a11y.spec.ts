@@ -52,6 +52,9 @@ test.describe("a11y — /compare (cf-hcjq)", () => {
     const response = await page.goto("/compare");
     expect(response!.status()).toBe(200);
     await page.waitForLoadState("networkidle");
+    await expect(page.locator('[data-slot="compare-item"]').first()).toBeVisible({
+      timeout: PAGE_TIMEOUT,
+    });
 
     const results = await new AxeBuilder({ page })
       .withTags(WCAG_AA_TAGS)
@@ -79,17 +82,15 @@ test.describe("a11y — /compare (cf-hcjq)", () => {
     // If the table renders, all <th> must have a scope attribute.
     const tableHeaders = page.locator("table th");
     const count = await tableHeaders.count();
+    expect(count).toBeGreaterThan(0);
 
-    if (count > 0) {
-      for (let i = 0; i < count; i++) {
-        const scope = await tableHeaders.nth(i).getAttribute("scope");
-        expect(
-          scope === "col" || scope === "row",
-          `th index ${i} missing scope attribute (got "${scope ?? "none"}")`,
-        ).toBe(true);
-      }
+    for (let i = 0; i < count; i++) {
+      const scope = await tableHeaders.nth(i).getAttribute("scope");
+      expect(
+        scope === "col" || scope === "row",
+        `th index ${i} missing scope attribute (got "${scope ?? "none"}")`,
+      ).toBe(true);
     }
-    // Empty state (no table rendered) — test trivially passes, 0 <th> to check.
   });
 
   test("compare region has accessible label", async ({ page }) => {
