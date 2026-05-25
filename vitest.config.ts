@@ -29,7 +29,7 @@ export default defineConfig({
       reportOnFailure: true,
       thresholds: {
         statements: 83,
-        branches: 76,
+        branches: 77,
         functions: 80,
         lines: 85,
       },
