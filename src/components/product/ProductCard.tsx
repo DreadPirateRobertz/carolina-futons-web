@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { m, useReducedMotion } from "framer-motion";
 
@@ -9,6 +8,7 @@ import { normalizeWixPrice } from "@/lib/format/price";
 import { getPlpCardImages } from "@/lib/product/plp-card-images";
 import { AddToCompareButton } from "@/components/compare/AddToCompareButton";
 import { PdpProductBadges } from "@/components/product/PdpProductBadges";
+import { ProductCardImage } from "@/components/product/ProductCardImage";
 import { ProductCardSwatchRow } from "@/components/product/ProductCardSwatchRow";
 import { QuickViewButton } from "@/components/product/QuickViewButton";
 import type { ColorChoice } from "@/lib/product/color-options";
@@ -126,7 +126,7 @@ export function ProductCard({
           ) : null}
           {primary ? (
             <>
-              <Image
+              <ProductCardImage
                 src={primary}
                 alt={product.name ?? ""}
                 data-slot="product-card-primary-image"
@@ -138,6 +138,9 @@ export function ProductCard({
                 // double-cropping non-square product photos — Stilgar's "over-
                 // zoomed" complaint. The aspect-square wrapper's bg-zinc-100
                 // handles letterbox bars when product photos aren't square.
+                //
+                // cf-k2zm: wrapped in ProductCardImage so a Wix-CDN 403 swaps
+                // to a branded placeholder instead of the broken-image icon.
                 className={
                   prefersReducedMotion
                     ? "object-contain"
@@ -145,7 +148,7 @@ export function ProductCard({
                 }
               />
               {hasSecondary && secondary && !prefersReducedMotion ? (
-                <Image
+                <ProductCardImage
                   src={secondary}
                   alt=""
                   aria-hidden="true"
@@ -154,6 +157,7 @@ export function ProductCard({
                   sizes={sizes}
                   loading="lazy"
                   // cf-3b6j: match primary above — contain not cover.
+                  // cf-k2zm: same defensive fallback as the primary.
                   className="object-contain opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-within:opacity-100"
                 />
               ) : null}
