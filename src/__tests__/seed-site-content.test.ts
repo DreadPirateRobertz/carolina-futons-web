@@ -15,8 +15,8 @@ describe("seed-site-content SEED_ROWS", () => {
     expect(SEED_ROWS.length).toBeGreaterThan(0);
   });
 
-  it("contains exactly 96 rows (69 §1–§2 + 12 cfw-gpa design-a-room + 3 cfw-z6n swatch + 12 cfw-5yg returns)", () => {
-    expect(SEED_ROWS).toHaveLength(96);
+  it("contains exactly 95 rows (69 §1–§2 + 12 cfw-gpa design-a-room + 3 cfw-z6n swatch + 12 cfw-5yg returns — cf-v275 removed sofa-beds.description)", () => {
+    expect(SEED_ROWS).toHaveLength(95);
   });
 
   it("every row has a non-empty string key and value", () => {

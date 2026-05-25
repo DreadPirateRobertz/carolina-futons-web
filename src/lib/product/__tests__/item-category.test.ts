@@ -28,7 +28,6 @@ const ID_MATTRESSES = "id-mattresses";
 const ID_FRAMES = "id-futon-frames";
 const ID_MURPHY = "id-murphy-cabinet-beds";
 const ID_PLATFORM = "id-platform-beds";
-const ID_SOFA = "id-sofa-beds";
 const ID_SALE = "id-sale";
 
 function makeMap(overrides: Partial<CategoryCollectionMap> = {}): CategoryCollectionMap {
@@ -37,7 +36,6 @@ function makeMap(overrides: Partial<CategoryCollectionMap> = {}): CategoryCollec
     "futon-frames": { _id: ID_FRAMES },
     "murphy-cabinet-beds": { _id: ID_MURPHY },
     "platform-beds": { _id: ID_PLATFORM },
-    "sofa-beds": { _id: ID_SOFA },
     sale: { _id: ID_SALE },
     ...overrides,
   };
@@ -72,10 +70,10 @@ describe("resolveItemCategory — single-category products", () => {
     ).toBe("platform-beds");
   });
 
-  it("returns 'sofa-beds' for a sofa-bed-only product", () => {
+  it("returns 'uncategorized' for a product not in any known category", () => {
     expect(
-      resolveItemCategory({ collectionIds: [ID_SOFA] }, makeMap()),
-    ).toBe("sofa-beds");
+      resolveItemCategory({ collectionIds: ["unknown-id"] }, makeMap()),
+    ).toBe("uncategorized");
   });
 });
 

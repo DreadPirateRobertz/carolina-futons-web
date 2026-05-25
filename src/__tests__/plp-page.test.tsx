@@ -637,7 +637,7 @@ describe("logOverPaginatedRender helper", () => {
   it("lastPage is ceiled (pageTotal=25, pageSize=24 → lastPage=2)", async () => {
     const { logOverPaginatedRender, captureSpy } = await getRealHelperAndSpy();
     logOverPaginatedRender({
-      categorySlug: "sofa-beds",
+      categorySlug: "futon-frames",
       pageNum: 10,
       pageTotal: 25,
       pageSize: 24,

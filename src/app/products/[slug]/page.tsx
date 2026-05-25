@@ -181,14 +181,12 @@ export default async function PdpPage(props: {
     futonFramesCollection,
     murphyCollection,
     platformCollection,
-    sofaCollection,
     saleCollection,
   ] = await Promise.all([
     loadPdpCatalogSafely(product, slug),
     getCollectionBySlug("futon-frames"),
     getCollectionBySlug("murphy-cabinet-beds"),
     getCollectionBySlug("platform-beds"),
-    getCollectionBySlug("sofa-beds"),
     getCollectionBySlug("sale"),
   ]);
   const { crossSell, alsoBought, productBadges, mattressesCollection } =
@@ -294,7 +292,6 @@ export default async function PdpPage(props: {
             "futon-frames": futonFramesCollection,
             "murphy-cabinet-beds": murphyCollection,
             "platform-beds": platformCollection,
-            "sofa-beds": sofaCollection,
             sale: saleCollection,
           }),
           price: product.priceData?.price ?? undefined,

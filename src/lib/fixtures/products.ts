@@ -399,7 +399,7 @@ const BLUE_RIDGE = makeProduct(
       variant: { priceData: { price: 799 } },
     },
   ],
-  ["fixture-col-sofa-beds", "fixture-col-all"],
+  ["fixture-col-all"],
 );
 
 // --- Sedona Futon Frame (out-of-stock — triggers notify-me flow) ---
