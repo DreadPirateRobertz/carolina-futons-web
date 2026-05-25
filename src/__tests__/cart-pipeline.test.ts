@@ -2,6 +2,7 @@
 import { describe, it, expect } from "vitest";
 
 import { cartReducer, EMPTY_CART, type CartState } from "@/lib/cart/cart-state";
+import { resolveWixMediaUrl } from "@/lib/wix/media";
 
 // ── wixCartToLines ──────────────────────────────────────────────────────────
 
@@ -46,14 +47,11 @@ function wixCartToLines(cart: FakeCart) {
       typeof li.productName === "string"
         ? li.productName
         : (li.productName as { original?: string } | undefined)?.original ?? "";
-    // cf-csxt: mirror src/lib/wix/cart.ts — Wix returns `image` as a
-    // string (the wix:image:// URI or pre-resolved CDN URL). Reading
-    // `li.image?.url` always returned undefined against real payloads,
-    // which is what shipped a thumbnail-less /cart to production.
-    const imageUrl =
-      typeof li.image === "string" && li.image.length > 0
-        ? li.image
-        : undefined;
+    // cf-csxt + cart-image-scheme: mirror src/lib/wix/cart.ts exactly —
+    // extract the raw string then normalise via resolveWixMediaUrl so
+    // wix:image:// URIs become static.wixstatic.com CDN URLs.
+    const rawImage = typeof li.image === "string" && li.image.length > 0 ? li.image : null;
+    const imageUrl = resolveWixMediaUrl(rawImage) ?? undefined;
     const id = variantId ? `${productId}:${variantId}` : productId;
     lines.push({
       id,
@@ -78,7 +76,7 @@ describe("wixCartToLines", () => {
           productName: "Daisy Futon",
           quantity: 2,
           price: { amount: "799.00", formattedAmount: "$799.00" },
-          image: "https://img/daisy.jpg",
+          image: "https://static.wixstatic.com/media/daisy~mv2.jpg",
         },
       ],
     });
@@ -90,7 +88,7 @@ describe("wixCartToLines", () => {
       quantity: 2,
       unitPriceCents: 79900,
       formattedUnitPrice: "$799.00",
-      imageUrl: "https://img/daisy.jpg",
+      imageUrl: "https://static.wixstatic.com/media/daisy~mv2.jpg",
     });
   });
 
@@ -175,12 +173,15 @@ describe("wixCartToLines", () => {
     expect(wixCartToLines({ lineItems: [] })).toHaveLength(0);
   });
 
-  // cf-csxt regression-pin: a Wix LineItem with `image` as a wix:image:// URI
-  // string must propagate to CartLineItem.imageUrl. Before the fix this was
-  // silently undefined (cast to `{ url?: string }`) and /cart shipped without
-  // thumbnails. Sister assertion to e2e/cf-csxt-cart-line-fields.spec.ts
-  // (godfrey's PR #975) which checks the rendered <img src> on the page.
-  it("extracts imageUrl from a wix:image:// URI string (cf-csxt regression)", () => {
+  // cf-csxt + cart-image-scheme regression-pin: a Wix LineItem with `image`
+  // as a wix:image:// URI must reach CartLineItem.imageUrl as a usable
+  // browser URL. cf-csxt fixed the upstream `(li.image as { url?: string })?.url`
+  // cast that returned undefined; cart-image-scheme then pipes through
+  // resolveWixMediaUrl so the URI normalises to a static.wixstatic.com CDN
+  // URL instead of a raw wix:image://… scheme the browser can't render
+  // (net::ERR_UNKNOWN_URL_SCHEME). Sister assertion to
+  // e2e/cf-csxt-cart-line-fields.spec.ts which checks the rendered <img src>.
+  it("normalises a wix:image:// URI to a CDN URL (cf-csxt + cart-image-scheme)", () => {
     const lines = wixCartToLines({
       lineItems: [
         {
@@ -194,7 +195,7 @@ describe("wixCartToLines", () => {
       ],
     });
     expect(lines[0].imageUrl).toBe(
-      "wix:image://v1/abc123~mv2.jpg/solstice.jpg#originWidth=1920&originHeight=1080",
+      "https://static.wixstatic.com/media/abc123~mv2.jpg/v1/fill/w_1920,h_1080/solstice.jpg",
     );
   });
 

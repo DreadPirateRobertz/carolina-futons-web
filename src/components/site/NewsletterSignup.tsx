@@ -62,14 +62,21 @@ export function NewsletterSignup() {
       className="flex flex-col gap-2"
     >
       <div>
-        <label htmlFor={emailId} className="font-heading text-cf-cream/70">
+        <span aria-hidden="true" className="font-heading text-cf-cream/70">
           Stay in the loop
-        </label>
+        </span>
         <p className="mt-1 text-xs text-cf-cream/60">
           New arrivals, sales, and the occasional shop update. One email a month, no spam.
         </p>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row">
+        {/* cfw-a11y: explicit label tied to the input so screen-readers announce
+            "Email address for newsletter" instead of "edit, email" with just a
+            placeholder. Visually hidden (sr-only) — the "Stay in the loop"
+            heading above is the visual affordance for sighted users. */}
+        <label htmlFor={emailId} className="sr-only">
+          Email address for newsletter
+        </label>
         <input
           id={emailId}
           name="email"

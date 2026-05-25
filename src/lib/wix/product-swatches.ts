@@ -75,7 +75,12 @@ export async function listAllProductSwatches(): Promise<
   Map<string, ProductSwatch[]>
 > {
   try {
-    const rows = await listCollectionItems<SwatchRow>(COLLECTION, 500);
+    // cfw-q2l-paging-cap: Wix Headless SDK rejects limit > 100
+    // (INVALID_ARGUMENT: "undefined.pagingMethod.cursorPaging.limit" got
+    // 500, expected 100 or less). The collection is currently empty on
+    // staging anyway; if/when it grows past 100 we'll switch to cursor
+    // pagination via result.hasNext() + result.next().
+    const rows = await listCollectionItems<SwatchRow>(COLLECTION, 100);
     const map = new Map<string, ProductSwatch[]>();
     for (const row of rows) {
       if (!row.productSlug) continue;

@@ -151,10 +151,10 @@ describe("listAllProductSwatches", () => {
     ]);
   });
 
-  it("requests up to 500 rows from the ProductSwatches collection", async () => {
+  it("requests up to 100 rows from the ProductSwatches collection", async () => {
     listCollectionItems.mockResolvedValue([]);
     await listAllProductSwatches();
-    expect(listCollectionItems).toHaveBeenCalledWith("ProductSwatches", 500);
+    expect(listCollectionItems).toHaveBeenCalledWith("ProductSwatches", 100);
   });
 
   it("skips rows without a productSlug", async () => {

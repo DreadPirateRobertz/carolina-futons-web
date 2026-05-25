@@ -297,7 +297,7 @@ describe("Footer — Phase 3 rebrand", () => {
     expect(
       screen.getByRole("form", { name: /newsletter signup/i }),
     ).toBeInTheDocument();
-    expect(screen.getByLabelText(/stay in the loop/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/email address for newsletter/i)).toBeInTheDocument();
   });
 
   // cfw-eqk: tap-to-call/tap-to-email visual affordance — Lucide Phone +
