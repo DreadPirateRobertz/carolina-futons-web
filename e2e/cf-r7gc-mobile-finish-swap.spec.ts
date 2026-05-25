@@ -39,6 +39,14 @@
 
 import { test, expect } from "@playwright/test";
 
+// cfw-mjre: solstice-futon-frame + murphy-cabinet-express are production-only
+// Wix SKUs (the test pins real Wix media-id fragments). They are NOT in
+// src/lib/fixtures/products.ts so a fixture-mode dev server returns 404 and
+// the test can't render the pdp-main-image it expects to swap. Skip in
+// fixture mode; run unconditionally against BASE_URL=https://...vercel.app
+// or any environment with real Wix data.
+const isFixtureMode = process.env.NEXT_PUBLIC_USE_FIXTURE_PRODUCTS === "1";
+
 type Probe = {
   slug: string;
   initialSrcFragment: string;
@@ -85,6 +93,10 @@ test.describe("cf-r7gc — PDP Finish swap regression pin", () => {
       test(`${probe.slug} Finish:${probe.finishLabel} @ ${vp.name} ${vp.width}×${vp.height}`, async ({
         page,
       }) => {
+        test.skip(
+          isFixtureMode,
+          "cfw-mjre: solstice + murphy-cabinet-express are production-only Wix SKUs (not in fixtures) — run against a non-fixture BASE_URL",
+        );
         await page.setViewportSize({ width: vp.width, height: vp.height });
         await page.goto(`/products/${probe.slug}`);
 
