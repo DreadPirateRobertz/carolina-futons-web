@@ -2,6 +2,7 @@
 import { describe, it, expect } from "vitest";
 
 import { cartReducer, EMPTY_CART, type CartState } from "@/lib/cart/cart-state";
+import { resolveWixMediaUrl } from "@/lib/wix/media";
 
 // ── wixCartToLines ──────────────────────────────────────────────────────────
 
@@ -10,6 +11,9 @@ import { cartReducer, EMPTY_CART, type CartState } from "@/lib/cart/cart-state";
 // inline replica used to model it as `{ url?: string }` which matched the
 // buggy production cast but NOT real Wix payloads. Updated to the real
 // shape so this replica stays a faithful spec of the production mapper.
+// cfw-j064: added optional descriptionLines so variantLabel extraction
+// can be specced here too. plainText.original is the human-readable
+// option value Wix surfaces for hydrated cart rows.
 type FakeLineItem = {
   _id?: string;
   catalogReference?: {
@@ -20,6 +24,10 @@ type FakeLineItem = {
   quantity?: number;
   price?: { amount?: string; formattedAmount?: string };
   image?: string;
+  descriptionLines?: Array<{
+    name?: { original?: string };
+    plainText?: { original?: string };
+  }>;
 };
 
 type FakeCart = { lineItems?: FakeLineItem[] };
@@ -28,7 +36,9 @@ type FakeCart = { lineItems?: FakeLineItem[] };
 // wixCartToLines is exported from cart.ts which is server-only — we need to
 // test it without the server-only guard. The test relies on the pure logic,
 // not the Wix SDK import, so we replicate the mapping inline to keep this
-// file framework-free.
+// file framework-free. The replica MUST mirror the production mapper —
+// when production diverges, update this side too so the test stays a fair
+// spec.
 function wixCartToLines(cart: FakeCart) {
   const lines = [];
   for (const li of cart.lineItems ?? []) {
@@ -46,20 +56,33 @@ function wixCartToLines(cart: FakeCart) {
       typeof li.productName === "string"
         ? li.productName
         : (li.productName as { original?: string } | undefined)?.original ?? "";
-    // cf-csxt: mirror src/lib/wix/cart.ts — Wix returns `image` as a
-    // string (the wix:image:// URI or pre-resolved CDN URL). Reading
-    // `li.image?.url` always returned undefined against real payloads,
-    // which is what shipped a thumbnail-less /cart to production.
+    // cfw-j064: mirror src/lib/wix/cart.ts — raw wix:image:// references
+    // collapse to a CDN URL via the shared resolver. The browser can't
+    // render wix:image:// directly, so the previous pass-through (cf-csxt)
+    // re-broke /cart for every hydrated line whose image was still in
+    // the raw scheme.
     const imageUrl =
       typeof li.image === "string" && li.image.length > 0
-        ? li.image
+        ? (resolveWixMediaUrl(li.image) ?? undefined)
         : undefined;
+    // cfw-j064: variant label sourced from descriptionLines[].plainText.original.
+    const dlines = Array.isArray(li.descriptionLines) ? li.descriptionLines : [];
+    const variantLabelParts: string[] = [];
+    for (const entry of dlines) {
+      const v = entry?.plainText?.original;
+      if (typeof v === "string" && v.trim().length > 0) {
+        variantLabelParts.push(v.trim());
+      }
+    }
+    const variantLabel =
+      variantLabelParts.length > 0 ? variantLabelParts.join(" · ") : undefined;
     const id = variantId ? `${productId}:${variantId}` : productId;
     lines.push({
       id,
       productId,
       productName,
       variantId,
+      variantLabel,
       quantity,
       unitPriceCents: priceNum,
       formattedUnitPrice: li.price?.formattedAmount ?? "",
@@ -78,7 +101,10 @@ describe("wixCartToLines", () => {
           productName: "Daisy Futon",
           quantity: 2,
           price: { amount: "799.00", formattedAmount: "$799.00" },
-          image: "https://img/daisy.jpg",
+          // cfw-j064: use a real static.wixstatic.com URL — the resolver
+          // intentionally drops non-Wix hosts (see resolveWixMediaUrl)
+          // to prevent stray SiteContent values from sneaking in.
+          image: "https://static.wixstatic.com/media/daisy.jpg",
         },
       ],
     });
@@ -90,8 +116,27 @@ describe("wixCartToLines", () => {
       quantity: 2,
       unitPriceCents: 79900,
       formattedUnitPrice: "$799.00",
-      imageUrl: "https://img/daisy.jpg",
+      imageUrl: "https://static.wixstatic.com/media/daisy.jpg",
     });
+  });
+
+  // cfw-j064 defense-in-depth: anything that's not a Wix CDN URL or a
+  // wix:image:// scheme drops to undefined rather than passing through.
+  // Prevents a stray non-Wix string in the payload from rendering a
+  // broken <img>.
+  it("drops non-Wix image URLs (e.g. example.com) to undefined", () => {
+    const lines = wixCartToLines({
+      lineItems: [
+        {
+          catalogReference: { catalogItemId: "prod-x" },
+          productName: "Stray host",
+          quantity: 1,
+          price: { amount: "10.00", formattedAmount: "$10.00" },
+          image: "https://example.com/img/x.jpg",
+        },
+      ],
+    });
+    expect(lines[0].imageUrl).toBeUndefined();
   });
 
   it("includes variantId in the line id when present", () => {
@@ -175,12 +220,12 @@ describe("wixCartToLines", () => {
     expect(wixCartToLines({ lineItems: [] })).toHaveLength(0);
   });
 
-  // cf-csxt regression-pin: a Wix LineItem with `image` as a wix:image:// URI
-  // string must propagate to CartLineItem.imageUrl. Before the fix this was
-  // silently undefined (cast to `{ url?: string }`) and /cart shipped without
-  // thumbnails. Sister assertion to e2e/cf-csxt-cart-line-fields.spec.ts
-  // (godfrey's PR #975) which checks the rendered <img src> on the page.
-  it("extracts imageUrl from a wix:image:// URI string (cf-csxt regression)", () => {
+  // cfw-j064 (cf-csxt follow-up): a raw wix:image:// URI must be resolved
+  // to a static.wixstatic.com CDN URL before reaching the browser — pre-
+  // cfw-j064 the cf-csxt fix only read it as a string and passed it
+  // through verbatim, breaking every hydrated /cart line whose image
+  // hadn't already been resolved on the Wix side.
+  it("resolves a raw wix:image:// URI to a CDN URL (cfw-j064 regression)", () => {
     const lines = wixCartToLines({
       lineItems: [
         {
@@ -193,9 +238,15 @@ describe("wixCartToLines", () => {
         },
       ],
     });
+    // The resolver builds a /v1/fill/w_<W>,h_<H>/<filename> CDN URL when
+    // dimensions are present in the wix:image:// fragment.
     expect(lines[0].imageUrl).toBe(
-      "wix:image://v1/abc123~mv2.jpg/solstice.jpg#originWidth=1920&originHeight=1080",
+      "https://static.wixstatic.com/media/abc123~mv2.jpg/v1/fill/w_1920,h_1080/solstice.jpg",
     );
+    // Defense-in-depth: the raw wix:image:// scheme must never leak to
+    // the browser. A failing assertion here is a hard signal that the
+    // resolver was bypassed.
+    expect(lines[0].imageUrl?.startsWith("wix:image://")).toBe(false);
   });
 
   it("extracts imageUrl from an already-resolved static.wixstatic.com CDN URL string", () => {
@@ -213,6 +264,79 @@ describe("wixCartToLines", () => {
     expect(lines[0].imageUrl).toBe(
       "https://static.wixstatic.com/media/abc/v1/fill/w_800,h_600/file.jpg",
     );
+  });
+
+  // cfw-j064: variantLabel must be populated on hydrated lines so the
+  // /cart row + drawer surface the size/color the customer actually
+  // picked. Pre-cfw-j064 only the client-side AddToCart path set it,
+  // so a refresh stripped the label.
+  it("extracts variantLabel from descriptionLines plainText (cfw-j064)", () => {
+    const lines = wixCartToLines({
+      lineItems: [
+        {
+          catalogReference: { catalogItemId: "prod-kingston" },
+          productName: "Kingston Frame",
+          quantity: 1,
+          price: { amount: "1299.00", formattedAmount: "$1,299.00" },
+          descriptionLines: [
+            { name: { original: "Size" }, plainText: { original: "Queen" } },
+          ],
+        },
+      ],
+    });
+    expect(lines[0].variantLabel).toBe("Queen");
+  });
+
+  it("joins multiple descriptionLines with a middle-dot separator (cfw-j064)", () => {
+    const lines = wixCartToLines({
+      lineItems: [
+        {
+          catalogReference: { catalogItemId: "prod-kingston" },
+          productName: "Kingston Frame",
+          quantity: 1,
+          price: { amount: "1299.00", formattedAmount: "$1,299.00" },
+          descriptionLines: [
+            { name: { original: "Size" }, plainText: { original: "Queen" } },
+            { name: { original: "Color" }, plainText: { original: "Walnut" } },
+          ],
+        },
+      ],
+    });
+    expect(lines[0].variantLabel).toBe("Queen · Walnut");
+  });
+
+  it("returns variantLabel: undefined when descriptionLines is missing, empty, or contains only blank values (cfw-j064)", () => {
+    const lines = wixCartToLines({
+      lineItems: [
+        {
+          catalogReference: { catalogItemId: "p-a" },
+          productName: "Plain",
+          quantity: 1,
+          price: { amount: "10.00", formattedAmount: "$10.00" },
+          // no descriptionLines
+        },
+        {
+          catalogReference: { catalogItemId: "p-b" },
+          productName: "Empty arr",
+          quantity: 1,
+          price: { amount: "10.00", formattedAmount: "$10.00" },
+          descriptionLines: [],
+        },
+        {
+          catalogReference: { catalogItemId: "p-c" },
+          productName: "Blank values",
+          quantity: 1,
+          price: { amount: "10.00", formattedAmount: "$10.00" },
+          descriptionLines: [
+            { plainText: { original: "" } },
+            { plainText: { original: "   " } },
+          ],
+        },
+      ],
+    });
+    expect(lines[0].variantLabel).toBeUndefined();
+    expect(lines[1].variantLabel).toBeUndefined();
+    expect(lines[2].variantLabel).toBeUndefined();
   });
 
   it("returns imageUrl: undefined when Wix omits image or returns an empty string", () => {
