@@ -42,8 +42,12 @@ test.describe("MascotCategoryCard — reduced-motion guard", () => {
     const shadowAfter = await getCardBoxShadow(page);
 
     expect(shadowAfter).not.toBe(shadowBefore);
-    // Confirm the hover variant's larger shadow is present
-    expect(shadowAfter).toContain("rgba(58,37,24,.22)");
+    // Confirm the hover variant's larger shadow is present. Browsers
+    // normalize CSS color values when reading computed style — Chromium
+    // emits "rgba(58, 37, 24, 0.22)" (spaces + leading zero on opacity)
+    // even if the authored value is "rgba(58,37,24,.22)". Match the
+    // tuple (R, G, B, A) tolerantly rather than the literal CSS string.
+    expect(shadowAfter).toMatch(/rgba\(58,\s*37,\s*24,\s*0?\.22\)/);
   });
 
   test("WITH reduced-motion: hover does NOT animate card (box-shadow unchanged)", async ({ page }) => {
