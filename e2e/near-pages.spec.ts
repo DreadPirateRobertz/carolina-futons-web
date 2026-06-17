@@ -51,9 +51,14 @@ test.describe("/near index page", () => {
 // /near/[city] pages ———————————————————————————————————————————————————————
 
 const CITY_PAGES = [
-  { slug: "asheville", name: "Asheville", state: "NC" },
-  { slug: "charlotte", name: "Charlotte", state: "NC" },
-  { slug: "greenville", name: "Greenville", state: "SC" },
+  { slug: "hendersonville", name: "Hendersonville", state: "NC" },
+  { slug: "asheville",      name: "Asheville",      state: "NC" },
+  { slug: "charlotte",      name: "Charlotte",      state: "NC" },
+  { slug: "raleigh",        name: "Raleigh",        state: "NC" },
+  { slug: "greensboro",     name: "Greensboro",     state: "NC" },
+  { slug: "greenville",     name: "Greenville",     state: "SC" },
+  { slug: "spartanburg",    name: "Spartanburg",    state: "SC" },
+  { slug: "columbia",       name: "Columbia",       state: "SC" },
 ] as const;
 
 for (const city of CITY_PAGES) {
@@ -73,6 +78,15 @@ for (const city of CITY_PAGES) {
       await page.goto(`/near/${city.slug}`, { timeout: PAGE_TIMEOUT });
       await expect(page.getByRole("heading", { level: 1 })).toContainText(
         city.name,
+        { timeout: PAGE_TIMEOUT },
+      );
+    });
+
+    // cf-2gbnk: page title regression guard
+    test(`page title contains city name and brand (cf-2gbnk)`, async ({ page }) => {
+      await page.goto(`/near/${city.slug}`, { timeout: PAGE_TIMEOUT });
+      await expect(page).toHaveTitle(
+        new RegExp(`near.*${city.name}|${city.name}.*carolina futons`, "i"),
         { timeout: PAGE_TIMEOUT },
       );
     });
