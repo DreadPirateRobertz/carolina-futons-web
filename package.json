@@ -24,7 +24,7 @@
   "dependencies": {
     "@base-ui/react": "^1.4.1",
     "@google/model-viewer": "^4.2.0",
-    "@sentry/nextjs": "^10.51.0",
+    "@sentry/nextjs": "^10.58.0",
     "@wix/auto_sdk_blog_posts": "^1.0.148",
     "@wix/auto_sdk_ecom_checkout": "^1.0.147",
     "@wix/auto_sdk_ecom_current-cart": "^1.0.162",
