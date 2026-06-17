@@ -218,7 +218,11 @@ function applySecurityHeaders(res: NextResponse): NextResponse {
       // cfw-q2l: Google Maps iframe on /visit + Facebook Pixel iframe site-wide.
       // Cloudflare = Turnstile widget. Each frame source is a deliberate
       // integration — re-evaluate when adding embeds to keep this tight.
-      "frame-src 'self' https://challenges.cloudflare.com https://www.google.com https://www.facebook.com",
+      // cfw-oh70: /visit uses <iframe src="https://maps.google.com/maps?...&output=embed">,
+      // which is a different origin from www.google.com. maps.googleapis.com is
+      // included so the embed's internal tile/asset sub-frames don't pop the
+      // policy when Phase 2 enforcement flips.
+      "frame-src 'self' https://challenges.cloudflare.com https://www.google.com https://maps.google.com https://maps.googleapis.com https://www.facebook.com",
       "worker-src 'self' blob:",
       "manifest-src 'self'",
       "object-src 'none'",

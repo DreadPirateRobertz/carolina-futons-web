@@ -57,6 +57,20 @@ describe("cfw-q2l middleware — CSP-Report-Only baseline", () => {
     expect(csp).toMatch(/frame-src[^;]+ https:\/\/challenges\.cloudflare\.com/);
   });
 
+  // cfw-oh70: /visit page embeds Google Maps via
+  //   <iframe src="https://maps.google.com/maps?q=...&output=embed">
+  // The pre-cfw-oh70 frame-src whitelisted www.google.com only, so the
+  // maps.google.com origin was a report-only violation today and would
+  // hard-fail on Phase 2 enforcement. Adding maps.google.com unblocks
+  // the embed; maps.googleapis.com covers tile/asset sub-frames the
+  // Maps embed loads internally so the policy doesn't pop in two
+  // commits when enforcement flips.
+  it("cfw-oh70: allow-lists Google Maps hosts on frame-src (/visit embed)", () => {
+    const csp = call().get("Content-Security-Policy-Report-Only") ?? "";
+    expect(csp).toMatch(/frame-src[^;]+ https:\/\/maps\.google\.com/);
+    expect(csp).toMatch(/frame-src[^;]+ https:\/\/maps\.googleapis\.com/);
+  });
+
   it("allow-lists Wix CDN hosts on img-src", () => {
     const csp = call().get("Content-Security-Policy-Report-Only") ?? "";
     expect(csp).toMatch(/img-src[^;]+ https:\/\/static\.wixstatic\.com/);
