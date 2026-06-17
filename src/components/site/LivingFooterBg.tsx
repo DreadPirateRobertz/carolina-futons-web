@@ -9,16 +9,23 @@ import { useTimeOfDay } from "@/lib/hooks/useTimeOfDay";
 import type { Phase } from "@/lib/hooks/useTimeOfDay";
 
 // Dark atmospheric gradients — dark enough to keep cf-cream text readable.
+// cfw-fs7g: dawn was a flat dark-brown stack (1a0e08 / 28160a / 38200e) that
+// read as "dim, lifeless brown" — Stilgar 07:11 directive flagged it for low
+// energy. Replaced with a layered indigo→plum→amber sky (cool top fading into
+// warm horizon), matching how a real dawn sky reads: deep night holds at the
+// crown, warm horizon glow at the bottom.
 const PHASE_GRADIENT: Record<Phase, readonly [string, string, string]> = {
   night: ["#060d1a", "#0d1a2e", "#152238"],
-  dawn:  ["#1a0e08", "#28160a", "#38200e"],
+  dawn:  ["#1a1830", "#3a2440", "#5a2a28"],
   day:   ["#0c1a2c", "#122038", "#162843"],
   dusk:  ["#1a0600", "#2e0e04", "#3c1206"],
 };
 
 // Dawn/dusk horizon glow colours.
+// cfw-fs7g: brighter dawn orb (alpha 0.13 → 0.22) — was too washed-out to
+// register against the new layered sky.
 const ORB_GRADIENT: Record<"dawn" | "dusk", string> = {
-  dawn: "radial-gradient(ellipse at center, rgba(244,168,120,0.13) 0%, transparent 70%)",
+  dawn: "radial-gradient(ellipse at center, rgba(255,184,120,0.22) 0%, transparent 70%)",
   dusk: "radial-gradient(ellipse at center, rgba(220,100,40,0.16) 0%, transparent 70%)",
 };
 

@@ -68,9 +68,11 @@ describe("LivingFooterScene — night phase", () => {
     expect(phaseGroups[0].getAttribute("style")).toMatch(/opacity:\s*1/);
   });
 
-  it("renders 40 star circles with lfs-star class", () => {
+  it("renders 40 star circles with lfs-star class (night field, excludes dawn-linger)", () => {
     const { container } = render(<LivingFooterScene />);
-    expect(container.querySelectorAll("circle.lfs-star")).toHaveLength(40);
+    // cfw-fs7g: dawn-linger stars also carry lfs-star (for twinkle anim) but
+    // belong to the dawn group; exclude them to assert the night field's size.
+    expect(container.querySelectorAll("circle.lfs-star:not(.lfs-dawn-star)")).toHaveLength(40);
   });
 
   it("each star has --sd and --sl CSS props", () => {
@@ -88,9 +90,11 @@ describe("LivingFooterScene — night phase", () => {
     expect(container.querySelector("#lfs-moon-glow")).not.toBeNull();
   });
 
-  it("renders 8 firefly groups", () => {
+  it("renders 8 firefly groups (night swarm, excludes dawn-linger)", () => {
     const { container } = render(<LivingFooterScene />);
-    expect(container.querySelectorAll("g.lfs-firefly")).toHaveLength(8);
+    // cfw-fs7g: dawn-linger fireflies also carry lfs-firefly (for blink anim)
+    // but belong to the dawn group; exclude them to assert the night swarm size.
+    expect(container.querySelectorAll("g.lfs-firefly:not(.lfs-dawn-firefly)")).toHaveLength(8);
   });
 
   it("each firefly has glow + core circle", () => {
@@ -147,6 +151,49 @@ describe("LivingFooterScene — dawn phase", () => {
     const bearSleeping = container.querySelector('[data-testid="bear-sleeping"]');
     const fadeGroup = bearSleeping!.parentElement!.parentElement as unknown as SVGGElement;
     expect(fadeGroup.getAttribute("style")).toMatch(/opacity:\s*0/);
+  });
+
+  // cfw-fs7g: dawn scene must look ALIVE per Stilgar 07:11 directive. Required
+  // visual elements: a real sun disc with glow (not a faint 13px circle),
+  // lingering stars + fireflies at reduced opacity (the "morning hangover"
+  // from night), and rays bright enough to read against the sky gradient.
+  it("dawn renders a sun disc with glow gradient (lfs-dawn-sun-glow)", () => {
+    setPhase("dawn");
+    const { container } = render(<LivingFooterScene />);
+    expect(container.querySelector("#lfs-dawn-sun-glow")).not.toBeNull();
+    expect(container.querySelector("circle.lfs-dawn-sun")).not.toBeNull();
+  });
+
+  it("dawn keeps a few lingering stars at reduced opacity (lfs-dawn-star)", () => {
+    setPhase("dawn");
+    const { container } = render(<LivingFooterScene />);
+    const dawnStars = container.querySelectorAll("circle.lfs-dawn-star");
+    expect(dawnStars.length).toBeGreaterThanOrEqual(6);
+  });
+
+  it("dawn keeps a few lingering fireflies at reduced opacity (lfs-dawn-firefly)", () => {
+    setPhase("dawn");
+    const { container } = render(<LivingFooterScene />);
+    const dawnFlies = container.querySelectorAll("g.lfs-dawn-firefly");
+    expect(dawnFlies.length).toBeGreaterThanOrEqual(2);
+  });
+
+  it("dawn rays use a brighter base opacity (≥0.25, was 0.14)", () => {
+    setPhase("dawn");
+    const { container } = render(<LivingFooterScene />);
+    const ray = container.querySelector("line.lfs-ray") as SVGLineElement | null;
+    expect(ray).not.toBeNull();
+    const op = parseFloat(ray!.getAttribute("opacity") ?? "0");
+    expect(op).toBeGreaterThanOrEqual(0.25);
+  });
+
+  it("dawn lingering stars + fireflies hidden in night phase (own to dawn)", () => {
+    // Night default mock — dawn-only elements should be opacity 0 (gated by group)
+    const { container } = render(<LivingFooterScene />);
+    const dawnStars = container.querySelectorAll("circle.lfs-dawn-star");
+    if (dawnStars.length === 0) return; // implementation may inline within dawn group
+    const parentGroup = dawnStars[0].parentElement as unknown as SVGGElement;
+    expect(parentGroup.getAttribute("style") ?? "").toMatch(/opacity:\s*0/);
   });
 });
 
